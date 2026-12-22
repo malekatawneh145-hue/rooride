@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.17' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.18' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -143,7 +143,7 @@ window.rideHome = async function (sb, driver) {
     online = !online;
     if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
     else if (lock) { lock.release(); lock = null; }
-    localStorage.setItem('cap_online', online ? '1' : '0');
+    localStorage.setItem('cap_online', online ? '1' : '0'); if (!online && window.rrRing) rrRing.stop();
     if (window.ylPushDuty) ylPushDuty(online);
     paintOnline();
     goOnline();
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.17' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.18' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -498,7 +498,8 @@ window.rideHome = async function (sb, driver) {
     list.forEach(function (o) { seenOrders[o.id] = 1; });
     if (fresh.length && window.ylAlert) {
       var o = fresh[0];
-      ylAlert({ title: 'طلب جديد 🚕', tag: 'order', body: (o.price == null ? 'بدون وجهة (بالعداد)' : rrMoney(o.price) + ' دينار') + ' · من ' + (o.pickup_name || '-') });
+      if (window.rrRing) rrRing.start(fresh.map(function (x) { return x.id; }));
+      ylAlert({ title: 'طلب جديد 🚕', tag: 'order', tones: window.rrRing ? [] : null, body: (o.price == null ? 'بدون وجهة (بالعداد)' : rrMoney(o.price) + ' دينار') + ' · من ' + (o.pickup_name || '-') });
     }
   }
 
@@ -575,7 +576,7 @@ window.rideHome = async function (sb, driver) {
       addExtras(c, o);
       var btn = add(c, 'button', 'قبول الرحلة', 'big');
       btn.onclick = async function () {
-        btn.disabled = true;
+        btn.disabled = true; if (window.rrRing) rrRing.stop();
         var r = await sb.rpc('accept_order', { p_order_id: o.id });
         ping('orders'); ping('ride');
         if (r.error) {
