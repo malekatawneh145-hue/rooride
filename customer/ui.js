@@ -206,7 +206,7 @@
   // الزبون رفض إذن الموقع (أو ما قدرنا نجيبه): شرح بسيط + يحدد مكانه بإيده
   var helpShown=false;
   function locationHelp(denied){
-    if(helpShown||!window.ylSheet)return;helpShown=true;
+    if(helpShown||!window.ylSheet||window.pickupLatLng)return;var lg=document.getElementById('ab');if(lg&&lg.getClientRects().length){setTimeout(function(){locationHelp(denied)},1500);return}helpShown=true;
     var s=ylSheet(denied?'الموقع مسكّر':'ما قدرنا نلاقي موقعك');
     var p=document.createElement('p');p.style.cssText='margin:0 0 12px;font:600 15px Cairo,sans-serif;color:var(--muted);white-space:pre-line';
     p.textContent=denied?'مشان الكابتن يعرف وين يجي، فعّل الموقع للتطبيق:\n• من إعدادات المتصفح ← الأذونات ← الموقع ← سماح\n• أو حدد مكانك على الخريطة بإيدك هلأ':'تأكد إن الـ GPS شغّال بالموبايل، أو حدد مكانك على الخريطة.';

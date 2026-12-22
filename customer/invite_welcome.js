@@ -6,7 +6,7 @@
   var shown = false;
   function keyFor(uid) { return 'rr_inv_welcome_' + uid; }
   async function check() {
-    if (shown || !window.sb) return;
+    if (shown || !window.sb || window.rrRecovery) return;
     var u = (await sb.auth.getUser()).data.user;
     if (!u) return;
     try { if (localStorage.getItem(keyFor(u.id))) return; } catch (e) { return; }

@@ -2,6 +2,7 @@
 (function () {
   var APP = (document.currentScript && document.currentScript.getAttribute('data-app')) || 'passenger';
   var KEY = 'rr_intro_' + APP;
+  if (window.rrRecovery) return;
   try { if (localStorage.getItem(KEY)) return; } catch (e) { return; }
   var S = APP === 'captain' ? [
     ['كون متصل وبتوصلك الطلبات', 'كبسة "متصل" فوق، وبيرنّ الموبايل لما يجي طلب قريب منك.'],
