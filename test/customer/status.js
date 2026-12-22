@@ -189,7 +189,16 @@
   try{
    var r=await sb.rpc('my_ride');
    if(window.ylNet)ylNet(!(r.error&&(!navigator.onLine||/fetch|network|load failed|timeout/i.test(r.error.message||''))));
-   if(r.error||!r.data)return;
+   var me=null;try{me=JSON.parse(localStorage.getItem('rr-passenger-auth')).user.id}catch(e){}
+   if(r.error){
+    if(seen||!me||!(!navigator.onLine||/fetch|network|load failed|timeout/i.test(r.error.message||'')))return;
+    var sv=null;try{sv=JSON.parse(localStorage.getItem('rr_ride'))}catch(e){}
+    if(!sv||sv.u!==me||Date.now()-sv.at>108e5)return;
+    r={data:sv.x};
+   }else try{
+    if(r.data&&/^(pending|coming|arrived|started)$/.test(r.data.status)&&me)localStorage.setItem('rr_ride',JSON.stringify({u:me,at:Date.now(),x:r.data}));else localStorage.removeItem('rr_ride');
+   }catch(e){}
+   if(!r.data)return;
    var x=r.data,s=x.status,done=s==='finished'||s==='cancelled';
    var text=TEXT[s];
    // طلب قديم منتهي من جلسة سابقة: ما نعرضه

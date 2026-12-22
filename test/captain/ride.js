@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.20' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.21' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.20' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.21' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -376,7 +376,9 @@ window.rideHome = async function (sb, driver) {
     if (!started) add(info, 'div', 'الأجرة: ' + (t.price == null ? 'بالعداد' : rrMoney(t.price))); // وقت الرحلة الأجرة بلوحة العداد تحت (ومشان زر الإنهاء يضل بالشاشة)
     if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم' + (+t.discount ? ': بيدفعلك ' + rrMoney(t.price - t.discount) + ' والباقي على التطبيق' : ' (بينحسب آخر الرحلة)'), 'rmut');
     if (!started) addExtras(info, t); // وقت الرحلة منخفف الشاشة مشان يبيّن العداد وزر الإنهاء
-    if (window.ylChat && t.trip_id) {
+    if (t.trip_id && !window.ylChat) { var cw = 0, ch = setInterval(function () { if (!links.isConnected || ++cw > 240) return clearInterval(ch); if (window.ylChat) { clearInterval(ch); chatBtn(); } }, 250); }
+    if (window.ylChat && t.trip_id) chatBtn();
+    function chatBtn() {
       ylChat.watch(t.trip_id);
       var cb = ylChat.button('رسالة'); cb.className += ' b'; links.insertBefore(cb, links.firstChild);
       cb.onclick = function () { ylChat.open('رسائل مع ' + (t.name || 'الزبون')); };
@@ -429,7 +431,7 @@ window.rideHome = async function (sb, driver) {
     }
     var step = t.status === 'coming' ? ['وصلت للزبون', 'arrived']
       : t.status === 'arrived' ? ['بدء الرحلة', 'started'] : ['إنهاء الرحلة', 'finished'];
-    var btn = add(p, 'button', step[0], 'big');
+    var btn = add(p, 'button', step[0], 'big'); btn.setAttribute('data-step', step[1]);
     btn.onclick = async function () {
       btn.disabled = true;
       var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: new Date().toISOString() };
@@ -574,7 +576,7 @@ window.rideHome = async function (sb, driver) {
       var pa = add(c, 'div', '', 'rpt a'); add(pa, 'i'); add(pa, 'span', 'من: ' + (o.pickup_name || '-'));
       var pb = add(c, 'div', '', 'rpt b'); add(pb, 'i'); add(pb, 'span', 'إلى: ' + (o.dest_name || '-'));
       addExtras(c, o);
-      var btn = add(c, 'button', 'قبول الرحلة', 'big');
+      var btn = add(c, 'button', 'قبول الرحلة', 'big'); btn.setAttribute('data-step', 'accept');
       btn.onclick = async function () {
         btn.disabled = true; if (window.rrRing) rrRing.stop();
         var r = await sb.rpc('accept_order', { p_order_id: o.id });
@@ -623,7 +625,7 @@ window.rideHome = async function (sb, driver) {
   function queuedPanel() {
     waitTrip(null); clearRoute();
     var p = q('rpanel'); p.innerHTML = '';
-    var c = add(p, 'div', '', 'rcard');
+    var c = add(p, 'div', '', 'rcard'); c.id = 'rrQueued';
     add(c, 'b', '✅ انحفظت نهاية الرحلة').style.cssText = 'display:block;font-size:17px';
     add(c, 'div', 'ناطرين يرجع النت لنبعتها للسيرفر. ما بتوصلك طلبات جديدة لحد ما تنبعت. 📶');
     var b = add(c, 'button', 'جرّب ابعتها هلأ');

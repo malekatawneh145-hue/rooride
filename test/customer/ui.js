@@ -38,7 +38,7 @@
       updatePriceUI();
     });
     window._ylDestM=dest; // للتحكم من وضع التعديل
-    dest.off('click').on('click',function(){ if(!window.ylEditMode.active) window.ylStartEdit('dest'); });
+    dest.off('click').on('click',function(){ if(!window.ylEditMode.active&&!window.activeRide) window.ylStartEdit('dest'); });
     window.destLatLng=[lat,lng];
     if($('msg'))$('msg').textContent='';
     updatePriceUI();
@@ -428,7 +428,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.20').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.21').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });

@@ -479,9 +479,9 @@ var PAGES = {
       var row = h('div', null, 'row', c); row.style.gap = '8px';
       var amt = h('input', null, null, row); amt.type = 'number'; amt.step = '0.01'; amt.placeholder = 'المبلغ'; amt.style.flex = '1';
       h('button', 'اشحن', 'sm ok', row).onclick = async function () {
-        var v = rr2(+amt.value), wp = walletPend(); if (wp && !(wp.c === x.captain_id && wp.v === v)) return walletOp(x, v); if (!v) return alert('اكتب المبلغ');
+        var me = this, v = rr2(+amt.value), wp = walletPend(); me.disabled = true; try { if (wp && !(wp.c === x.captain_id && wp.v === v)) return await walletOp(x, v); if (!v) return alert('اكتب المبلغ');
         if (!(await ylAsk((v > 0 ? 'شحن ' : 'خصم ') + money(Math.abs(v)) + (v > 0 ? ' لـ ' : ' من ') + (x.name || 'الكابتن') + '؟'))) return;
-        var me = this; me.disabled = true; try { await walletOp(x, v); } finally { me.disabled = false; }
+        await walletOp(x, v); } finally { me.disabled = false; }
       };
     });
     if (!r.data.length) h('p', 'ما في كباتن', 'mut');
@@ -868,6 +868,7 @@ async function walletOp(x, v) {
     return alert(/owner_only/.test(m) ? 'تعديل المحافظ بس لصاحب التطبيق، وبعد رمز التحقق' : /bad_amount/.test(m) ? 'المبلغ لازم يكون لحد 500 دينار، وبخانتين بعد الفاصلة' : 'ما زبطت العملية. حدّث الصفحة وجرّب كمان مرة.');
   }
   localStorage.removeItem(K);
-  await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + q.n + '. رصيده هلأ: ' + rrMoney(u.data.balance));
+  if (u.data.dup) await alert('العملية (' + rrMoney(q.v) + ' لـ ' + q.n + ') كانت واصلة من أول مرة، وما انحسبت مرة ثانية. رصيده هلأ: ' + rrMoney(u.data.balance) + '. إذا دفعلك من جديد، اعمل عملية جديدة.');
+  else await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + q.n + '. رصيده هلأ: ' + rrMoney(u.data.balance));
   document.querySelector('nav button.on').click();
 }
