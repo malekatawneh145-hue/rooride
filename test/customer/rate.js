@@ -31,13 +31,14 @@
  function money(n){return rrMoney(Number(n)||0)}
 
  function show(x){
+  if(window.rrInvoice&&!x.seen){open=true;x.seen=1;rrInvoice(x,function(){show(x)});return}
   open=true;
-  var w=el('div');w.id='ylRate';var c=el('div','in',null,w);
+  var w=el('div');w.id='ylRate';if(x.demo)w.style.zIndex=2147483645;var c=el('div','in',null,w);
   el('div','ok1','✅',c);
   el('h2',null,'وصلت بالسلامة',c);
   el('div','sub',(x.pickup_name||'')+(x.dest_name?' ← '+x.dest_name:'')+(x.min!=null?' · '+(window.fmtMin?fmtMin(x.min):x.min+' دقيقة'):''),c);
 
-  var bill=el('div','bill',null,c);
+  var bill=el('div','bill',null,c);if(x.seen){bill.style.display='none';w.querySelector('.ok1').style.display='none'}
   el('div','tl','المبلغ المطلوب كاش للكابتن',bill);
   var disc=Number(x.discount)||0;
   el('div','tot',x.total==null?'حسب العداد':money(Number(x.total)-disc),bill);
@@ -74,6 +75,7 @@
 
   function close(){w.remove();open=false;}
   send.onclick=async function(){
+   if(x.demo){close();return}
    send.disabled=true;send.textContent='عم نبعت...';
    var r=await sb.rpc('rate_trip',{p_trip:x.trip,p_stars:stars,p_note:noteText(),p_block:cb.checked});
    if(r.error){send.disabled=false;send.textContent='إرسال التقييم';if(window.toast)toast('ما انبعت، جرّب كمان مرة');return;}
@@ -89,7 +91,7 @@
       s.c.append(p,b);},900);}
    }catch(e){}
   };
-  skip.onclick=function(){try{localStorage.setItem('skip_'+x.trip,1)}catch(e){}close();};
+  skip.onclick=function(){if(x.demo){close();return}try{localStorage.setItem('skip_'+x.trip,1)}catch(e){}close();};
   document.body.appendChild(w);
  }
 
@@ -104,6 +106,7 @@
    show(x);
   }finally{asking=false}
  }
+ if(window.rrInvDemo)show(rrInvDemo);
  setInterval(function(){
   var n=Date.now();if(window.activeRide)lastRide=n;
   // قريب من رحلة: كل 5 ثواني، لعشر دقايق بعدها: كل 30، وبعدين كل 5 دقايق بس (توفير نت وبطارية)
