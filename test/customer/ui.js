@@ -656,7 +656,7 @@ setTimeout(function(){
           bEco.style.background=t==='economy'?'#FCEBED':'#fff';
         }
         var fv=document.getElementById('ylFareVal');
-        var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:calcFare();
+        var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:getBaseJordanianFare();
         window.tripPrice=p;
         if(fv)fv.textContent=rrMoney(p);
       }

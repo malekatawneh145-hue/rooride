@@ -1,4 +1,4 @@
-// رقم أردني بأي شكل (09.. / +963.. / 00963.. / أرقام عربية) ← 07XXXXXXXX، وغلط = null. نفس الدالة بتطبيق الزبون (auth.js)
+// رقم أردني بأي شكل (07.. / +962.. / 00962.. / أرقام عربية) ← 07XXXXXXXX، وغلط = null. نفس الدالة بتطبيق الزبون (auth.js)
 window.normJoPhone = function (v) {
   var d = String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
   d = d.replace(/^00/, '').replace(/^962/, '0').replace(/^00/, '0');

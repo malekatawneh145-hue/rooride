@@ -100,7 +100,7 @@ window.rideHome = async function (sb, driver) {
         }
         ping('ride');
         if (a.status === 'finished' && window.sendPath) sendPath(a.trip);
-        if (a.status === 'finished' && r.data != null && Math.round(+r.data) !== Math.round(+a.shown || 0))
+        if (a.status === 'finished' && r.data != null && rr2(r.data) !== rr2(a.shown))
           showBill('رجع النت ✅\nالمبلغ النهائي من الزبون: ' + rrMoney(r.data) + '\nبالدينار الأردني');
       }
       return true;
@@ -373,8 +373,8 @@ window.rideHome = async function (sb, driver) {
     // كل معلومة بسطر لحالها (بدل سطر واحد مفصول بـ |)
     var info = add(p, 'div', '', 'rcard');
     add(info, 'div', started ? 'الوجهة: ' + (t.dest_name || '-') : 'مكان الزبون: ' + (t.pickup_name || '-')).style.fontWeight = '800';
-    if (!started) add(info, 'div', 'الأجرة: ' + (t.price == null ? 'بالعداد' : t.price)); // وقت الرحلة الأجرة بلوحة العداد تحت (ومشان زر الإنهاء يضل بالشاشة)
-    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم' + (+t.discount ? ': بيدفعلك ' + (t.price - t.discount) + ' والباقي على التطبيق' : ' (بينحسب آخر الرحلة)'), 'rmut');
+    if (!started) add(info, 'div', 'الأجرة: ' + (t.price == null ? 'بالعداد' : rrMoney(t.price))); // وقت الرحلة الأجرة بلوحة العداد تحت (ومشان زر الإنهاء يضل بالشاشة)
+    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم' + (+t.discount ? ': بيدفعلك ' + rrMoney(t.price - t.discount) + ' والباقي على التطبيق' : ' (بينحسب آخر الرحلة)'), 'rmut');
     if (!started) addExtras(info, t); // وقت الرحلة منخفف الشاشة مشان يبيّن العداد وزر الإنهاء
     if (window.ylChat && t.trip_id) {
       ylChat.watch(t.trip_id);
@@ -498,7 +498,7 @@ window.rideHome = async function (sb, driver) {
     list.forEach(function (o) { seenOrders[o.id] = 1; });
     if (fresh.length && window.ylAlert) {
       var o = fresh[0];
-      ylAlert({ title: 'طلب جديد 🚕', tag: 'order', body: (o.price == null ? 'بدون وجهة (بالعداد)' : o.price) + ' · من ' + (o.pickup_name || '-') });
+      ylAlert({ title: 'طلب جديد 🚕', tag: 'order', body: (o.price == null ? 'بدون وجهة (بالعداد)' : rrMoney(o.price) + ' دينار') + ' · من ' + (o.pickup_name || '-') });
     }
   }
 
@@ -565,7 +565,7 @@ window.rideHome = async function (sb, driver) {
     list.forEach(function (o) {
       var c = add(p, 'div', '', 'rcard'); c.setAttribute('data-oid', o.id);
       var hd = add(c, 'div', '', 'rrow');
-      add(hd, 'span', o.price == null ? 'بالعداد' : o.price, 'rprice');
+      add(hd, 'span', o.price == null ? 'بالعداد' : rrMoney(o.price), 'rprice');
       if (o.km != null) {
         var dk = add(c, 'div', 'الزبون بعيد عنك ' + distTxt(o.km), 'rdist');
         dk.style.cssText = 'font-weight:800;font-size:16px;color:var(--brand);margin:6px 0 2px';

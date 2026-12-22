@@ -17,7 +17,7 @@ document.addEventListener('click',e=>{
   if(b.textContent.includes('بدء الرحلة')) set({t0:Date.now(),km:0});
   if(!b.textContent.includes('إنهاء الرحلة')) return;
   const t=get();
-  const m=document.body.textContent.match(/الأجرة:\s*([\d.]+)/);
+  const m=document.body.textContent.match(/الأجرة:\s*([\d.,]+)/);
   const d={fare:m?m[1]:'-',km:t&&t.km?t.km.toFixed(1):'-',min:t?Math.max(1,Math.round((Date.now()-t.t0)/60000)):'-'};
   let n=0;
   const w=setInterval(()=>{
