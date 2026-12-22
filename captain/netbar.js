@@ -35,7 +35,7 @@ window.fmtMin = function (m, short) {
 };
 // تحديث التطبيق صامت: لما نلقى نسخة أحدث، منخبّيها لحتى لحظة آمنة (ما في رحلة، ما في فورم مفتوح، التطبيق رجع من الخلفية) ومنعمل reload بلا شريط ولا كبسة
 (function () {
-  function vers(t) { var o = {}; (String(t).match(/[\w.-]+\.(?:js|css|webp|png)\?v=[\w]+/g) || []).forEach(function (x) { var i = x.indexOf('?v='); o[x.slice(0, i)] = x.slice(i + 3); }); return o; }
+  function vers(t) { var o = {}; (String(t).match(/[\w.-]+\.(?:js|css|webp|png)\?v=[\w.]+/g) || []).forEach(function (x) { var i = x.indexOf('?v='); o[x.slice(0, i)] = x.slice(i + 3); }); return o; }
   function newer(srv, mine) { for (var k in srv) if (mine[k] != null && mine[k] !== srv[k]) return true; return false; }
   function unsafe() {
     if (window.activeRide || window.capOnTrip) return true;
@@ -68,6 +68,13 @@ window.fmtMin = function (m, short) {
     // بس لما التطبيق يروح عالخلفية وما في رحلة ولا كابتن متصل، أو بأول فتحة جاية (الـ SW بيحمّل الجديد)
     if (document.hidden && !unsafe()) doReload();
   }
+  // زر "حدّث التطبيق الآن" (install.js): فحص فوري. ?v= جديد حتى الـ SW يجيبها من النت مش من المحفوظ
+  window.rrUpd = { reload: doReload, newer: async function () {
+    if (mine == null) mine = vers(document.documentElement.outerHTML);
+    var u = location.pathname + '?v=' + Date.now(), r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('net');
+    var t = await r.text(); if (window.caches) caches.keys().then(function (k) { k.forEach(function (n) { caches.open(n).then(function (c) { c.delete(u); }); }); }).catch(function () {});
+    return newer(vers(t), mine);
+  } };
   setTimeout(check, 60000);
   setInterval(check, 600000);
   document.addEventListener('visibilitychange', function () {
