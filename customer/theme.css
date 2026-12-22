@@ -107,3 +107,6 @@ html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.5)!important}
 
 /* RooRide: السعر أسود واضح، والأحمر للأزرار */
 .yl-opt-pr{color:var(--ink)}
+
+/* برحلة شغّالة: خانة الوجهة مقفولة (التغيير من زر "غيّر الوجهة" بس، حتى يوصل للكابتن) */
+body.ride-on #top{display:none!important}
