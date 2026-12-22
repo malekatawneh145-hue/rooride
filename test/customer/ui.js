@@ -7,7 +7,7 @@
       className:'',
       iconSize:[28,38],
       iconAnchor:[14,38],
-      html:'<svg width="28" height="38" viewBox="0 0 28 38" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#161817" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>'
+      html:'<svg width="28" height="38" viewBox="0 0 28 38" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#161716" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>'
     });
   };
 
@@ -100,7 +100,7 @@
     wrap.innerHTML=''
       +'<button type="button" id="tierCar" style="display:none"></button>'
       +'<button type="button" id="tierEco" class="yl-opt">'
-      +'  <span class="yl-opt-ic">'+ylCarSide(52,'#161817')+'</span>'
+      +'  <span class="yl-opt-ic">'+ylCarSide(52,'#CE1126')+'</span>'
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
@@ -118,10 +118,10 @@
       window.selectedTier=t;
       if(bCar&&bEco){
         if(t==='standard'){
-          bCar.style.border='2px solid #161817';bCar.style.background='#F0F0EE';bCar.style.color='#222';
+          bCar.style.border='2px solid #CE1126';bCar.style.background='#FCEBED';bCar.style.color='#222';
           bEco.style.border='1.5px solid #e5e7eb';bEco.style.background='#fff';bEco.style.color='#4b5563';
         }else{
-          bEco.style.border='2px solid #161817';bEco.style.background='#F0F0EE';bEco.style.color='#222';
+          bEco.style.border='2px solid #CE1126';bEco.style.background='#FCEBED';bEco.style.color='#222';
           bCar.style.border='1.5px solid #e5e7eb';bCar.style.background='#fff';bCar.style.color='#4b5563';
         }
       }
@@ -158,7 +158,7 @@
     +'<button type="button" id="ylSavedWork" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font:700 13px Cairo,sans-serif;cursor:pointer">💼 الشغل</button>';
 
   var mapPickBtn=document.createElement('div');
-  mapPickBtn.style.cssText='padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer;font:700 14px Cairo,sans-serif;color:#161817';
+  mapPickBtn.style.cssText='padding:10px 14px;border-bottom:1px solid #eee;cursor:pointer;font:700 14px Cairo,sans-serif;color:#CE1126';
   mapPickBtn.textContent='📍 حدد موقعك على الخريطة';
   mapPickBtn.onclick=function(){
     box.style.display='none';
@@ -628,7 +628,7 @@ setTimeout(function(){
       wrap.style.cssText='width:100%;margin-bottom:10px;font-family:Cairo,sans-serif';
       wrap.innerHTML=''
         +'<div style=\"display:flex;gap:10px;margin-bottom:10px\">'
-        +'  <button type=\"button\" id=\"tierCar\" style=\"flex:1;padding:10px 8px;border-radius:12px;border:2px solid #161817;background:#F0F0EE;color:#222;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px\">'
+        +'  <button type=\"button\" id=\"tierCar\" style=\"flex:1;padding:10px 8px;border-radius:12px;border:2px solid #CE1126;background:#FCEBED;color:#222;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px\">'
         +'    <span style=\"font-size:20px\">🚗</span><span>سيارة</span>'
         +'  </button>'
         +'  <button type=\"button\" id=\"tierEco\" style=\"flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;color:#4b5563;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px\">'
@@ -639,7 +639,7 @@ setTimeout(function(){
         +'  <div style=\"display:flex;align-items:center;gap:8px;font:700 14px Cairo,sans-serif;color:#111827\">'
         +'    <span style=\"font-size:18px\">💵</span><span>نقداً</span>'
         +'  </div>'
-        +'  <div style=\"display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#161817\">'
+        +'  <div style=\"display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#CE1126\">'
         +'    <span>💰</span><span id=\"ylFareVal\">'+(window.tripPrice?rrMoney(Number(window.tripPrice)):'1.00')+'</span>'
         +'  </div>'
         +'</div>';
@@ -650,10 +650,10 @@ setTimeout(function(){
       function pickTier(t){
         window.selectedTier=t;
         if(bCar&&bEco){
-          bCar.style.border=t==='standard'?'2px solid #161817':'1.5px solid #e5e7eb';
-          bCar.style.background=t==='standard'?'#F0F0EE':'#fff';
-          bEco.style.border=t==='economy'?'2px solid #161817':'1.5px solid #e5e7eb';
-          bEco.style.background=t==='economy'?'#F0F0EE':'#fff';
+          bCar.style.border=t==='standard'?'2px solid #CE1126':'1.5px solid #e5e7eb';
+          bCar.style.background=t==='standard'?'#FCEBED':'#fff';
+          bEco.style.border=t==='economy'?'2px solid #CE1126':'1.5px solid #e5e7eb';
+          bEco.style.background=t==='economy'?'#FCEBED':'#fff';
         }
         var fv=document.getElementById('ylFareVal');
         var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:200;
@@ -678,7 +678,7 @@ setTimeout(function(){
       wrap.style.cssText='width:100%;margin-bottom:10px;font-family:Cairo,sans-serif';
       wrap.innerHTML=''
         +'<div style="display:flex;gap:10px;margin-bottom:10px">'
-        +'  <button type="button" id="tierCar" style="flex:1;padding:10px 8px;border-radius:12px;border:2px solid #161817;background:#F0F0EE;color:#222;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">'
+        +'  <button type="button" id="tierCar" style="flex:1;padding:10px 8px;border-radius:12px;border:2px solid #CE1126;background:#FCEBED;color:#222;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">'
         +'    <span style="font-size:20px">🚗</span><span>سيارة</span>'
         +'  </button>'
         +'  <button type="button" id="tierEco" style="flex:1;padding:10px 8px;border-radius:12px;border:1.5px solid #e5e7eb;background:#fff;color:#4b5563;font:700 14px Cairo,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px">'
@@ -689,7 +689,7 @@ setTimeout(function(){
         +'  <div style="display:flex;align-items:center;gap:8px;font:700 14px Cairo,sans-serif;color:#111827">'
         +'    <span style="font-size:18px">💵</span><span>نقداً</span>'
         +'  </div>'
-        +'  <div style="display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#161817">'
+        +'  <div style="display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#CE1126">'
         +'    <span>💰</span><span id="ylFareVal"></span>'
         +'  </div>'
         +'</div>';
@@ -700,12 +700,12 @@ setTimeout(function(){
       var bEco=document.getElementById('tierEco');
       if(bCar)bCar.onclick=function(){
         window.selectedTier='standard';
-        bCar.style.border='2px solid #161817';bCar.style.background='#F0F0EE';bCar.style.color='#222';
+        bCar.style.border='2px solid #CE1126';bCar.style.background='#FCEBED';bCar.style.color='#222';
         if(bEco){bEco.style.border='1.5px solid #e5e7eb';bEco.style.background='#fff';bEco.style.color='#4b5563';}
       };
       if(bEco)bEco.onclick=function(){
         window.selectedTier='economy';
-        bEco.style.border='2px solid #161817';bEco.style.background='#F0F0EE';bEco.style.color='#222';
+        bEco.style.border='2px solid #CE1126';bEco.style.background='#FCEBED';bEco.style.color='#222';
         if(bCar){bCar.style.border='1.5px solid #e5e7eb';bCar.style.background='#fff';bCar.style.color='#4b5563';}
       };
     }
@@ -761,10 +761,10 @@ function applyTierAndFare(tier){
   var bCar = document.getElementById('tierCar');
   var bEco = document.getElementById('tierEco');
   if (bCar && bEco) {
-    bCar.style.border = chosen === 'standard' ? '2px solid #161817' : '1.5px solid #e5e7eb';
-    bCar.style.background = chosen === 'standard' ? '#F0F0EE' : '#fff';
-    bEco.style.border = chosen === 'economy' ? '2px solid #161817' : '1.5px solid #e5e7eb';
-    bEco.style.background = chosen === 'economy' ? '#F0F0EE' : '#fff';
+    bCar.style.border = chosen === 'standard' ? '2px solid #CE1126' : '1.5px solid #e5e7eb';
+    bCar.style.background = chosen === 'standard' ? '#FCEBED' : '#fff';
+    bEco.style.border = chosen === 'economy' ? '2px solid #CE1126' : '1.5px solid #e5e7eb';
+    bEco.style.background = chosen === 'economy' ? '#FCEBED' : '#fff';
   }
 
   var fv = document.getElementById('ylFareVal');

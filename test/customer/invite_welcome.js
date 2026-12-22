@@ -29,14 +29,14 @@
     w.setAttribute('role', 'dialog');
     w.style.cssText = 'position:fixed;inset:0;z-index:2147481000;display:flex;flex-direction:column;justify-content:flex-end;direction:rtl;font-family:Cairo,sans-serif;background:#F7F7F5;color:#161716;padding:24px 22px calc(24px + env(safe-area-inset-bottom))';
     w.innerHTML =
-      '<div style="width:132px;height:132px;border-radius:40px;margin-inline:auto;display:grid;place-items:center;font-size:72px;background:#F0F0EE;color:#161817;margin-top:18vh">🎁</div>' +
+      '<div style="width:132px;height:132px;border-radius:40px;margin-inline:auto;display:grid;place-items:center;font-size:72px;background:#FCEBED;color:#CE1126;margin-top:18vh">🎁</div>' +
       '<div style="margin-top:auto">' +
         '<h2 style="margin:0 0 8px;font:800 24px Cairo,sans-serif">أهلاً فيك 👋</h2>' +
         '<p id="ylIwIntro" style="margin:0 0 20px;font:600 16px/1.7 Cairo,sans-serif;opacity:.8"></p>' +
         '<label style="display:block;margin:0 0 6px;font:700 15px Cairo,sans-serif">عندك كود دعوة؟</label>' +
         '<input id="ylIwCode" type="text" placeholder="اكتب الكود" style="display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:14px;border:1.5px solid #D8D8D3;border-radius:14px;font:700 17px Cairo,sans-serif;direction:ltr;text-transform:uppercase;background:#fff">' +
         '<div id="ylIwErr" style="color:#b91c1c;font:700 14px Cairo,sans-serif;min-height:20px;margin-bottom:4px"></div>' +
-        '<button id="ylIwGo" type="button" style="height:54px;width:100%;border:0;border-radius:18px;background:#161817;color:#fff;font:800 17px Cairo,sans-serif;cursor:pointer">فعّل الكود</button>' +
+        '<button id="ylIwGo" type="button" style="height:54px;width:100%;border:0;border-radius:18px;background:#CE1126;color:#fff;font:800 17px Cairo,sans-serif;cursor:pointer">فعّل الكود</button>' +
         '<button id="ylIwSkip" type="button" style="height:44px;width:100%;border:0;background:none;color:#161716;opacity:.7;font:700 15px Cairo,sans-serif;cursor:pointer;margin-top:8px">ما عندي كود، تخطّي</button>' +
       '</div>';
     document.body.appendChild(w);
@@ -69,11 +69,11 @@
         '<div style="font-size:72px;margin-bottom:12px">🎉</div>' +
         '<div style="font:800 24px Cairo,sans-serif;margin-bottom:6px">تم ✅</div>' +
         (iv.code
-          ? '<div style="font:700 18px Cairo,sans-serif;color:#161817;margin-bottom:6px">عندك خصم على أول رحلة</div>' +
+          ? '<div style="font:700 18px Cairo,sans-serif;color:#CE1126;margin-bottom:6px">عندك خصم على أول رحلة</div>' +
             '<div style="font:600 14px Cairo,sans-serif;opacity:.7;margin-bottom:24px">الخصم محطوط لحاله على طلبك الجاي</div>'
-          : '<div style="font:700 18px Cairo,sans-serif;color:#161817;margin-bottom:6px">انضاف ' + rrMoney(+d.amount || 0) + ' لمحفظتك</div>' +
+          : '<div style="font:700 18px Cairo,sans-serif;color:#CE1126;margin-bottom:6px">انضاف ' + rrMoney(+d.amount || 0) + ' لمحفظتك</div>' +
             '<div style="font:600 14px Cairo,sans-serif;opacity:.7;margin-bottom:24px">بالدينار الأردني</div>') +
-        '<button type="button" id="ylIwDone" style="height:52px;width:200px;border:0;border-radius:18px;background:#161817;color:#fff;font:800 17px Cairo,sans-serif;cursor:pointer">يلا نبلّش</button>' +
+        '<button type="button" id="ylIwDone" style="height:52px;width:200px;border:0;border-radius:18px;background:#CE1126;color:#fff;font:800 17px Cairo,sans-serif;cursor:pointer">يلا نبلّش</button>' +
         '</div>';
       w.querySelector('#ylIwDone').onclick = function () { w.remove(); if (iv.code && window.usePromoCode) usePromoCode(iv.code); };
     };

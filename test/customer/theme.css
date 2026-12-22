@@ -1,6 +1,6 @@
 /* RooRide: الهوية البصرية (أحمر شامي دافي + ذهبي + عاجي) */
 :root{--red:#CE1126;--red-soft:#FCE8EB;
-  --brand:#161817;--brand-dark:#000000;--brand-soft:#F0F0EE;
+  --brand:#CE1126;--brand-dark:#A50D1E;--brand-soft:#FCEBED;
   --gold:#CE1126;--ink:#161716;--muted:#63635F;--line:#E5E5E1;
   --ivory:#F7F7F5;--card:#fff;--ok:#007A3D;--wa:#1FA855;
   --r:18px;--shadow:0 6px 24px rgba(0,0,0,.16);
@@ -32,7 +32,7 @@ body.has-dest #fab{display:none!important}
 .yl-opt-pr{font:800 24px Cairo,sans-serif;color:var(--brand);white-space:nowrap}
 .yl-pay{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 4px 0;font-size:14px}.yl-pay svg{color:var(--brand)}#msg:empty{display:none}
 .yl-pay small{margin-inline-start:auto;color:var(--muted)}
-#go{height:56px!important;border-radius:16px!important;background:var(--brand)!important;font:700 18px Cairo,sans-serif!important;box-shadow:0 6px 18px rgba(0,0,0,.28)!important}
+#go{height:56px!important;border-radius:16px!important;background:var(--brand)!important;font:700 18px Cairo,sans-serif!important;box-shadow:0 6px 18px rgba(206,17,38,.28)!important}
 #go:active{background:var(--brand-dark)!important}
 #go:disabled{background:#C9BDB7!important;box-shadow:none!important}
 
@@ -72,7 +72,7 @@ body.ride-on #quick,body.ride-on #ylInfo,body.ride-on #go,body.ride-on #msg{disp
 
 
 /* ===== وضع ليلي ===== */
-html.yl-dark{color-scheme:dark;--brand:#F2F2F0;--brand-dark:#D9D9D5;--card:#1B1C1C;--ivory:#101111;--ink:#E9EEEA;--muted:#A2A29E;--line:#323333;--brand-soft:#2B2C2C;--red-soft:#3A1E22}
+html.yl-dark{color-scheme:dark;--brand:#FF7A86;--brand-dark:#CE1126;--card:#1B1C1C;--ivory:#101111;--ink:#E9EEEA;--muted:#A2A29E;--line:#323333;--brand-soft:#3A1E22;--red-soft:#3A1E22}
 html.yl-dark body{background:#101111;color:var(--ink)}
 html.yl-dark #sheet,html.yl-dark #top,html.yl-dark #mb,html.yl-dark .ylSh .c,html.yl-dark .yl-pg .bar,html.yl-dark .yl-cd,html.yl-dark #mp .s,html.yl-dark #ylCx .bx,html.yl-dark #ylArr .c,
 html.yl-dark .yl-more button,html.yl-dark #ylArr .acts>*,html.yl-dark .yl-trip,html.yl-dark #mp .lo,html.yl-dark #dest,html.yl-dark #destOverlay,
@@ -97,15 +97,13 @@ body.has-dest #ylFlag{display:none}
 .leaflet-bottom{bottom:calc(18px + env(safe-area-inset-bottom))}
 body.has-dest .leaflet-bottom{bottom:0}
 /* الوضع الليلي: كروت وأزرار كانت بيضا والكتابة فاتحة (ما بتنقرا) */
-html.yl-dark{--brand:#F2F2F0;--brand-dark:#D9D9D5}
+html.yl-dark{--brand:#FF7A86;--brand-dark:#CE1126}
 html.yl-dark .yl-bt:not(.g),html.yl-dark #go,html.yl-dark .ylSh .ok,html.yl-dark #pfSave{background:#CE1126!important;color:#fff!important}
 html.yl-dark #dest .box,html.yl-dark #dest .sec,html.yl-dark #dest #dresults,html.yl-dark .ylSh .sec,html.yl-dark .ylSh .st button,html.yl-dark #ylPromo .chip{background:#1B1C1C!important;color:var(--ink)!important;border-color:var(--line)!important}
 html.yl-dark #dest .opt b,html.yl-dark #dest .opt strong,html.yl-dark .ylSh .sec{color:var(--ink)!important}
-html.yl-dark #ylPromo .lnk,html.yl-dark #ylEx>button,html.yl-dark #ylEx>button i,html.yl-dark .ylSh .st button{color:#5BE39A!important}
+html.yl-dark #ylPromo .lnk,html.yl-dark #ylEx>button,html.yl-dark #ylEx>button i,html.yl-dark .ylSh .st button{color:#FF9AA3!important}
 html.yl-dark [style*="color:#b91c1c"],html.yl-dark [style*="color: #b91c1c"],html.yl-dark .ylSh .er{color:#FF8A8A!important}
 html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.5)!important}
 
-/* RooRide: السعر أخضر، والأساس أسود */
-.yl-opt-pr{color:#007A3D}
-html.yl-dark .yl-opt-pr{color:#3DDC84}
-.yl-opt{border-color:#161817!important}
+/* RooRide: السعر أسود واضح، والأحمر للأزرار */
+.yl-opt-pr{color:var(--ink)}

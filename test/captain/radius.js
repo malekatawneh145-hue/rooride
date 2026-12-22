@@ -34,17 +34,17 @@
       + '<div id="rmini" style="height:200px;border-radius:14px;margin-bottom:10px;background:#EEF1EF"></div>'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
       + '<button id="rminus" style="width:44px;height:44px;border-radius:12px;background:#EDF2EF;border:0;color:#1B1C1B;font:700 22px Cairo">−</button>'
-      + '<div id="rval" style="flex:1;text-align:center;font:800 26px Cairo,sans-serif;color:#161817"></div>'
+      + '<div id="rval" style="flex:1;text-align:center;font:800 26px Cairo,sans-serif;color:#CE1126"></div>'
       + '<button id="rplus" style="width:44px;height:44px;border-radius:12px;background:#EDF2EF;border:0;color:#1B1C1B;font:700 22px Cairo">+</button></div>'
       + '<div id="rpre" style="display:flex;gap:8px;margin-bottom:10px"></div>'
-      + '<button id="rsave" style="width:100%;height:50px;border:0;border-radius:14px;background:#161817;color:#fff;font:800 18px Cairo,sans-serif">حفظ</button>';
+      + '<button id="rsave" style="width:100%;height:50px;border:0;border-radius:14px;background:#CE1126;color:#fff;font:800 18px Cairo,sans-serif">حفظ</button>';
     ov.appendChild(c); document.body.appendChild(ov);
 
     var m = null, circ = null;
     function repaint() {
       document.getElementById('rval').textContent = Math.round(cur) + ' كم';
       Array.prototype.forEach.call(ov.querySelectorAll('[data-pre]'), function (p) {
-        p.style.background = (+p.dataset.pre === cur) ? '#161817' : '#EDF2EF'; p.style.color = (+p.dataset.pre === cur) ? '#fff' : '#1B1C1B';
+        p.style.background = (+p.dataset.pre === cur) ? '#CE1126' : '#EDF2EF'; p.style.color = (+p.dataset.pre === cur) ? '#fff' : '#1B1C1B';
       });
       if (circ) circ.setRadius(cur * 1000);
       if (m && circ) { try { m.fitBounds(circ.getBounds(), { padding: [20, 20] }); } catch (e) {} }
@@ -75,7 +75,7 @@
       m = L.map(mini, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15 }).addTo(m);
       var ll = window.myLatLng || [34.8, 38.9];
-      circ = L.circle(ll, { radius: cur * 1000, color: '#161817', weight: 2, fillColor: '#007A3D', fillOpacity: 0.12 }).addTo(m);
+      circ = L.circle(ll, { radius: cur * 1000, color: '#CE1126', weight: 2, fillColor: '#007A3D', fillOpacity: 0.12 }).addTo(m);
       m.setView(ll, 11);
       repaint();
     }, 50);

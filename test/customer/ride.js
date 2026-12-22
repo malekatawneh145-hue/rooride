@@ -15,12 +15,12 @@ var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km
   fetch('https://router.project-osrm.org/route/v1/driving/'+p(a)+';'+p(b)+'?overview=full&geometries=geojson',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
    clearTimeout(tm);if(key!==last)return;
    var r=d&&d.routes&&d.routes[0];if(!r)throw new Error('no route');
-   show(r.distance/1000,r.duration/60,L.geoJSON(r.geometry,{style:{color:'#161817',weight:5}}),false);
+   show(r.distance/1000,r.duration/60,L.geoJSON(r.geometry,{style:{color:'#CE1126',weight:5}}),false);
   }).catch(function(){
    clearTimeout(tm);if(key!==last)return;
    var A=Array.isArray(a)?a:[a.lat,a.lng],B=Array.isArray(b)?b:[b.lat,b.lng];
    var km=map.distance(A,B)/1000*1.3;
-   show(km,km/25*60+3,L.polyline([A,B],{color:'#161817',weight:4,dashArray:'8 8'}),true);
+   show(km,km/25*60+3,L.polyline([A,B],{color:'#CE1126',weight:4,dashArray:'8 8'}),true);
   });
   function show(km,min,ln,approx){
    var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=rrMoney(fare);

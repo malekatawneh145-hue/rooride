@@ -31,7 +31,7 @@
   var uid = null, cap = {}, bal = 0;
 
   var css = '' +
-  '#cm{--drawer:#fff;--ink:#1B1C1B;--icon:#63635F;--btn:#F3F3F1;--line:#E4E4E0;--accent:#161817;--soft:#F0F0EE;--bad:#B3372B;font-family:"Cairo",system-ui,Tahoma,sans-serif;direction:rtl;color:var(--ink)}' +
+  '#cm{--drawer:#fff;--ink:#1B1C1B;--icon:#63635F;--btn:#F3F3F1;--line:#E4E4E0;--accent:#CE1126;--soft:#FCEBED;--bad:#B3372B;font-family:"Cairo",system-ui,Tahoma,sans-serif;direction:rtl;color:var(--ink)}' +
   '#cm *{box-sizing:border-box}#cm button{font-family:inherit}' +
   '#cm .fab{position:fixed;top:6px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#1B1C1B;display:none;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;z-index:99990}' +
   '#cm .scrim{position:fixed;inset:0;background:rgba(16,30,22,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:99991}' +
@@ -97,7 +97,7 @@
     ['flag','شكوى أو مشكلة','complaint'], ['support','خدمة العملاء','support']
   ];
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  var userSvg = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#161817" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+  var userSvg = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#CE1126" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
 
   function sb() { return window._sb; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
