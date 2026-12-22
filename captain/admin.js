@@ -230,9 +230,9 @@ var PAGES = {
     if (low.length) { var lw = h('button', '⚠️ في ' + low.length + ' كابتن تقييمه تحت 3.5', 'p'); lw.style.background = '#b91c1c'; lw.onclick = function () { document.querySelectorAll('nav button')[2].click(); }; }
     h('button', '⬇️ تنزيل آخر الطلبات (Excel)', 'sm', body).onclick = function () {
       var rows = [['التاريخ', 'الحالة', 'من', 'إلى', 'السعر', 'الزبون', 'الكابتن', 'سبب الإلغاء']];
-      (d.recent || []).forEach(function (o) { rows.push([new Date(o.at).toISOString().slice(0, 16).replace('T', ' '), ST[o.status] || o.status, o.pickup_name, o.dest_name, o.price, o.customer, o.driver, o.cancel_reason]); });
-      var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      (d.recent || []).forEach(function (o) { rows.push([new Date(o.at).toLocaleString('sv-SE', { timeZone: 'Asia/Amman' }).slice(0, 16), ST[o.status] || o.status, o.pickup_name, o.dest_name, o.price, o.customer, o.driver, o.cancel_reason]); });
+      var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : typeof v === 'string' && /^[=+\-@\t]/.test(v) ? "'" + v : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Amman' }) + '.csv'; a.click();
     };
     h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = '../customer/';
     h('p', 'افتح تطبيق الزبون بحساب الإدارة، حدد المكان، واكبس "ملاحظة للكابتن أو طلب لشخص ثاني"، واختار "الطلب لشخص تاني" واكتب اسمه ورقمه.', 'mut');
