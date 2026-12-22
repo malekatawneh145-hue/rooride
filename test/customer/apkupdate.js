@@ -34,7 +34,7 @@
     if (later()) return;
     try {
       var j = await (await fetch('apk.json', { cache: 'no-store' })).json();
-      if (!(j.v > mine) || !/^https:\/\/github\.com\/malekatawneh145-hue\//.test(j.url)) return;
+      if (!(j.v > mine) || !/^https:\/\/malekatawneh145-hue\.github\.io\/rooride\/apk\//.test(j.url)) return;
       (function wait(n) { if (!busy()) card(j.url); else if (n < 40) setTimeout(wait, 15000, n + 1); })(0);
     } catch (e) {}
   }

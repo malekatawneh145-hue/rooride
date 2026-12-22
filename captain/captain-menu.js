@@ -101,7 +101,7 @@
 
   function sb() { return window._sb; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function money(n) { return String(Math.round(Number(n || 0))); }
+  function money(n) { return rrMoney(n); }
 
   function start() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -239,6 +239,8 @@
             var up = { full_name: $('#cmN').value.trim(), phone: $('#cmP').value.trim(), email: $('#cmE').value.trim() };
             // الاسم والرقم اللي بيشوفهم الزبون والإدارة محفوظين بجدول drivers
             var dv = cap.drv || {}, nmChanged = up.full_name !== (drvName() || ''), phChanged = up.phone !== (dv.phone || '');
+            // الرقم ما بينفحص إلا إذا غيّره (الأرقام القديمة بتضل متل ما هي)
+            if (phChanged) { up.phone = normJoPhone(up.phone); if (!up.phone) return say('رقم الموبايل لازم يكون أردني مثل 0791234567'); phChanged = up.phone !== dv.phone; } else delete up.phone;
             if (cap.drv && (nmChanged || phChanged)) {
               if (cap.is_approved && !(await ylAsk('تغيير الاسم أو الرقم بيرجّع حسابك للمراجعة، وما بتوصلك طلبات لحتى توافق الإدارة. متأكد؟'))) return;
               var parts = up.full_name.split(/\s+/), dp = {};

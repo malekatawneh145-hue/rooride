@@ -82,7 +82,8 @@ async function mfaSetup() {
     h('button', 'تأكيد وتفعيل', 'p').onclick = async function () {
       var r = await sb.auth.mfa.challengeAndVerify({ factorId: e.data.id, code: c.value.trim() });
       if (r.error) { m.textContent = 'الرمز غلط، جرّب الرمز الجديد'; return; }
-      var mw = document.getElementById('mfaWarn'); if (mw) mw.remove(); alert('تفعّل التحقق بخطوتين ✅'); show();
+      var mw = document.getElementById('mfaWarn'); if (mw) mw.remove();
+      alert('تفعّل التحقق بخطوتين ✅'); show();
     };
   };
 }
@@ -478,7 +479,7 @@ var PAGES = {
       var row = h('div', null, 'row', c); row.style.gap = '8px';
       var amt = h('input', null, null, row); amt.type = 'number'; amt.step = '0.01'; amt.placeholder = 'المبلغ'; amt.style.flex = '1';
       h('button', 'اشحن', 'sm ok', row).onclick = async function () {
-        var v = Math.round(+amt.value); if (!v) return alert('اكتب المبلغ');
+        var v = rr2(+amt.value); if (!v) return alert('اكتب المبلغ');
         if (!(await ylAsk((v > 0 ? 'شحن ' : 'خصم ') + money(Math.abs(v)) + (v > 0 ? ' لـ ' : ' من ') + (x.name || 'الكابتن') + '؟'))) return;
         var u = await sb.rpc('admin_wallet_add', { p_captain: x.captain_id, p_amount: v, p_note: null });
         if (u.error) return alert(/owner_only/.test(u.error.message) ? 'تعديل المحافظ بس لصاحب التطبيق' : u.error.message); show();
@@ -592,7 +593,7 @@ var PAGES = {
     tg.onchange = sync; kd.onchange = sync; sync();
     var sv = h('button', 'حفظ الكود', 'p', f); sv.style.marginTop = '12px';
     sv.onclick = async function () {
-      var v = Math.round(+val.value);
+      var v = kd.value === 'percent' ? Math.round(+val.value) : rr2(+val.value);
       if (!code.value.trim() || !v) return alert('اكتب الكود والقيمة');
       if (kd.value === 'percent' && v > 100) return alert('النسبة لازم تكون من 1 لـ 100');
       sv.disabled = true;

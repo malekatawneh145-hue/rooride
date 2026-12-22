@@ -50,7 +50,7 @@
   };
 
   function calcFare(){
-    var F=window.FARE||{opening_fee:140,min_fare:200,free_km:2,per_km:140};
+    var F=window.FARE||{opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3};
     var base=+F.opening_fee;
     var minFare=+F.min_fare;
     var waitFare=0; // ما في أجرة على الوقت
@@ -65,7 +65,7 @@
     var km=Math.sqrt(dLat*dLat+dLng*dLng);
     var distFare=0;
     if(km>+F.free_km)distFare=(km-(+F.free_km))*(+F.per_km);
-    return Math.max(minFare, Math.round(base+distFare+waitFare));
+    return Math.max(minFare, rr2(base+distFare+waitFare));
   }
 
   function updatePriceUI(){
@@ -656,7 +656,7 @@ setTimeout(function(){
           bEco.style.background=t==='economy'?'#E4F3EA':'#fff';
         }
         var fv=document.getElementById('ylFareVal');
-        var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:200;
+        var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:calcFare();
         window.tripPrice=p;
         if(fv)fv.textContent=rrMoney(p);
       }
@@ -727,7 +727,7 @@ function getBaseJordanianFare(){
   var rf=window.routeFareNow();
   if(rf!=null)return rf;
   // الأسعار من إعدادات الإدارة (fare_settings) مش أرقام ثابتة
-  var F = window.FARE || { opening_fee: 140, min_fare: 200, free_km: 2, per_km: 140 };
+  var F = window.FARE || { opening_fee: 0.5, min_fare: 1, free_km: 1, per_km: 0.3 };
   var base = +F.opening_fee, minFare = +F.min_fare;
   var stopSec = Number(window.stoppedSeconds || 0);
   if (!stopSec && window.stoppedMinutes) {
@@ -744,7 +744,7 @@ function getBaseJordanianFare(){
   var km = Math.sqrt(dLat * dLat + dLng * dLng);
   // نفس حساب السيرفر (fare_for_km على المسافة المباشرة) لحتى يطلع خلال ثواني حساب الطريق
   var distFare = Math.max(0, km - (+F.free_km)) * (+F.per_km);
-  return Math.max(minFare, Math.round(base + distFare + waitFare));
+  return Math.max(minFare, rr2(base + distFare + waitFare));
 }
 
 function applyTierAndFare(tier){
@@ -753,8 +753,8 @@ function applyTierAndFare(tier){
 
   var rawFare = getBaseJordanianFare();
   var finalFare = chosen === 'standard'
-    ? Math.round(rawFare * (Number(window.tierMultiplier) || 1.3))
-    : Math.round(rawFare); // الحد الأدنى من الإعدادات انحسب جوّا getBaseJordanianFare
+    ? rr2(rawFare * (Number(window.tierMultiplier) || 1.3))
+    : rr2(rawFare); // الحد الأدنى من الإعدادات انحسب جوّا getBaseJordanianFare
 
   window.tripPrice = finalFare;
 

@@ -1,3 +1,10 @@
+// رقم أردني بأي شكل (09.. / +963.. / 00963.. / أرقام عربية) ← 07XXXXXXXX، وغلط = null. نفس الدالة بتطبيق الزبون (auth.js)
+window.normJoPhone = function (v) {
+  var d = String(v || '').replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+  d = d.replace(/^00/, '').replace(/^962/, '0').replace(/^00/, '0');
+  if (/^7[789]\d{7}$/.test(d)) d = '0' + d;
+  return /^07[789]\d{7}$/.test(d) ? d : null;
+};
 (function () {
   var O = '#007A3D';
   var css = 'body{direction:rtl;font-family:sans-serif}'
@@ -63,10 +70,10 @@
       + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#3DDC84">شروط الاستخدام والخصوصية</a></div>');
     $('back').onclick = login;
     $('go').onclick = async function () {
-      var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: rrPhone($('ph').value), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
+      var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
       var em = $('e').value.trim(), a = $('p1').value, b = $('p2').value;
-      if (!d.phone) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.plate || !em) return msg('عبّي كل الحقول');
+      if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
       msg('جاري الإنشاء...', true);
@@ -92,9 +99,9 @@
     $('fn').value = m.first_name || ''; $('ln').value = m.last_name || ''; $('ph').value = m.phone || '';
     $('back').onclick = home;
     $('go').onclick = async function () {
-      var d = { role: 'driver', first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: rrPhone($('ph').value), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
-      if (!d.phone) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
+      var d = { role: 'driver', first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
       if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.plate) return msg('عبّي كل الحقول');
+      if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       msg('جاري الحفظ...', true);
       var r = await sb.auth.updateUser({ data: d });
       if (r.error) return msg('ما زبط، جرّب كمان مرة');
@@ -176,7 +183,7 @@
     if (m.role !== 'driver') { window.lastErr = 'role=' + m.role; return false; }
     var ins = await sb.from('drivers').insert({
       id: user.id, auth_id: user.id, first_name: m.first_name, last_name: m.last_name,
-      phone: m.phone, car_type: m.car_type, plate: m.plate
+      phone: normJoPhone(m.phone) || m.phone, car_type: m.car_type, plate: m.plate
     });
     window.lastErr = ins.error ? ins.error.message : null; return !ins.error;
   }
