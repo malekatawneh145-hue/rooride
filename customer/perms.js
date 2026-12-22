@@ -21,7 +21,7 @@
     var c = document.createElement('div'); c.style.cssText = 'background:#fff;color:#161716;width:100%;max-width:380px;border-radius:26px;padding:28px 22px 14px;text-align:center;max-height:92vh;overflow:auto';
     w.appendChild(c); document.body.appendChild(w);
     function add(tag, t, css) { var e = document.createElement(tag); if (t) e.textContent = window.ylT ? ylT(t) : t; e.style.cssText = css; c.appendChild(e); return e; }
-    function icon(i, k, g) { i.style.background = g ? '#E3F4EB' : '#FCEBED'; i.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + (g ? '#007A3D' : '#CE1126') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + D[k] + '</svg>'; }
+    function icon(i, k, g) { i.style.background = g ? '#CE1126' : '#FCEBED'; i.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + (g ? '#fff' : '#CE1126') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + D[k] + '</svg>'; }
     async function step(n) {
       var x = STEPS[n];
       if (!x) { try { localStorage.setItem(KEY, '1'); } catch (e) {} w.remove(); return; }
@@ -36,7 +36,7 @@
       b.onclick = async function () {
         b.disabled = l.disabled = true;
         try { await x[5](); } catch (e) {}
-        if (await on(x)) { icon(i, 'ok', true); b.textContent = window.ylT ? ylT('تفعّل') : 'تفعّل'; b.style.background = '#007A3D'; l.style.visibility = 'hidden'; await new Promise(function (k) { setTimeout(k, 700); }); }
+        if (await on(x)) { icon(i, 'ok', true); b.textContent = window.ylT ? ylT('تفعّل') : 'تفعّل'; l.style.visibility = 'hidden'; await new Promise(function (k) { setTimeout(k, 700); }); }
         step(n + 1);
       };
       b.focus();
