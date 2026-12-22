@@ -1,21 +1,21 @@
-// تجربة (test/ بس): "فاتورتك المُفصلة" بعد المشوار، وبعدها شاشة التقييم. rate.js بيناديها
+// تجربة (test/ بس): فاتورة المشوار بشكل تذكرة، وبعدها شاشة التقييم. rate.js بيناديها
 (function () {
   var EN = window.ylLang === 'en';
   function T(a, e) { return EN ? e : a; }
   var st = document.createElement('style');
-  st.textContent = '#rrInv{--r:#CE1126;--bg:#fff;--cd:#F1F1EF;--tx:#161716;--mu:#63635F;position:fixed;inset:0;z-index:2147480000;background:var(--bg);color:var(--tx);overflow:auto;font-family:Cairo,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}'
-    + 'html.yl-dark #rrInv{--r:#FF7A86;--bg:#161716;--cd:#262726;--tx:#F4F4F2;--mu:#B4B4AF}'
-    + '#rrInv .top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;max-width:520px;margin:0 auto}'
-    + '#rrInv .top h1{margin:0;font-size:20px;font-weight:800}#rrInv .top button{width:48px;height:48px;border:0;border-radius:14px;background:none;color:var(--tx);display:grid;place-items:center;cursor:pointer}#rrInv .top .ok{color:var(--r)}#rrInv button:active{background:var(--cd)}'
-    + '#rrInv .in{max-width:520px;margin:0 auto;padding:10px 16px 24px;box-sizing:border-box}'
-    + '#rrInv .cols{display:flex;background:var(--cd);border-radius:22px;padding:20px 6px}#rrInv .cols>div{flex:1 1 0;min-width:0;text-align:center;font-size:16px;font-weight:700;line-height:1.5;padding:0 4px}#rrInv .cols svg{display:block;margin:0 auto 8px;color:var(--r)}'
-    + '#rrInv .no{text-align:center;color:var(--r);font-size:13px;font-weight:700;margin:12px 0 0}'
-    + '#rrInv h2{text-align:center;font-size:26px;font-weight:800;margin:40px 0 0}#rrInv .amt{text-align:center;font-size:52px;font-weight:800;line-height:1.35}#rrInv .amt small{font-size:20px;font-weight:700;margin-inline-start:8px}#rrInv .amt.w{font-size:32px}'
-    + '#rrInv .ln{display:flex;justify-content:space-between;gap:14px;max-width:300px;margin:4px auto 0;font-size:15px;font-weight:700;color:var(--mu)}'
-    + '#rrInv .dt{margin-top:28px;border-top:1px solid var(--cd)}#rrInv .dt div{display:flex;justify-content:space-between;gap:16px;padding:12px 2px;border-bottom:1px solid var(--cd);font-size:15px;font-weight:700}#rrInv .dt span:first-child{color:var(--mu);flex:none}#rrInv .dt span:last-child{text-align:end}';
+  st.textContent = '#rrInv{--r:#CE1126;--bg:#F3F3F0;--cd:#fff;--tx:#161716;--mu:#63635F;--ln:#DEDED9;position:fixed;inset:0;z-index:2147480000;background:var(--bg);color:var(--tx);overflow:auto;font-family:Cairo,sans-serif;outline:0}'
+    + 'html.yl-dark #rrInv{--bg:#101111;--cd:#1F2020;--tx:#F4F4F2;--mu:#B4B4AF;--ln:#3A3B3B}'
+    + '#rrInv .in{box-sizing:border-box;min-height:100%;max-width:440px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}'
+    + '#rrInv .tk{background:var(--cd);border-radius:28px;box-shadow:0 10px 34px rgba(0,0,0,.1);overflow:hidden}'
+    + '#rrInv .hd{background:var(--r);color:#fff;padding:18px 20px 24px;text-align:center}#rrInv .br{display:flex;align-items:center;gap:12px;text-align:start}#rrInv .br img{width:46px;height:46px;border-radius:13px;flex:none}#rrInv .br b{display:block;font-size:18px;font-weight:800;line-height:1.4}#rrInv .br bdi{font-size:13px;font-weight:700}'
+    + '#rrInv .lb{margin-top:20px;font-size:16px;font-weight:700}#rrInv .amt{font-size:60px;font-weight:800;line-height:1.2}#rrInv .amt small{font-size:20px;font-weight:700;margin-inline-start:8px}#rrInv .amt.w{font-size:32px;line-height:1.7}'
+    + '#rrInv .dc{display:inline-block;margin-top:8px;padding:5px 16px;border-radius:99px;background:#fff;color:#A50D1E;font-size:14px;font-weight:800}'
+    + '#rrInv .cut{position:relative;height:26px}#rrInv .cut:before,#rrInv .cut:after{content:"";position:absolute;top:0;width:26px;height:26px;border-radius:50%;background:var(--bg)}#rrInv .cut:before{left:-13px}#rrInv .cut:after{right:-13px}#rrInv .cut i{position:absolute;top:12px;left:24px;right:24px;border-top:2px dashed var(--ln)}'
+    + '#rrInv .bd{padding:8px 20px 20px}#rrInv .rt{position:relative;padding-inline-start:30px}#rrInv .rt p{margin:0;font-size:17px;font-weight:800;line-height:1.5}#rrInv .rt p+p{margin-top:12px}#rrInv .rt span{display:block;font-size:13px;font-weight:700;color:var(--mu)}'
+    + '#rrInv .rt p:before{content:"";position:absolute;inset-inline-start:4px;margin-top:26px;width:12px;height:12px;border-radius:50%;background:var(--tx)}#rrInv .rt p+p:before{background:var(--r);border-radius:3px}#rrInv .rt.two:after{content:"";position:absolute;inset-inline-start:9px;top:42px;bottom:26px;border-inline-start:2px dotted var(--mu)}'
+    + '#rrInv .ln{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--ln);font-size:16px;font-weight:800}#rrInv .ln:first-child{margin-top:16px}#rrInv .ln span:first-child{color:var(--mu);font-weight:700;flex:none}#rrInv .ln span:last-child{text-align:end}'
+    + '#rrInv .go{width:100%;min-height:56px;margin-top:auto;border:0;border-radius:18px;background:#CE1126;color:#fff;font:800 18px Cairo,sans-serif;cursor:pointer;flex:none;position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));box-shadow:0 0 0 8px var(--bg)}#rrInv .sp{height:20px;flex:none}#rrInv .go:active{background:#A50D1E}';
   document.head.appendChild(st);
-  function svg(d, s) { return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  var I = { menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', ok: '<path d="M4 12.500l5.500 5.500L20 6.500"/>', road: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.500"/>', cash: '<rect x="2.500" y="6" width="19" height="12" rx="2.500"/><circle cx="12" cy="12" r="2.800"/><path d="M6 12h.01M18 12h.01"/>', time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>' };
   function el(p, t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; p.appendChild(e); return e; }
   function mins(m) { return EN ? m + ' min' : window.fmtMin ? fmtMin(m) : m + ' دقيقة'; }
   function num(x) { var d = new Date(x.at || Date.now()), s; try { s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { s = d.toISOString().slice(0, 10); } return 'RR-' + s.replace(/\D/g, '') + '-' + String(x.trip || '').replace(/\W/g, '').slice(-6).toUpperCase(); }
@@ -27,24 +27,20 @@
     } catch (e) {}
     var w = document.createElement('div'); w.id = 'rrInv'; w.dir = EN ? 'ltr' : 'rtl'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'rrInvT');
     if (x.demo) w.style.zIndex = 2147483646;
-    var top = el(w, 'div', 'top'), mb = el(top, 'button'), h = el(top, 'h1', '', T('فاتورتك المُفصلة', 'Your detailed bill')), ok = el(top, 'button', 'ok'); h.id = 'rrInvT';
-    mb.type = ok.type = 'button'; mb.innerHTML = svg(I.menu, 26); ok.innerHTML = svg(I.ok, 30); mb.setAttribute('aria-label', T('تفاصيل المشوار', 'Trip details')); mb.setAttribute('aria-expanded', 'false'); ok.setAttribute('aria-label', T('تمام', 'Done'));
-    var c = el(w, 'div', 'in'), cols = el(c, 'div', 'cols');
-    function col(i, t) { var d = el(cols, 'div'); d.innerHTML = svg(I[i], 34); el(d, 'span', '', t); }
-    if (Number(x.km) > 0) col('road', (Math.round(x.km * 100) / 100).toFixed(2) + T(' كم', ' km'));
-    col('cash', T('الدفع نقداً', 'Cash')); if (x.min != null) col('time', mins(x.min));
-    var no = el(c, 'p', 'no'); el(no, 'bdi', '', num(x)).dir = 'ltr';
-    var disc = Number(x.discount) || 0; el(c, 'h2', '', T('قيمة الفاتورة', 'Bill amount'));
-    if (x.total == null) el(c, 'div', 'amt w', T('حسب العداد', 'By the meter'));
+    var c = el(w, 'div', 'in'), k = el(c, 'div', 'tk'), hd = el(k, 'div', 'hd'), br = el(hd, 'div', 'br'), im = el(br, 'img'), bx = el(br, 'div'); im.src = 'icon-192.png'; im.alt = 'RooRide';
+    el(bx, 'b', '', T('فاتورة مشوارك', 'Your trip bill')).id = 'rrInvT'; el(bx, 'bdi', '', num(x)).dir = 'ltr';
+    var disc = Number(x.discount) || 0; el(hd, 'div', 'lb', T('كاش للكابتن', 'Cash to the captain'));
+    if (x.total == null) el(hd, 'div', 'amt w', T('حسب العداد', 'By the meter'));
     else {
-      var a = el(c, 'div', 'amt'); el(a, 'bdi', '', rrMoney(Math.max(0, Number(x.total) - disc))); el(a, 'small', '', T('دينار', 'JOD'));
-      if (disc) [[T('سعر المشوار', 'Trip price'), rrMoney(Number(x.total))], [T('الخصم', 'Discount') + (x.promo_code ? ' (' + x.promo_code + ')' : ''), '- ' + rrMoney(disc)]].forEach(function (p) { var l = el(c, 'div', 'ln'); el(l, 'span', '', p[0]); el(l, 'bdi', '', p[1]).dir = 'ltr'; });
+      var a = el(hd, 'div', 'amt'); el(a, 'bdi', '', rrMoney(Math.max(0, Number(x.total) - disc))); el(a, 'small', '', T('دينار', 'JOD'));
+      if (disc) el(hd, 'div', 'dc', T('السعر ', 'Price ') + rrMoney(Number(x.total)) + T('، ووفّرت ', ', you saved ') + rrMoney(Math.min(disc, Number(x.total))));
     }
-    var dt = null;
-    mb.onclick = function () {
-      if (dt) { dt.remove(); dt = null; } else { dt = el(c, 'div', 'dt'); [[T('من', 'From'), x.pickup_name], [T('إلى', 'To'), x.dest_name], [T('الكابتن', 'Captain'), x.name], [T('السيارة', 'Car'), x.car]].forEach(function (p) { if (p[1]) { var l = el(dt, 'div'); el(l, 'span', '', p[0]); el(l, 'span', '', p[1]); } }); }
-      mb.setAttribute('aria-expanded', String(!!dt));
-    };
+    el(el(k, 'div', 'cut'), 'i');
+    var bd = el(k, 'div', 'bd'), pts = [[T('من', 'From'), x.pickup_name], [T('إلى', 'To'), x.dest_name]].filter(function (p) { return p[1]; });
+    if (pts.length) { var rt = el(bd, 'div', 'rt' + (pts.length > 1 ? ' two' : '')); pts.forEach(function (p) { var q = el(rt, 'p'); el(q, 'span', '', p[0]); q.appendChild(document.createTextNode(p[1])); }); }
+    var ls = el(bd, 'div');
+    [[T('المسافة', 'Distance'), Number(x.km) > 0 ? (Math.round(x.km * 100) / 100).toFixed(2) + T(' كم', ' km') : ''], [T('الوقت', 'Time'), x.min != null ? mins(x.min) : ''], [T('الكابتن', 'Captain'), String(x.name || '').replace(/^\s*(ال)?كابتن\s*/, '').trim()], [T('السيارة', 'Car'), x.car]].forEach(function (p) { if (p[1]) { var l = el(ls, 'div', 'ln'); el(l, 'span', '', p[0]); el(l, 'span', '', p[1]); } });
+    el(c, 'div', 'sp'); var ok = el(c, 'button', 'go', T('تمام، قيّم الكابتن', 'Done, rate the captain')); ok.type = 'button';
     ok.onclick = function () { w.remove(); next(); };
     document.body.appendChild(w); w.tabIndex = -1; w.style.outline = 'none'; w.focus({ preventScroll: true });
   };
