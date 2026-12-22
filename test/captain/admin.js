@@ -230,9 +230,9 @@ var PAGES = {
     if (low.length) { var lw = h('button', '⚠️ في ' + low.length + ' كابتن تقييمه تحت 3.5', 'p'); lw.style.background = '#b91c1c'; lw.onclick = function () { document.querySelectorAll('nav button')[2].click(); }; }
     h('button', '⬇️ تنزيل آخر الطلبات (Excel)', 'sm', body).onclick = function () {
       var rows = [['التاريخ', 'الحالة', 'من', 'إلى', 'السعر', 'الزبون', 'الكابتن', 'سبب الإلغاء']];
-      (d.recent || []).forEach(function (o) { rows.push([new Date(o.at).toISOString().slice(0, 16).replace('T', ' '), ST[o.status] || o.status, o.pickup_name, o.dest_name, o.price, o.customer, o.driver, o.cancel_reason]); });
-      var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+      (d.recent || []).forEach(function (o) { rows.push([new Date(o.at).toLocaleString('sv-SE', { timeZone: 'Asia/Amman' }).slice(0, 16), ST[o.status] || o.status, o.pickup_name, o.dest_name, o.price, o.customer, o.driver, o.cancel_reason]); });
+      var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : typeof v === 'string' && /^[=+\-@\t]/.test(v) ? "'" + v : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Amman' }) + '.csv'; a.click();
     };
     h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = '../customer/';
     h('p', 'افتح تطبيق الزبون بحساب الإدارة، حدد المكان، واكبس "ملاحظة للكابتن أو طلب لشخص ثاني"، واختار "الطلب لشخص تاني" واكتب اسمه ورقمه.', 'mut');
@@ -479,10 +479,9 @@ var PAGES = {
       var row = h('div', null, 'row', c); row.style.gap = '8px';
       var amt = h('input', null, null, row); amt.type = 'number'; amt.step = '0.01'; amt.placeholder = 'المبلغ'; amt.style.flex = '1';
       h('button', 'اشحن', 'sm ok', row).onclick = async function () {
-        var v = rr2(+amt.value); if (!v) return alert('اكتب المبلغ');
+        var v = rr2(+amt.value), wp = walletPend(); if (wp && !(wp.c === x.captain_id && wp.v === v)) return walletOp(x, v); if (!v) return alert('اكتب المبلغ');
         if (!(await ylAsk((v > 0 ? 'شحن ' : 'خصم ') + money(Math.abs(v)) + (v > 0 ? ' لـ ' : ' من ') + (x.name || 'الكابتن') + '؟'))) return;
-        var u = await sb.rpc('admin_wallet_add', { p_captain: x.captain_id, p_amount: v, p_note: null });
-        if (u.error) return alert(/owner_only/.test(u.error.message) ? 'تعديل المحافظ بس لصاحب التطبيق' : u.error.message); show();
+        var me = this; me.disabled = true; try { await walletOp(x, v); } finally { me.disabled = false; }
       };
     });
     if (!r.data.length) h('p', 'ما في كباتن', 'mut');
@@ -855,3 +854,20 @@ async function driverCard(d, st, pct, parent) {
 sb.auth.getSession().then(function (r) { r.data.session ? start() : login(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+// عملية شحن ما وصل ردها بتضل محفوظة برقمها لحد ما تنحسم، وما بتنعمل عملية غيرها قبلها
+function walletPend() { try { return JSON.parse(localStorage.getItem('rr_adm_topup')); } catch (e) { return null; } }
+async function walletOp(x, v) {
+  var q = walletPend(), K = 'rr_adm_topup';
+  if (q && !(q.c === x.captain_id && q.v === v) && !(await ylAsk('في عملية قبلها ما وصلنا ردها: ' + rrMoney(q.v) + ' لـ ' + q.n + '. لازم نتأكد منها أول، وما رح تنحسب مرتين. نتأكد هلأ؟'))) return;
+  if (!q) { q = { op: crypto.randomUUID(), c: x.captain_id, v: v, n: x.name || 'الكابتن' }; localStorage.setItem(K, JSON.stringify(q)); }
+  var u; try { u = await sb.rpc('topup_charge', { p_op: q.op, p_captain: q.c, p_amount: q.v, p_note: null }); } catch (e) { u = { error: e }; }
+  if (u.error) {
+    var m = String(u.error.message || '');
+    if (!/owner_only|bad_amount|bad_op|no_captain|op_reused/.test(m)) return alert('ما وصلنا رد. اضغط كمان مرة، ما رح تنحسب مرتين.');
+    localStorage.removeItem(K);
+    return alert(/owner_only/.test(m) ? 'تعديل المحافظ بس لصاحب التطبيق، وبعد رمز التحقق' : /bad_amount/.test(m) ? 'المبلغ لازم يكون لحد 500 دينار، وبخانتين بعد الفاصلة' : 'ما زبطت العملية. حدّث الصفحة وجرّب كمان مرة.');
+  }
+  localStorage.removeItem(K);
+  await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + q.n + '. رصيده هلأ: ' + rrMoney(u.data.balance));
+  document.querySelector('nav button.on').click();
+}
