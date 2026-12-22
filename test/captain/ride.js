@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.21' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.22' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.21' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.22' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -172,7 +172,7 @@ window.rideHome = async function (sb, driver) {
       if (!c[f[0]]) return; var d = Math.ceil((new Date(c[f[0]]) - Date.now()) / 864e5);
       if (d <= 30) msgs.push(f[1] + (d < 0 ? ' منتهية' : ' بتنتهي بعد ' + d + ' يوم'));
     });
-    var k = 'cap_exp_' + new Date().toDateString();
+    var k = 'rr_cap_exp_' + new Date().toDateString();
     if (msgs.length && !localStorage.getItem(k)) { try { localStorage.setItem(k, '1'); } catch (e) {} showBill('⚠️ ' + msgs.join('\n') + '\nجدّدها وارفعها من "المستندات" مشان ما يتوقف حسابك.'); }
   });
   // خريطة أماكن الطلبات (آخر 7 أيام): دواير خضرا، كل ما كانت أكبر في طلبات أكثر
@@ -649,6 +649,22 @@ window.rideHome = async function (sb, driver) {
       b.onclick = function () { var m = window.cmRoot && cmRoot.querySelector('[data-go=' + x[1] + ']'); if (m) m.click(); };
     });
   }
+  var adopted = {};
+  function adoptOld(id) {
+    if (!id || adopted[id]) return false; adopted[id] = 1;
+    try {
+      ['km' + '_', 'path' + '_', 'wait' + '_'].forEach(function (p) {
+        var v = localStorage.getItem(p + id); if (v == null) return;
+        if (localStorage.getItem('rr_' + p + id) == null) localStorage.setItem('rr_' + p + id, v);
+        localStorage.removeItem(p + id);
+      });
+      var K = 'cap' + '_q', q = JSON.parse(localStorage.getItem(K) || '[]') || [], mine = q.filter(function (a) { return a && a.trip === id; });
+      if (!mine.length) return false;
+      lsSet('rr_cap_q', queue().concat(mine)); q = q.filter(function (a) { return !a || a.trip !== id; });
+      if (q.length) localStorage.setItem(K, JSON.stringify(q)); else localStorage.removeItem(K);
+      return true;
+    } catch (e) { return false; }
+  }
   async function refresh() {
     if (!alive || busy) return;
     busy = true;
@@ -658,6 +674,7 @@ window.rideHome = async function (sb, driver) {
       if (r.error) throw r.error;
       net(true);
       var data = r.data, render = showRide;
+      if (data && adoptOld(data.trip_id)) { setTimeout(refresh, 0); return; }
       lsSet('rr_cap_ride', data || null);
       window.capOnTrip = !!data;
       if (window.capGps) capGps(online || !!data);

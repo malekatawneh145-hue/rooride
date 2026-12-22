@@ -276,8 +276,9 @@ window.normJoPhone = function (v) {
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=43.21'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
-  function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=43.22'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
+  function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {
     var sess = (await sb.auth.getSession()).data.session;
     var d = sess && cachedDriver(sess.user.id);
@@ -320,7 +321,7 @@ window.normJoPhone = function (v) {
     } else if (!d.id_url || !d.license_url || !d.vehicle_url) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
-      docsForm(u, '<p style="text-align:center;color:#f66">تم رفض طلبك: ' + (d.reject_reason || '') + '<br>ارفع الأوراق من جديد.</p>');
+      docsForm(u, '<p style="text-align:center;color:#f66">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
     } else {
       msgScreen('طلبك قيد المراجعة ⏳', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#fff');
     }

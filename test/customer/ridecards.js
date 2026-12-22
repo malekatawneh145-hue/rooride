@@ -92,7 +92,7 @@
   window.ylChangingDest=false;
   var r=await sb.rpc('change_destination',{p_name:name||'',p_lat:ll[0],p_lng:ll[1],p_price:window.tripPrice||null});
   if(r.error){if(window.toast)toast('ما تغيّرت الوجهة، جرّب كمان مرة');return}
-  if(window.toast)toast('تغيّرت الوجهة. السعر الجديد التقريبي '+rrMoney(r.data));
+  if(window.toast)toast(r.data==null?'تغيّرت الوجهة. السعر حسب العداد':'تغيّرت الوجهة. السعر الجديد التقريبي '+rrMoney(r.data));
   if(window.ylPing)ylPing('ride');
   if(window.ylTick)ylTick();
  };
