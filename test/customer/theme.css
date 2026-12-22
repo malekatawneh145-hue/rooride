@@ -92,7 +92,7 @@ html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.35)!important}
 
 /* شريط بألوان الأردن تحت الشاشة */
 #ylFlag{position:fixed;left:0;right:0;bottom:0;z-index:999;height:calc(18px + env(safe-area-inset-bottom));pointer-events:none;
- background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path fill='%23CE1126' d='M0 0l17 9L0 18z'/></svg>") left top/18px 18px no-repeat,linear-gradient(#0E0F0F 0 6px,#fff 6px 12px,#007A3D 12px)}
+ background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'><path fill='%23CE1126' d='M0 0l28 9L0 18z'/><path fill='%23fff' d='M8.20 5.10L9.08 7.17L11.25 6.57L10.18 8.55L12.00 9.87L9.79 10.26L9.89 12.51L8.20 11.03L6.51 12.51L6.61 10.26L4.40 9.87L6.22 8.55L5.15 6.57L7.32 7.17z'/></svg>") left top/28px 18px no-repeat,linear-gradient(#0E0F0F 0 6px,#fff 6px 12px,#007A3D 12px)}
 body.has-dest #ylFlag{display:none}
 .leaflet-bottom{bottom:calc(18px + env(safe-area-inset-bottom))}
 body.has-dest .leaflet-bottom{bottom:0}
