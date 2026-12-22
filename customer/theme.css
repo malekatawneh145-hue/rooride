@@ -110,3 +110,6 @@ html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.5)!important}
 
 /* برحلة شغّالة: خانة الوجهة مقفولة (التغيير من زر "غيّر الوجهة" بس، حتى يوصل للكابتن) */
 body.ride-on #top{display:none!important}
+
+/* ليلي: أزرار شاشة الدخول واضحة */
+html.yl-dark #ab button{background:transparent!important}html.yl-dark #ab button.p{background:#CE1126!important;border-color:#CE1126!important}

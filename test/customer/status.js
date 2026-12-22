@@ -198,7 +198,10 @@
    }else try{
     if(r.data&&/^(pending|coming|arrived|started)$/.test(r.data.status)&&me)localStorage.setItem('rr_ride',JSON.stringify({u:me,at:Date.now(),x:r.data}));else localStorage.removeItem('rr_ride');
    }catch(e){}
-   if(!r.data)return;
+   if(!r.data){
+    if(seen){seen=null;lastStatus=null;cur=null;window.activeRide=false;window._ylCardSig=null;clearInterval(timerH);go.disabled=false;cancel.style.display='none';card.innerHTML='';showCar({});document.body.classList.remove('ride-on');document.getElementById('msg').textContent='';}
+    return;
+   }
    var x=r.data,s=x.status,done=s==='finished'||s==='cancelled';
    var text=TEXT[s];
    // طلب قديم منتهي من جلسة سابقة: ما نعرضه
