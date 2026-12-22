@@ -74,13 +74,13 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.19' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.20' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var NEXT = { coming: 'arrived', arrived: 'started', started: 'finished' };
-  function queue() { return lsGet('cap_q') || []; }
+  function queue() { return lsGet('rr_cap_q') || []; }
   function net(ok) { if (window.ylNet) ylNet(ok); }
   var flushing = false;
   async function flush() {
@@ -92,10 +92,10 @@ window.rideHome = async function (sb, driver) {
         var a = qq[0];
         var r = await withTimeout(sb.rpc('set_trip_status', { p_trip: a.trip, p_status: a.status, p_wait_seconds: 0, p_km: a.km, p_at: a.at }), 15000);
         if (r.error && isNet(r.error)) { net(false); return false; }
-        qq.shift(); lsSet('cap_q', qq.length ? qq : null);
+        qq.shift(); lsSet('rr_cap_q', qq.length ? qq : null);
         if (r.error) {
           if (window.logErr) logErr('queued set_trip_status ' + a.status + ': ' + r.error.message);
-          if (/trip_not_found/.test(r.error.message)) { qq = []; lsSet('cap_q', null); lsSet('cap_ride', null); showBill('الرحلة كانت انلغت أو انتهت قبل ما يرجع النت'); }
+          if (/trip_not_found/.test(r.error.message)) { qq = []; lsSet('rr_cap_q', null); lsSet('rr_cap_ride', null); showBill('الرحلة كانت انلغت أو انتهت قبل ما يرجع النت'); }
           continue;
         }
         ping('ride');
@@ -108,7 +108,7 @@ window.rideHome = async function (sb, driver) {
   }
   window.addEventListener('online', function () { flush().then(function () { shown = null; refresh(); }); });
   // متصل / غير متصل: غير المتصل ما بيستلم طلبات وما بيطلع للزبائن
-  var online = localStorage.getItem('cap_online') !== '0';
+  var online = localStorage.getItem('rr_cap_online') !== '0';
   // التحديث الصامت (netbar.js) بيستنى الكابتن يصير غير متصل قبل ما يعيد التحميل
   Object.defineProperty(window, 'capOnline', { get: function () { return online; } });
   // الزر بيبيّن الحالة الحقيقية: متصل بس إذا السيرفر سجّلها (srvOn)
@@ -143,7 +143,7 @@ window.rideHome = async function (sb, driver) {
     online = !online;
     if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
     else if (lock) { lock.release(); lock = null; }
-    localStorage.setItem('cap_online', online ? '1' : '0'); if (!online && window.rrRing) rrRing.stop();
+    localStorage.setItem('rr_cap_online', online ? '1' : '0'); if (!online && window.rrRing) rrRing.stop();
     if (window.ylPushDuty) ylPushDuty(online);
     paintOnline();
     goOnline();
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.19' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.20' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -419,7 +419,7 @@ window.rideHome = async function (sb, driver) {
       nav.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
       nav.target = '_blank';
       nav.addEventListener('click', function (ev) {
-        try { if (sessionStorage.getItem('cap_navtip')) return; sessionStorage.setItem('cap_navtip', '1'); } catch (e) {}
+        try { if (sessionStorage.getItem('rr_cap_navtip')) return; sessionStorage.setItem('rr_cap_navtip', '1'); } catch (e) {}
         // أول مرة: منبيّن التنبيه قبل ما تنفتح الخرائط (وبعد "تمام" منفتحها)
         if (!window.ylMsg) return;
         ev.preventDefault(); var href = nav.href;
@@ -442,12 +442,12 @@ window.rideHome = async function (sb, driver) {
         if (step[1] === 'finished') {
           var est = t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
           act.shown = est;
-          lsSet('cap_q', queue().concat([act])); lsSet('cap_ride', null);
+          lsSet('rr_cap_q', queue().concat([act])); lsSet('rr_cap_ride', null);
           curTrip = null; waitDone(t.trip_id, null, t.promo_code); shown = 'queued'; queuedPanel();
           showBill('ما في نت، بس الرحلة انحفظت ✅' + (est != null ? '\nالمبلغ التقريبي من الزبون: ' + rrMoney(est) + ' (بالدينار الأردني)' : '') + '\nرح تنبعت للسيرفر لحالها لما يرجع النت');
         } else {
-          lsSet('cap_q', queue().concat([act]));
-          var nt = Object.assign({}, t, { status: step[1] }); lsSet('cap_ride', nt);
+          lsSet('rr_cap_q', queue().concat([act]));
+          var nt = Object.assign({}, t, { status: step[1] }); lsSet('rr_cap_ride', nt);
           shown = null; showRide(nt);
         }
         return;
@@ -455,7 +455,7 @@ window.rideHome = async function (sb, driver) {
       ping('ride');
       if (r.error) { btn.disabled = false; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
       net(true);
-      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
+      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
       refresh();
     };
     if (t.status === 'arrived') {
@@ -473,7 +473,7 @@ window.rideHome = async function (sb, driver) {
         var r = await sb.rpc('driver_cancel_trip', { p_reason: 'no_show' });
         ping('ride');
         if (r.error) { ns.disabled = false; return showBill(/wait_5/.test(r.error.message) ? 'لازم تستنى 5 دقايق من وصولك' : 'ما زبط، جرّب كمان مرة'); }
-        curTrip = null; waitTrip(null); lsSet('cap_ride', null); showBill('انلغت الرحلة لأن الزبون ما إجا ✅'); shown = null; refresh();
+        curTrip = null; waitTrip(null); lsSet('rr_cap_ride', null); showBill('انلغت الرحلة لأن الزبون ما إجا ✅'); shown = null; refresh();
       };
     }
     if (t.status === 'coming' || t.status === 'arrived') {
@@ -656,7 +656,7 @@ window.rideHome = async function (sb, driver) {
       if (r.error) throw r.error;
       net(true);
       var data = r.data, render = showRide;
-      lsSet('cap_ride', data || null);
+      lsSet('rr_cap_ride', data || null);
       window.capOnTrip = !!data;
       if (window.capGps) capGps(online || !!data);
       if (online && !data) capGpsProbe(); // بيكشف إذا طفّى الموقع وهو متصل
@@ -700,7 +700,7 @@ window.rideHome = async function (sb, driver) {
       if (isNet(e)) {
         net(false);
         // الرحلة بتضل على الشاشة (من آخر نسخة محفوظة بالموبايل)
-        var saved = lsGet('cap_ride');
+        var saved = lsGet('rr_cap_ride');
         if (saved && shown !== 'saved:' + JSON.stringify(saved)) { curTrip = saved.trip_id; shown = 'saved:' + JSON.stringify(saved); showRide(saved); }
         else if (!saved && queue().length) { if (shown !== 'queued') { shown = 'queued'; queuedPanel(); } }
         else if (!saved && !curTrip && !shown) q('rpanel').textContent = queue().length ? 'نهاية الرحلة محفوظة، ورح تنبعت لما يرجع النت 📶' : 'ما في نت هلأ 📶 رح نجيب الطلبات لما يرجع';
@@ -726,25 +726,25 @@ window.rideHome = async function (sb, driver) {
   var box = document.createElement('div');
   box.style.cssText = 'position:fixed;top:60px;left:10px;z-index:9999;background:#222;color:#fff;padding:8px 12px;border-radius:10px;display:none;white-space:pre-line';
   document.body.appendChild(box);
-  function load(i, k) { try { return +localStorage.getItem((k || 'wait_') + i) || 0; } catch (e) { return 0; } }
-  function save() { try { localStorage.setItem('wait_' + id, total); localStorage.setItem('km_' + id, km); } catch (e) {} }
+  function load(i, k) { try { return +localStorage.getItem((k || 'rr_wait_') + i) || 0; } catch (e) { return 0; } }
+  function save() { try { localStorage.setItem('rr_wait_' + id, total); localStorage.setItem('rr_km_' + id, km); } catch (e) {} }
   // العداد: كيلومترات من الـ GPS وقت الرحلة (لطلبات بدون وجهة بينحسب السعر منها)
   var km = 0, meter = false, kmPt = null, reportedKm = -1;
   // طريق الرحلة: نقطة كل 30 متر تقريبًا، بتنحفظ بالموبايل وبتنبعت آخر الرحلة (حتى لو بعد ما يرجع النت)
   var path = [];
-  function loadPath(i) { try { return JSON.parse(localStorage.getItem('path_' + i) || '[]'); } catch (e) { return []; } }
+  function loadPath(i) { try { return JSON.parse(localStorage.getItem('rr_path_' + i) || '[]'); } catch (e) { return []; } }
   function addPt(la, lo) {
     var l = path[path.length - 1];
     if (l && Math.hypot((la - l[0]) * 111320, (lo - l[1]) * 111320 * Math.cos(la * Math.PI / 180)) < 30) return;
     path.push([+la.toFixed(5), +lo.toFixed(5)]);
     if (path.length > 2500) path = path.filter(function (p, k) { return k % 2 === 0 || k === path.length - 1; });
-    try { localStorage.setItem('path_' + id, JSON.stringify(path)); } catch (e) {}
+    try { localStorage.setItem('rr_path_' + id, JSON.stringify(path)); } catch (e) {}
   }
   window.sendPath = function (i) {
     var pts = i === id ? path : loadPath(i);
     if (!pts.length || !window._sb) return;
     _sb.rpc('save_trip_path', { p_trip: i, p_path: pts }).then(function (r) {
-      if (!r.error || !/fetch|network|Failed/i.test(r.error.message || '')) { try { localStorage.removeItem('path_' + i); } catch (e) {} }
+      if (!r.error || !/fetch|network|Failed/i.test(r.error.message || '')) { try { localStorage.removeItem('rr_path_' + i); } catch (e) {} }
     }, function () {});
   };
   // مسارات علقت بالموبايل (النت انقطع وقت الإرسال): منبعتها مرة لما يفتح التطبيق، والسيرفر بيرفض القديم فبتنمسح
@@ -752,17 +752,17 @@ window.rideHome = async function (sb, driver) {
     if (!navigator.onLine) return;
     try {
       // ما منلمس الرحلة الحالية ولا رحلة لسا إنهاؤها مستني النت
-      var busy = {}, r = JSON.parse(localStorage.getItem('cap_ride') || 'null'), q = JSON.parse(localStorage.getItem('cap_q') || '[]') || [];
+      var busy = {}, r = JSON.parse(localStorage.getItem('rr_cap_ride') || 'null'), q = JSON.parse(localStorage.getItem('rr_cap_q') || '[]') || [];
       if (r && r.trip_id) busy[r.trip_id] = 1;
       q.forEach(function (a) { if (a && a.trip) busy[a.trip] = 1; });
       if (id) busy[id] = 1;
-      var ids = Object.keys(localStorage).filter(function (k) { return k.indexOf('path_') === 0 && !busy[k.slice(5)]; }).map(function (k) { return k.slice(5); });
+      var ids = Object.keys(localStorage).filter(function (k) { return k.indexOf('rr_path_') === 0 && !busy[k.slice(8)]; }).map(function (k) { return k.slice(8); });
       if (!ids.length || !window._sb) return;
       // بنسأل السيرفر: المخلّصة منبعت مسارها، والملغية منمسحها، والشغّالة منتركها
       _sb.from('trips').select('id,status').in('id', ids).then(function (res) {
         (res.data || []).forEach(function (t) {
           if (t.status === 'finished') window.sendPath(t.id);
-          else if (t.status === 'cancelled') { try { localStorage.removeItem('path_' + t.id); } catch (e) {} }
+          else if (t.status === 'cancelled') { try { localStorage.removeItem('rr_path_' + t.id); } catch (e) {} }
         });
       }, function () {});
     } catch (e) {}
@@ -770,7 +770,7 @@ window.rideHome = async function (sb, driver) {
   var F = { opening_fee: 0.5, min_fare: 1, free_km: 1, per_km: 0.3 };
   function fare(k) { return rr2(Math.max(F.min_fare, F.opening_fee + Math.max(0, k - F.free_km) * F.per_km)); }
   window.meterFare = function (k) { return fare(+k || 0); };
-  window.meterKm = function (i) { return i === id ? Math.round(km * 1000) / 1000 : load(i, 'km_'); };
+  window.meterKm = function (i) { return i === id ? Math.round(km * 1000) / 1000 : load(i, 'rr_km_'); };
   function track(p) {
     if (!id) return;
     var c = p.coords;
@@ -801,13 +801,13 @@ window.rideHome = async function (sb, driver) {
     started = !!i; path = i ? loadPath(i) : [];
     id = i; anchor = null; still = 0; total = i ? load(i) : 0;
     meter = !!m; reportedKm = -1;
-    kmPt = i && lastPos ? { la: lastPos.coords.latitude, lo: lastPos.coords.longitude, t: lastPos.timestamp } : null; km = i ? Math.max(load(i, 'km_'), +serverKm || 0) : 0;
+    kmPt = i && lastPos ? { la: lastPos.coords.latitude, lo: lastPos.coords.longitude, t: lastPos.timestamp } : null; km = i ? Math.max(load(i, 'rr_km_'), +serverKm || 0) : 0;
     box.style.display = 'none'; // العداد صار بلوحة الرحلة
     awake();
   };
   window.waitDone = function (i, price, promo) {
     waitTrip(null);
-    try { localStorage.removeItem('wait_' + i); localStorage.removeItem('km_' + i); } catch (e) {}
+    try { localStorage.removeItem('rr_wait_' + i); localStorage.removeItem('rr_km_' + i); } catch (e) {}
     // السعر النهائي من السيرفر (فيه الوقوف، ولطلبات العداد فيه الكيلومترات)
     if (price != null) finalBill(Number(price), promo, window._billInfo);
     window._billInfo = null;
