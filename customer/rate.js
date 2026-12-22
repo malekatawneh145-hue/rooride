@@ -31,13 +31,14 @@
  function money(n){return rrMoney(Number(n)||0)}
 
  function show(x){
+  if(window.rrInvoice&&!x.seen){open=true;x.seen=1;rrInvoice(x,function(){show(x)});return}
   open=true;
   var w=el('div');w.id='ylRate';var c=el('div','in',null,w);
   el('div','ok1','✅',c);
   el('h2',null,'وصلت بالسلامة',c);
   el('div','sub',(x.pickup_name||'')+(x.dest_name?' ← '+x.dest_name:'')+(x.min!=null?' · '+(window.fmtMin?fmtMin(x.min):x.min+' دقيقة'):''),c);
 
-  var bill=el('div','bill',null,c);
+  var bill=el('div','bill',null,c);if(x.seen){bill.style.display='none';w.querySelector('.ok1').style.display='none'}
   el('div','tl','المبلغ المطلوب كاش للكابتن',bill);
   var disc=Number(x.discount)||0;
   el('div','tot',x.total==null?'حسب العداد':money(Number(x.total)-disc),bill);
