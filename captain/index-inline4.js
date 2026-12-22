@@ -1,6 +1,6 @@
 // كان سكربت مدمج بـ index.html (انفصل لحتى نشيل unsafe-inline من الـ CSP)
 (function(){
-const RE=/قبول|وصلت للزبون|بدء الرحلة|إنهاء الرحلة/;
+const isStep=b=>!!b.dataset.step,PULL=window.ylLang==='en'?'Swipe: ':'اسحب: ';
 const all=new Map();
 function make(b){
   const sw=document.createElement('div');
@@ -25,15 +25,15 @@ function make(b){
 }
 function sync(){
   all.forEach((sw,b)=>{
-    if(!b.isConnected||!RE.test(b.textContent)){b.classList.remove('sw-hide');sw.remove();all.delete(b);}
+    if(!b.isConnected||!isStep(b)){b.classList.remove('sw-hide');sw.remove();all.delete(b);}
   });
   document.querySelectorAll('button').forEach(b=>{
-    if(!RE.test(b.textContent)) return;
+    if(!isStep(b)) return;
     let sw=all.get(b);
     if(!sw){sw=make(b);all.set(b,sw);}
     b.classList.add('sw-hide');
     if(b.nextSibling!==sw) b.after(sw);
-    const t='اسحب: '+b.textContent.trim();
+    const t=PULL+b.textContent.trim();
     if(sw.lastChild.textContent!==t) sw.lastChild.textContent=t;
     const d=b.style.display==='none'?'none':'flex';
     if(sw.style.display!==d) sw.style.display=d;

@@ -82,7 +82,8 @@
  }
 
  // تغيير الوجهة: بنفتح شاشة الوجهة العادية، ولما يختار مكان بنبعته للسيرفر
- function changeDest(){
+ async function changeDest(x){
+  if(window.ylAsk&&!(await ylAsk(x&&x.price==null?'بتتغيّر الوجهة، والسعر بيضل حسب العداد. نكمّل؟':'إذا الوجهة الجديدة أبعد، السعر التقديري بيزيد. وإذا أقرب، ما بينزل عن السعر اللي بدأت فيه المشوار. نكمّل؟','اختار الوجهة','رجوع')))return;
   if(typeof window.openDest!=='function'&&!document.getElementById('dest')){if(window.toast)toast('ما زبط، جرّب كمان مرة');return}
   window.ylChangingDest=true;
   if(window.toast)toast('اختار الوجهة الجديدة');
@@ -124,7 +125,7 @@
   var g=el('div','yl-more');
   var sh=btn('share','شارك الرحلة');sh.onclick=function(){share(x)};
   g.append(sh);
-  if(s==='started'){var d=btn('dest','غيّر الوجهة');d.onclick=changeDest;g.appendChild(d)}
+  if(s==='started'){var d=btn('dest','غيّر الوجهة');d.onclick=function(){changeDest(x)};g.appendChild(d)}
   // الطوارئ فوق جنب حالة الرحلة: لازم تضل مبينة دايماً
   var so=btn('sos','طوارئ','yl-sos');so.onclick=function(){sos(x)};var sr=card.querySelector('.yl-st');(sr||g).appendChild(so);
   g.style.gridTemplateColumns='repeat('+g.children.length+',1fr)';
