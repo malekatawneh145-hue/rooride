@@ -185,9 +185,9 @@
     function openPanel(title, html) {
       pn.querySelector('h2').textContent = title; pb.innerHTML = html;
       if (!pn.classList.contains('show')) { pn.classList.add('show'); Back.push('cmpn', hidePanel); }
-      try { if (curGo) sessionStorage.setItem('cm_pg', curGo); } catch (e) {}
+      try { if (curGo) sessionStorage.setItem('rr_cm_pg', curGo); } catch (e) {}
     }
-    function hidePanel() { pn.classList.remove('show'); try { sessionStorage.removeItem('cm_pg'); } catch (e) {} }
+    function hidePanel() { pn.classList.remove('show'); try { sessionStorage.removeItem('rr_cm_pg'); } catch (e) {} }
 
     async function upload(bucket, path, file) {
       var r = await sb().storage.from(bucket).upload(path, file, { upsert: true, contentType: file.type });
@@ -522,7 +522,7 @@
     var restored = false;
     function restore() {
       if (restored) return; restored = true;
-      var go; try { go = sessionStorage.getItem('cm_pg'); } catch (e) {}
+      var go; try { go = sessionStorage.getItem('rr_cm_pg'); } catch (e) {}
       if (go && pages[go] && !window.capOnTrip) { setOpen(true); curGo = go; pages[go](); }
     }
     // الزر بيظهر بس لما الكابتن يكون مسجل دخول

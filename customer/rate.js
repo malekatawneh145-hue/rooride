@@ -90,7 +90,7 @@
       s.c.append(p,b);},900);}
    }catch(e){}
   };
-  skip.onclick=function(){try{localStorage.setItem('skip_'+x.trip,1)}catch(e){}close();};
+  skip.onclick=function(){try{localStorage.setItem('rr_skip_'+x.trip,1)}catch(e){}close();};
   document.body.appendChild(w);
  }
 
@@ -101,7 +101,7 @@
   asking=true;lastAsk=Date.now();
   try{
    var x=(await sb.rpc('pending_rating')).data;
-   if(!x||open||localStorage.getItem('skip_'+x.trip))return;
+   if(!x||open||localStorage.getItem('rr_skip_'+x.trip))return;
    show(x);
   }finally{asking=false}
  }

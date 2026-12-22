@@ -1,6 +1,6 @@
 (function(){
-const get=()=>{try{return JSON.parse(localStorage.getItem('trip'))}catch(e){return null}};
-const set=v=>{try{localStorage.setItem('trip',JSON.stringify(v))}catch(e){}};
+const get=()=>{try{return JSON.parse(localStorage.getItem('rr_trip'))}catch(e){return null}};
+const set=v=>{try{localStorage.setItem('rr_trip',JSON.stringify(v))}catch(e){}};
 const has=t=>[...document.querySelectorAll('button')].some(b=>b.textContent.includes(t));
 const km=()=>{const e=document.getElementById('rkm');return e?parseFloat(e.textContent)||0:0};
 setInterval(()=>{const t=get();if(t&&has('إنهاء الرحلة')&&km()>t.km){t.km=km();set(t);}},1000);

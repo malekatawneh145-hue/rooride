@@ -1,7 +1,9 @@
 // شبكة أولاً، ولو النت مقطوع منرجع آخر نسخة محفوظة من ملفات التطبيق
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
-var C='cap-v3';
+var C='rrcap-v3';
 self.addEventListener('install',function(){self.skipWaiting()});
+// الاسم القديم cap-v3 مشترك مع تطبيق ثاني على نفس الدومين: منمسح ملفاتنا إحنا بس منه
+self.addEventListener('activate',function(e){e.waitUntil(caches.has('cap-v3').then(function(h){return h&&caches.open('cap-v3').then(function(c){return c.keys().then(function(k){return Promise.all(k.filter(function(r){return r.url.indexOf(self.registration.scope)===0}).map(function(r){return c.delete(r)}))})})}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf(C.replace(/\d+$/,''))===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 // الملفات اللي إلها رقم نسخة (?v=) والمكتبات ما بتتغير: منفتحها من الموبايل فوراً.
 // الصفحة نفسها والباقي: من النت، وإذا النت بطيء (أكتر من 3.5 ثانية) أو مقطوع منفتح آخر نسخة محفوظة.

@@ -746,7 +746,7 @@ function placeLabel(el, name, lat, lng) {
   name = (name || '').trim();
   if (name && !/^(موقعي الحالي|موقعك الحالي|موقعي|مكان ع(لى)? الخريطة)$/.test(name)) { el.textContent = name; return; }
   if (lat == null || lng == null) { el.textContent = name || '-'; return; }
-  var k = 'pl_' + (+lat).toFixed(4) + ',' + (+lng).toFixed(4), c = null;
+  var k = 'rr_pl_' + (+lat).toFixed(4) + ',' + (+lng).toFixed(4), c = null;
   try { c = localStorage.getItem(k); } catch (e) {}
   if (c) { el.textContent = c; return; }
   el.textContent = (+lat).toFixed(4) + ', ' + (+lng).toFixed(4);

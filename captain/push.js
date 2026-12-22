@@ -8,7 +8,7 @@
   function T(t) { return window.ylT ? ylT(t) : t; }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function duty() { return get('cap_online') !== '0'; }
+  function duty() { return get('rr_cap_online') !== '0'; }
   function un64(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), r = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; }
   function same(a, b) { if (!a) return true; a = new Uint8Array(a); return a.length === b.length && a.every(function (x, i) { return x === b[i]; }); }
   async function logged() { return !!(window.sb && (await sb.auth.getSession()).data.session); }
