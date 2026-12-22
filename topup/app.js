@@ -70,20 +70,30 @@
     var b = h('button', { type: 'button', className: 'go' }, 'تأكد منها هلأ'); b.onclick = function () { send(p, b); };
     return h('div', { className: 'card warn' }, h('b', {}, 'في عملية ما وصلنا ردها'), h('p', { style: 'margin:4px 0 12px' }, (p.kind === 'code' ? 'كود بقيمة ' : p.amount > 0 ? 'شحن ' : 'خصم ') + rrMoney(Math.abs(p.amount)) + ' د.أ' + (p.name ? ' · ' + p.name : '') + '. اضغط لنتأكد. ما رح تتسجّل مرتين.'), b);
   }
+  // بترجّع true إذا في عملية معلّقة غير هاي، وبتعرض شاشة حسمها
+  function blocked(op) {
+    var q = pend(); if (!q || q.op === op) return false;
+    show(pendCard(), h('p', { className: 'mut', style: 'text-align:center' }, 'لازم نتأكد منها قبل أي شحن أو كود جديد.')); return true;
+  }
+  var KNOWN = ['owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
   async function send(p, b, e) {
+    if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
     try {
       if (p.kind === 'code') { var c = await rpc('topup_code_new', { p_op: p.op, p_amount: p.amount, p_note: p.note || null }); pend(null); codeDone(c); }
       else { var r = await rpc('topup_charge', { p_op: p.op, p_captain: p.captain, p_amount: p.amount, p_note: p.note || null }); pend(null); done(p, +r.balance); }
     } catch (x) {
       busy(b, false, t);
-      if (isNet(x)) { if (e) e.textContent = 'ما وصلنا رد. اضغط كمان مرة، ما رح تنشحن مرتين.'; else toast('ما في اتصال. جرّب كمان مرة.'); }
-      else { pend(null); if (e) e.textContent = err(x); else { toast(err(x)); go(tab); } }
-    }
+      // بس رفض صريح من القاعدة معناه إنها ما تسجّلت. أي إشي ثاني (نت، 502، جلسة خلصت) بتضل معلّقة
+      var no = KNOWN.some(function (k) { return ((x && x.message) || '').indexOf(k) > -1; });
+      if (no) { pend(null); if (e) e.textContent = err(x); else { toast(err(x)); go(tab); } }
+      else if (e) e.textContent = 'ما وصلنا رد. اضغط كمان مرة، ما رح تنشحن مرتين.'; else toast('ما وصلنا رد. جرّب كمان مرة.');
+    } finally { sending = false; }
   }
 
   // ===== شحن مباشر =====
   function find() {
+    if (blocked()) return;
     var list = h('div', { style: 'display:grid;gap:10px' }), tm, n = 0;
     async function load(q) {
       var me = ++n; list.setAttribute('aria-busy', 'true');
@@ -95,9 +105,10 @@
       } catch (x) { if (me === n) list.replaceChildren(h('p', { className: 'err' }, err(x)), h('button', { type: 'button', className: 'sec', onclick: function () { load(q); } }, 'جرّب كمان مرة')); }
       list.removeAttribute('aria-busy');
     }
-    show(pendCard(), h('h1', {}, 'لمين بدك تشحن؟'), h('input', { className: 'in', type: 'search', placeholder: 'رقم الموبايل أو الاسم أو اللوحة', 'aria-label': 'ابحث عن كابتن', oninput: function (e) { clearTimeout(tm); var v = e.target.value; tm = setTimeout(function () { load(v); }, 300); } }), list); load('');
+    show(h('h1', {}, 'لمين بدك تشحن؟'), h('input', { className: 'in', type: 'search', placeholder: 'رقم الموبايل أو الاسم أو اللوحة', 'aria-label': 'ابحث عن كابتن', oninput: function (e) { clearTimeout(tm); var v = e.target.value; tm = setTimeout(function () { load(v); }, 300); } }), list); load('');
   }
   function form(c, minus) {
+    if (blocked()) return;
     var e = h('p', { className: 'err', role: 'alert' }), a = h('input', { className: 'in amt', inputMode: 'decimal', placeholder: '0.00', oninput: function () { e.textContent = ''; }, 'aria-label': 'المبلغ بالدينار', autocomplete: 'off' }), n = minus && h('input', { className: 'in', placeholder: 'سبب الخصم', 'aria-label': 'سبب الخصم', maxLength: 100 });
     show(h('div', { className: 'card cap' }, h('span', {}, h('b', {}, c.name || 'كابتن'), h('span', { className: 'mut' }, h('bdi', { dir: 'ltr' }, c.phone || ''), c.car_type && ' · ' + c.car_type, c.plate && ' · ', c.plate && h('bdi', { dir: 'ltr' }, c.plate))), bal(+c.balance)),
       h('h1', {}, minus ? 'قديش بدك تخصم؟' : 'قديش دفعلك؟'), a,
@@ -107,6 +118,7 @@
     a.focus();
   }
   function confirm(c, v, note) {
+    if (blocked()) return;
     var e = h('p', { className: 'err', role: 'alert' }), b = h('button', { type: 'button', className: 'go' }, v > 0 ? 'أكيد، اشحن' : 'أكيد، اخصم'), p = { kind: 'charge', op: uid(), captain: c.captain_id, amount: v, note: note, name: c.name, old: +c.balance };
     b.onclick = function () { send(p, b, e); };
     show(h('div', { className: 'card done' }, h('div', { className: 'mut' }, v > 0 ? 'شحن لـ' : 'خصم من'), h('h1', {}, c.name || 'كابتن'), h('div', { className: 'mut' }, h('bdi', { dir: 'ltr' }, c.phone || '')), h('div', { className: 'big' + (v < 0 ? ' neg' : ''), style: 'margin:14px 0 2px' }, rrMoney(v)), h('div', { className: 'mut' }, 'دينار أردني' + (note ? ' · ' + note : '')), h('p', { style: 'margin:14px 0 0' }, 'الرصيد بيصير ', bal(rr2(+c.balance + v)))), e, b, h('button', { type: 'button', className: 'sec', onclick: function () { form(c, v < 0); } }, 'رجوع'));
@@ -117,9 +129,10 @@
 
   // ===== كود كليك =====
   function codes() {
+    if (blocked()) return;
     var e = h('p', { className: 'err', role: 'alert' }), a = h('input', { className: 'in amt', inputMode: 'decimal', placeholder: '0.00', oninput: function () { e.textContent = ''; }, 'aria-label': 'قيمة الكود بالدينار', autocomplete: 'off' }), n = h('input', { className: 'in', placeholder: 'اسم اللي حوّل (اختياري)', 'aria-label': 'اسم اللي حوّل', maxLength: 80 }), b = h('button', { type: 'button', className: 'go' }, 'اعمل الكود'), op = null, last = null;
     b.onclick = function () { var v = amount(a.value); if (!v) { e.textContent = E.bad_amount; return; } var k = v + '|' + n.value.trim(); if (k !== last) { op = uid(); last = k; } send({ kind: 'code', op: op, amount: v, note: n.value.trim() ? 'كليك · ' + n.value.trim() : null }, b, e); };
-    show(pendCard(), h('h1', {}, 'كود لواحد حوّلك كليك'), h('p', { className: 'mut', style: 'margin:0' }, 'تأكد إن الحوالة وصلت أول. الكود بينصرف مرة وحدة، وبيخلص بعد 7 أيام.'), a, h('div', { className: 'quick' }, [5, 10, 20, 50].map(function (v) { return h('button', { type: 'button', onclick: function () { a.value = v; e.textContent = ''; } }, String(v)); })), n, e, b);
+    show(h('h1', {}, 'كود لواحد حوّلك كليك'), h('p', { className: 'mut', style: 'margin:0' }, 'تأكد إن الحوالة وصلت أول. الكود بينصرف مرة وحدة، وبيخلص بعد 7 أيام.'), a, h('div', { className: 'quick' }, [5, 10, 20, 50].map(function (v) { return h('button', { type: 'button', onclick: function () { a.value = v; e.textContent = ''; } }, String(v)); })), n, e, b);
   }
   function codeDone(c) {
     var msg = 'كود شحن RooRide بقيمة ' + rrMoney(c.amount) + ' دينار:\n' + c.code + '\nافتح تطبيق الكابتن ← المحفظة ← عندك كود شحن؟ واكتبه. بينصرف مرة وحدة وبيخلص بعد 7 أيام.';
