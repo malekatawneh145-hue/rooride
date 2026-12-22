@@ -442,7 +442,7 @@
   p.querySelector('#mAbout').onclick = ab.open;
 
   // خروج أو حذف حساب: منمسح الأماكن المحفوظة من الموبايل (ما تروح لحساب تاني يفوت بعدين)
-  function wipeLocal() { ['rr_saved', 'rr_saved_names', 'rr_recent', 'rr_pn'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
+  function wipeLocal() { ['rr_saved', 'rr_saved_names', 'rr_recent', 'rr_pn', 'rr_ride'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
   p.querySelector('#lo').onclick = async function () {
     if (window.ylPushOff) await ylPushOff();
     await sb.auth.signOut(); wipeLocal();
