@@ -73,7 +73,13 @@
   var send=el('button','send','إرسال التقييم',c);send.type='button';send.disabled=true;
   var skip=el('button','skip','مش هلأ',c);skip.type='button';
 
-  function close(){w.remove();open=false;}
+  function close(){w.remove();open=false;
+   var b=String(x.b||'').split(','),d=window.destLatLng;
+   if(x.demo||window.activeRide||!window.setDest)return;
+   if(window.noDestination&&!x.dest_name||window.noDestination&&x.dest_name==='بدون وجهة')window.noDestination=false;
+   else if(!d||Math.abs(d[0]-b[1])>.0002||Math.abs(d[1]-b[0])>.0002)return;
+   setDest(null);['q','dq'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=''});
+  }
   send.onclick=async function(){
    send.disabled=true;send.textContent='عم نبعت...';
    var r=await sb.rpc('rate_trip',{p_trip:x.trip,p_stars:stars,p_note:noteText(),p_block:cb.checked});
