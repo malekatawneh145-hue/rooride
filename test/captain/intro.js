@@ -25,7 +25,7 @@
   h.style.cssText = 'margin:0 0 8px;font:800 26px Cairo,sans-serif';
   p.style.cssText = 'margin:0 0 22px;font:600 17px/1.7 Cairo,sans-serif;opacity:.8';
   dots.style.cssText = 'display:flex;gap:6px;margin-bottom:18px';
-  go.type = 'button'; go.style.cssText = 'height:56px;border:0;border-radius:18px;background:' + (dark ? '#007A3D' : '#CE1126') + ';color:#fff;font:800 18px Cairo,sans-serif;cursor:pointer';
+  go.type = 'button'; go.style.cssText = 'height:56px;border:0;border-radius:18px;background:' + '#CE1126' + ';color:#fff;font:800 18px Cairo,sans-serif;cursor:pointer';
   sk.type = 'button'; sk.textContent = 'تخطّي'; sk.style.cssText = 'position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;border:0;background:none;color:inherit;opacity:.7;font:700 16px Cairo,sans-serif;cursor:pointer';
   function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} w.remove(); }
   function paint() {

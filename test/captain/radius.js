@@ -75,7 +75,7 @@
       m = L.map(mini, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false });
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 15 }).addTo(m);
       var ll = window.myLatLng || [34.8, 38.9];
-      circ = L.circle(ll, { radius: cur * 1000, color: '#CE1126', weight: 2, fillColor: '#007A3D', fillOpacity: 0.12 }).addTo(m);
+      circ = L.circle(ll, { radius: cur * 1000, color: '#CE1126', weight: 2, fillColor: '#CE1126', fillOpacity: 0.12 }).addTo(m);
       m.setView(ll, 11);
       repaint();
     }, 50);

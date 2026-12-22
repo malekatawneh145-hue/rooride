@@ -19,18 +19,18 @@
   var w = document.createElement('div');
   w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'شرح التطبيق');
   w.style.cssText = 'position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;justify-content:flex-end;direction:rtl;font-family:Cairo,sans-serif;' +
-    'background:' + (dark ? '#121614' : '#F6F8F7') + ';color:' + (dark ? '#F2F5F3' : '#151816') + ';padding:24px 22px calc(24px + env(safe-area-inset-bottom))';
+    'background:' + (dark ? '#101111' : '#F7F7F5') + ';color:' + (dark ? '#F5F5F3' : '#161716') + ';padding:24px 22px calc(24px + env(safe-area-inset-bottom))';
   var num = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'), dots = document.createElement('div'), go = document.createElement('button'), sk = document.createElement('button');
-  num.style.cssText = 'width:132px;height:132px;border-radius:40px;margin-inline:auto;display:grid;place-items:center;font:800 40px Cairo,sans-serif;margin-bottom:auto;margin-top:18vh;background:' + (dark ? '#1B201D' : '#E4F3EA') + ';color:' + (dark ? '#3DDC84' : '#007A3D');
+  num.style.cssText = 'width:132px;height:132px;border-radius:40px;margin-inline:auto;display:grid;place-items:center;font:800 40px Cairo,sans-serif;margin-bottom:auto;margin-top:18vh;background:' + (dark ? '#1B1C1C' : '#FCEBED') + ';color:' + (dark ? '#3DDC84' : '#CE1126');
   h.style.cssText = 'margin:0 0 8px;font:800 26px Cairo,sans-serif';
   p.style.cssText = 'margin:0 0 22px;font:600 17px/1.7 Cairo,sans-serif;opacity:.8';
   dots.style.cssText = 'display:flex;gap:6px;margin-bottom:18px';
-  go.type = 'button'; go.style.cssText = 'height:56px;border:0;border-radius:18px;background:' + (dark ? '#007A3D' : '#007A3D') + ';color:#fff;font:800 18px Cairo,sans-serif;cursor:pointer';
+  go.type = 'button'; go.style.cssText = 'height:56px;border:0;border-radius:18px;background:' + '#CE1126' + ';color:#fff;font:800 18px Cairo,sans-serif;cursor:pointer';
   sk.type = 'button'; sk.textContent = 'تخطّي'; sk.style.cssText = 'position:absolute;top:calc(16px + env(safe-area-inset-top));left:18px;border:0;background:none;color:inherit;opacity:.7;font:700 16px Cairo,sans-serif;cursor:pointer';
   function done() { try { localStorage.setItem(KEY, '1'); } catch (e) {} w.remove(); }
   function paint() {
     num.innerHTML = '<svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[i] + '</svg>'; h.textContent = S[i][0]; p.textContent = S[i][1];
-    dots.innerHTML = ''; S.forEach(function (_, j) { var d = document.createElement('i'); d.style.cssText = 'height:8px;border-radius:4px;transition:width .2s;width:' + (j === i ? 24 : 8) + 'px;background:' + (j === i ? (dark ? '#3DDC84' : '#007A3D') : (dark ? '#2A312D' : '#D5DDD8')); dots.appendChild(d); });
+    dots.innerHTML = ''; S.forEach(function (_, j) { var d = document.createElement('i'); d.style.cssText = 'height:8px;border-radius:4px;transition:width .2s;width:' + (j === i ? 24 : 8) + 'px;background:' + (j === i ? (dark ? '#3DDC84' : '#CE1126') : (dark ? '#303131' : '#D8D8D3')); dots.appendChild(d); });
     go.textContent = i < S.length - 1 ? 'التالي' : 'يلا نبلّش';
   }
   go.onclick = function () { if (i < S.length - 1) { i++; paint(); } else done(); };

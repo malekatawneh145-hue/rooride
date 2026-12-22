@@ -21,7 +21,7 @@
   +'#sheet.rs #ylCancel{order:3;flex:none;transition:opacity .2s}'
   +'#sheet.rs:not(.open):not(.drag) .yl-det,#sheet.rs:not(.open):not(.drag) #ylCancel{visibility:hidden;opacity:0}'
   +'html.yl-big #sheet.rs{max-height:calc(100vh / 1.15 - 80px);max-height:calc(100dvh / 1.15 - 80px)}'
-  +'html.yl-dark #ylGrab::before{background:#46524B}html.yl-dark .yl-acts a:not(.wa){background:#2F3A34}html.yl-dark .yl-acts button{background:#12854A}html.yl-dark .yl-sos{color:#FF8A8A;border-color:#6B3036}html.yl-dark #ylCancel{background:#222824;color:var(--ink)!important}'
+  +'html.yl-dark #ylGrab::before{background:#46524B}html.yl-dark .yl-acts a:not(.wa){background:#2F3A34}html.yl-dark .yl-acts button{background:#12854A}html.yl-dark .yl-sos{color:#FF8A8A;border-color:#6B3036}html.yl-dark #ylCancel{background:#252626;color:var(--ink)!important}'
   +'@media (prefers-reduced-motion:reduce){#sheet.rs{transition:none}}';
  document.head.appendChild(css);
 

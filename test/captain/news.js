@@ -12,7 +12,7 @@
     w.appendChild(t);
     if (a.body) { var p = document.createElement('div'); p.textContent = a.body; p.style.cssText = 'font-size:14px;color:#50504C;white-space:pre-line;margin-top:2px'; w.appendChild(p); }
     var x = document.createElement('button'); x.type = 'button'; x.textContent = 'تمام';
-    x.style.cssText = 'margin-top:8px;border:0;border-radius:10px;padding:6px 16px;background:#007A3D;color:#fff;font:800 14px Cairo,sans-serif;cursor:pointer';
+    x.style.cssText = 'margin-top:8px;border:0;border-radius:10px;padding:6px 16px;background:#CE1126;color:#fff;font:800 14px Cairo,sans-serif;cursor:pointer';
     x.onclick = function () { mark(a.id); w.remove(); };
     w.appendChild(x);
     document.body.appendChild(w);

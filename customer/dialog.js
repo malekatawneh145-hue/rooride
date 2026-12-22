@@ -6,12 +6,12 @@
   var css = document.createElement('style');
   css.textContent =
     '.yl-dlg-bg{position:fixed;inset:0;z-index:2147483645;background:rgba(10,14,12,.55);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}' +
-    '.yl-dlg{width:100%;max-width:380px;background:#FBF8F0;color:#14201A;border-radius:20px;padding:20px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:16px/1.7 Cairo,system-ui,sans-serif;direction:rtl;text-align:right}' +
+    '.yl-dlg{width:100%;max-width:380px;background:#FBF8F0;color:#171817;border-radius:20px;padding:20px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.35);font:16px/1.7 Cairo,system-ui,sans-serif;direction:rtl;text-align:right}' +
     '.yl-dlg p{margin:0 0 14px;white-space:pre-line;font-weight:700}' +
-    '.yl-dlg input{width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;border:1.5px solid #c9d6cd;border-radius:12px;font:16px Cairo,sans-serif;background:#fff;color:#14201A}' +
+    '.yl-dlg input{width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;border:1.5px solid #c9d6cd;border-radius:12px;font:16px Cairo,sans-serif;background:#fff;color:#171817}' +
     '.yl-dlg .b{display:flex;gap:10px}' +
     '.yl-dlg button{flex:1;padding:12px;border:0;border-radius:14px;font:800 16px Cairo,sans-serif;cursor:pointer}' +
-    '.yl-dlg .ok{background:#007A3D;color:#fff}.yl-dlg .no{background:#E7EDE9;color:#14201A}';
+    '.yl-dlg .ok{background:#CE1126;color:#fff}.yl-dlg .no{background:#E7EDE9;color:#171817}';
   document.head.appendChild(css);
   var T = function (t) { return window.ylT ? window.ylT(t) : t; };
 
@@ -45,7 +45,7 @@
   // رسالة صغيرة تحت (بتختفي لحالها)
   window.ylToast = window.ylToast || function (t) {
     var e = document.createElement('div'); e.textContent = T(t);
-    e.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483646;background:#14201A;color:#fff;padding:10px 16px;border-radius:999px;font:800 14px Cairo,sans-serif;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:90vw;text-align:center';
+    e.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483646;background:#171817;color:#fff;padding:10px 16px;border-radius:999px;font:800 14px Cairo,sans-serif;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:90vw;text-align:center';
     document.body.appendChild(e); setTimeout(function () { e.remove(); }, 2200);
   };
   window.ylMsg = function (t, okLabel) { return open(t, 'msg', null, okLabel); };

@@ -6,7 +6,7 @@
   var dark=P.dark==='on'||(P.dark!=='off'&&P.dark==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   h.classList.toggle('yl-dark',!!dark);h.classList.toggle('yl-big',!!P.big);
   window.ylSaveData=!!P.save||!!(navigator.connection&&navigator.connection.saveData);
-  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#121614':'#007A3D';
+  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#101111':'#CE1126';
  }
  window.ylPrefs={get:function(k){return P[k]},set:function(k,v){P[k]=v;try{localStorage.setItem('rr_prefs',JSON.stringify(P))}catch(e){}apply()}};
  apply();

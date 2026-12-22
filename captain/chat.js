@@ -9,20 +9,20 @@
  var css=document.createElement('style');
  css.textContent=''
   +'#ylChat{position:fixed;inset:0;z-index:100005;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.45);direction:rtl;font-family:Cairo,sans-serif}'
-  +'#ylChat .w{display:flex;flex-direction:column;height:min(78vh,620px);background:var(--chat-bg,#fff);color:var(--chat-ink,#1A2B21);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
+  +'#ylChat .w{display:flex;flex-direction:column;height:min(78vh,620px);background:var(--chat-bg,#fff);color:var(--chat-ink,#1B1C1B);border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
   +'#ylChat .h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--chat-line,#E3EAE5);font-weight:800;font-size:17px}'
   +'#ylChat .h b{flex:1}#ylChat .h button{border:0;background:none;color:inherit;font:800 15px Cairo,sans-serif;cursor:pointer;padding:6px}'
   +'#ylChat .l{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}'
   +'#ylChat .m{max-width:78%;padding:8px 12px;border-radius:16px;font:600 15px/1.5 Cairo,sans-serif;white-space:pre-wrap;word-break:break-word}'
   +'#ylChat .m small{display:block;opacity:.6;font-size:11px;direction:ltr;text-align:left}'
-  +'#ylChat .me{align-self:flex-start;background:var(--brand,#007A3D);color:#fff;border-bottom-right-radius:4px}'
+  +'#ylChat .me{align-self:flex-start;background:var(--brand,#CE1126);color:#fff;border-bottom-right-radius:4px}'
   +'#ylChat .th{align-self:flex-end;background:var(--chat-soft,#EEF3F0);border-bottom-left-radius:4px}'
   +'#ylChat .e{margin:auto;opacity:.6;font-weight:600;text-align:center}'
   +'#ylChat .q{display:flex;gap:6px;overflow-x:auto;padding:6px 12px 0}'
   +'#ylChat .q button{flex:none;border:1px solid var(--chat-line,#E3EAE5);background:none;color:inherit;border-radius:999px;padding:6px 12px;font:700 13px Cairo,sans-serif;cursor:pointer}'
   +'#ylChat form{display:flex;gap:8px;padding:10px 12px}'
   +'#ylChat input{flex:1;min-width:0;height:46px;border:1.5px solid var(--chat-line,#E3EAE5);border-radius:14px;padding:0 12px;font:600 15px Cairo,sans-serif;background:transparent;color:inherit;outline:0}'
-  +'#ylChat form button{width:70px;border:0;border-radius:14px;background:var(--brand,#007A3D);color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer}'
+  +'#ylChat form button{width:70px;border:0;border-radius:14px;background:var(--brand,#CE1126);color:#fff;font:800 15px Cairo,sans-serif;cursor:pointer}'
   +'.yl-chat-btn{position:relative}.yl-chat-btn i.n{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;border-radius:9px;background:#CE1126;color:#fff;font:800 11px/18px Cairo,sans-serif;font-style:normal;text-align:center;padding:0 4px}';
  document.head.appendChild(css);
 

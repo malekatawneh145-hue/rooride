@@ -23,7 +23,7 @@
   // قديش صرلو موقع السيارة
   var ss=x.seen_s==null?null:+x.seen_s;
   g('upd').textContent=ss==null?'':ss<20?'موقع السيارة مباشر 🟢':ss<60?'آخر تحديث لموقع السيارة قبل '+ss+' ثانية':ss<3600?'آخر تحديث لموقع السيارة قبل '+Math.round(ss/60)+' دقيقة':'';
-  if(x.pickup_lat!=null&&!pk)pk=L.marker([x.pickup_lat,x.pickup_lng],{icon:dot('#1E8E5A')}).addTo(map);
+  if(x.pickup_lat!=null&&!pk)pk=L.marker([x.pickup_lat,x.pickup_lng],{icon:dot('#007A3D')}).addTo(map);
   if(x.dest_lat!=null){if(ds)ds.setLatLng([x.dest_lat,x.dest_lng]);else ds=L.marker([x.dest_lat,x.dest_lng],{icon:dot('#CE1126')}).addTo(map)}
   if(x.drv_lat!=null){
    var ll=[x.drv_lat,x.drv_lng];

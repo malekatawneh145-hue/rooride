@@ -387,7 +387,7 @@
       b = document.createElement('div'); b.id = 'ylEditBar';
       b.style.cssText = 'position:fixed;top:calc(72px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:900;display:flex;gap:8px;background:rgba(18,22,20,.92);color:#fff;padding:8px 12px;border-radius:999px;font:700 14px Cairo,sans-serif;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.3)';
       b.innerHTML = '<span>اسحب الدبوس على المكان الصح</span>' +
-        '<button type="button" id="ylEditOk" style="border:0;background:#007A3D;color:#fff;padding:6px 14px;border-radius:999px;font:800 14px Cairo,sans-serif;cursor:pointer">✓ تم</button>' +
+        '<button type="button" id="ylEditOk" style="border:0;background:#CE1126;color:#fff;padding:6px 14px;border-radius:999px;font:800 14px Cairo,sans-serif;cursor:pointer">✓ تم</button>' +
         '<button type="button" id="ylEditNo" style="border:0;background:transparent;color:#fff;padding:6px 10px;font:700 14px Cairo,sans-serif;cursor:pointer;opacity:.8">إلغاء</button>';
       document.body.appendChild(b);
       document.getElementById('ylEditOk').onclick = confirmEdit;
@@ -428,7 +428,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.8').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.9').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });

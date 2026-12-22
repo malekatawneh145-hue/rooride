@@ -7,12 +7,12 @@
     var w = document.createElement('div');
     w.setAttribute('role', 'status');
     w.style.cssText = 'position:fixed;top:calc(70px + env(safe-area-inset-top));left:12px;right:12px;z-index:' + (APP === 'captain' ? 10000 : 9500) + ';max-width:480px;margin:0 auto;' +
-      'background:#fff;color:#1A2B21;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);direction:rtl;font-family:Cairo,sans-serif;border-right:5px solid #007A3D';
+      'background:#fff;color:#1B1C1B;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);direction:rtl;font-family:Cairo,sans-serif;border-right:5px solid #007A3D';
     var t = document.createElement('b'); t.textContent = a.title; t.style.cssText = 'display:block;font-size:16px';
     w.appendChild(t);
-    if (a.body) { var p = document.createElement('div'); p.textContent = a.body; p.style.cssText = 'font-size:14px;color:#4A5A50;white-space:pre-line;margin-top:2px'; w.appendChild(p); }
+    if (a.body) { var p = document.createElement('div'); p.textContent = a.body; p.style.cssText = 'font-size:14px;color:#50504C;white-space:pre-line;margin-top:2px'; w.appendChild(p); }
     var x = document.createElement('button'); x.type = 'button'; x.textContent = 'تمام';
-    x.style.cssText = 'margin-top:8px;border:0;border-radius:10px;padding:6px 16px;background:#007A3D;color:#fff;font:800 14px Cairo,sans-serif;cursor:pointer';
+    x.style.cssText = 'margin-top:8px;border:0;border-radius:10px;padding:6px 16px;background:#CE1126;color:#fff;font:800 14px Cairo,sans-serif;cursor:pointer';
     x.onclick = function () { mark(a.id); w.remove(); };
     w.appendChild(x);
     document.body.appendChild(w);

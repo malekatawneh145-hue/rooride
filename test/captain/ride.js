@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.8' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.9' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.8' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.9' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -212,7 +212,7 @@ window.rideHome = async function (sb, driver) {
   };
 
   // سيارة من فوق (نفس رسمة تطبيق الزبون، بالأخضر)
-  var CAR = '<svg width="24" height="42" viewBox="0 0 24 42"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.6q2-1.8 4-1.9M18 5.6q-2-1.8-4-1.9" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.5 13C6 9 18 9 18.5 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.5" y="19.5" width="11" height="10" rx="2" fill="#007A3D"/><path d="M6.5 30h11l.7 4C18 36 6 36 5.8 34z" fill="#E6E6E2"/></svg>';
+  var CAR = '<svg width="24" height="42" viewBox="0 0 24 42"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.6q2-1.8 4-1.9M18 5.6q-2-1.8-4-1.9" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.5 13C6 9 18 9 18.5 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.5" y="19.5" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.5 30h11l.7 4C18 36 6 36 5.8 34z" fill="#E6E6E2"/></svg>';
   // اتجاه السيارة على الخريطة
   var gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
   function turn(h) {
@@ -302,7 +302,7 @@ window.rideHome = async function (sb, driver) {
     if (routed === key) return;
     clearRoute();
     routed = key;
-    goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#007A3D" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
+    goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#161716" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
     if (!me) { map.setView(goal, 15); routed = null; return; }
     var pts = [me, goal], km = kmTo(me, goal), min = null;
     try {
@@ -908,7 +908,7 @@ function finalBill(price, promo, info) {
   row('من ← إلى', info.from ? info.from + ' ← ' + (info.to || 'بدون وجهة') : null);
   if (promo) row('كود خصم', 'الفرق على حساب التطبيق');
   var ok = document.createElement('button'); ok.textContent = 'استلمت المبلغ';
-  ok.style.cssText = 'width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:#007A3D;color:#fff;font:800 17px Cairo,sans-serif';
+  ok.style.cssText = 'width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:#CE1126;color:#fff;font:800 17px Cairo,sans-serif';
   ok.onclick = function () { bg.remove(); var f = window._afterBill; window._afterBill = null; if (f) f(); };
   c.appendChild(ok); bg.appendChild(c); document.body.appendChild(bg);
 }
@@ -922,7 +922,7 @@ function showBill(text) {
   p.textContent = text; p.style.whiteSpace = 'pre-line';
   var ok = document.createElement('button');
   ok.textContent = 'تم';
-  ok.style.cssText = 'width:100%;padding:12px;border:0;border-radius:10px;background:#007A3D;color:#fff;font:700 16px Cairo,sans-serif';
+  ok.style.cssText = 'width:100%;padding:12px;border:0;border-radius:10px;background:#CE1126;color:#fff;font:700 16px Cairo,sans-serif';
   ok.onclick = function () { bg.remove(); };
   card.append(p, ok);
   bg.appendChild(card);

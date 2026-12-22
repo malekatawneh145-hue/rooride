@@ -80,7 +80,7 @@ window.capMap = function (box, load) {
       fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
       line: function (x) { return l(L.polyline(x.pts, { color: '#007A3D', weight: 5 })); },
-      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#007A3D', fillOpacity: c[3], interactive: false }); }))); },
+      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#CE1126', fillOpacity: c[3], interactive: false }); }))); },
       resize: function () { m.invalidateSize(); }
     });
   }

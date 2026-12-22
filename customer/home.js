@@ -2,7 +2,7 @@
 (function(){
   if(!window.ylPlaces)return;
   var css=document.createElement('style');
-  css.textContent='#ylHome{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(10,40,20,.14);padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-family:Cairo,sans-serif}'
+  css.textContent='#ylHome{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.14);padding:16px 16px calc(28px + env(safe-area-inset-bottom));font-family:Cairo,sans-serif}'
     +'body.has-dest #ylHome,body.picking #ylHome{display:none}body:not(.has-dest) #top{display:none!important}#ylFlag{z-index:1001!important}'
     +'#ylHome button{border:0;font:inherit;color:inherit;text-align:start;cursor:pointer}'
     +'#ylHomeQ{width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:16px;background:var(--brand-soft)!important;font-size:18px!important;font-weight:800!important}#ylHomeQ svg,#ylHome .p i,#ylHome .r i{color:var(--brand)}'
