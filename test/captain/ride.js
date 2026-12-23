@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.41' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.42' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.41' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.42' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -351,7 +351,7 @@ window.rideHome = async function (sb, driver) {
     var r = t && t.rates;
     if (r) {
       var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km));
-      return t.quoted == null ? g : Math.min(g, capFare(t));
+      return g; // الكيلومترات اللي انمشت، بدون سقف
     }
     var f = window.meterFare ? meterFare(k) : 0;
     if (est == null) return f;
@@ -414,7 +414,7 @@ window.rideHome = async function (sb, driver) {
       var paint = function () {
         var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = rrMoney(f);
-        if (t.rates && t.quoted != null) { bar.style.width = Math.min(100, f / capFare(t) * 100) + '%'; lim.textContent = 'حسب الكيلومترات · المبيّن للزبون ' + rrMoney(t.quoted) + ' · الحد الأعلى ' + rrMoney(capFare(t)); }
+        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted); }
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
@@ -470,7 +470,7 @@ window.rideHome = async function (sb, driver) {
         // ما في نت: منحفظ الكبسة ومنكمّل الرحلة عادي
         net(false);
         if (step[1] === 'finished') {
-          var est = t.rates ? liveFare(null, act.km || 0, t) - (+t.discount || 0) : t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
+          var est = t.rates ? Math.min(liveFare(null, act.km || 0, t), t.quoted == null ? Infinity : capFare(t)) - (+t.discount || 0) : t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
           act.shown = est;
           lsSet('rr_cap_q', queue().concat([act])); lsSet('rr_cap_ride', null);
           curTrip = null; waitDone(t.trip_id, null, t.promo_code); shown = 'queued'; queuedPanel();
@@ -485,7 +485,7 @@ window.rideHome = async function (sb, driver) {
       ping('ride');
       if (r.error) { btn.disabled = false; btn.textContent = step[0]; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
       net(true);
-      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
+      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { trip: t.trip_id, km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
       refresh();
     };
     if (t.status === 'arrived') {
@@ -982,6 +982,14 @@ function finalBill(price, promo, info) {
   var k = document.createElement('div'); k.textContent = 'كاش · بالدينار الأردني'; k.style.cssText = 'color:var(--muted,#A2A29E);margin-bottom:12px;font-weight:600';
   c.append(ic, l, n, k);
   row('المسافة', info.km != null ? (+info.km).toFixed(1) + ' كم' : null);
+  // المسافة اللي انحسبت عليها الأجرة من السيرفر، نفس فاتورة الزبون
+  var dist = c.lastChild;
+  if (info.trip && info.km != null) sb.rpc('my_driver_trips').then(function (r) {
+    var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill;
+    if (!b || !dist.isConnected) return;
+    if (b.by === 'quoted') { dist.firstChild.textContent = 'الموقع انقطع'; dist.lastChild.textContent = 'السعر اللي شافه الزبون وقت الطلب'; }
+    else dist.lastChild.textContent = (+b.km).toFixed(2) + ' كم';
+  }, function () {});
   row('الوقت', info.min != null ? (window.fmtMin ? fmtMin(info.min) : info.min + ' دقيقة') : null);
   row('من ← إلى', info.from ? info.from + ' ← ' + (info.to || 'بدون وجهة') : null);
   if (promo) row('كود خصم', 'الفرق على حساب التطبيق');
