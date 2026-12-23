@@ -4,7 +4,7 @@
   var P = Capacitor.Plugins, BG = P.BackgroundGeolocation, HTTP = P.CapacitorHttp, KEY = 'rr_bg_ok';
   if (!BG) return;
   // id: المراقب الشغّال. want: في رحلة. bad: المراقب رجّع خطأ. last: آخر موقع وصل. chk: آخر سؤال للسيرفر عن الرحلة
-  var id = null, want = false, busy = false, again = 0, bad = false, since = 0, last = 0, chk = 0, ended = false, warned = false, cred = null;
+  var id = null, want = false, busy = false, again = 0, bad = false, since = 0, last = 0, chk = 0, ended = false, empty = 0, warned = false, cred = null;
   function tr(t) { return window.ylT ? ylT(t) : t; }
   function ok() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function setOk(y) { try { localStorage.setItem(KEY, y ? '1' : '0'); } catch (e) {} paint(); }
@@ -52,14 +52,14 @@
     }
     if (!warned && document.hidden && P.LocalNotifications) { warned = true; P.LocalNotifications.schedule({ notifications: [{ id: 7101, title: 'RooRide', body: b.textContent }] }).catch(function () {}); }
   }
-  // الزبون لغى والشاشة مطفية: منسأل السيرفر كل 30 ثانية من الجهاز نفسه. جواب واضح "ما في رحلة" بيوقف التتبع. بدون نت ما منوقف
+  // الزبون لغى والشاشة مطفية: منسأل السيرفر كل 30 ثانية من الجهاز نفسه. جوابين ورا بعض "ما في رحلة" بيوقفوا التتبع. بدون نت ما منوقف
   async function alive() {
     if (!HTTP || !cred || !document.hidden || Date.now() - chk < 30000) return; chk = Date.now();
     try {
       var r = await HTTP.post({ url: cred.url + '/rest/v1/rpc/current_ride', headers: head(), data: {}, connectTimeout: 8000, readTimeout: 8000 });
       if (r.status !== 200) return;
       var d = typeof r.data === 'string' ? (r.data.trim() ? JSON.parse(r.data) : undefined) : r.data;
-      if (d === null || (Array.isArray(d) && !d.length)) { ended = true; sync(); if (window.capBgEnded) capBgEnded(); }
+      if (d === null || (Array.isArray(d) && !d.length)) { if (++empty < 2) return; ended = true; sync(); if (window.capBgEnded) capBgEnded(); } else if (d) empty = 0;
     } catch (e) {}
   }
   function head() { return { 'Content-Type': 'application/json', apikey: cred.key, Authorization: 'Bearer ' + cred.token }; }
@@ -68,7 +68,7 @@
     on = !!on;
     if (on && id != null && Date.now() - last > 45000) warn(true);
     if (on === want) return;
-    want = on; ended = false; warned = false; if (!on) warn(false);
+    want = on; ended = false; empty = 0; warned = false; if (!on) warn(false);
     if (on && window.capBgFresh) capBgFresh(); // دخول جديد لساعة كاملة، مشان ما يخلص والشاشة مطفية
     sync();
   };
