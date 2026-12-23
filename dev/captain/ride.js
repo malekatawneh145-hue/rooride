@@ -76,7 +76,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.67' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.69' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -178,7 +178,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.67' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.69' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -250,7 +250,7 @@ window.rideHome = async function (sb, driver) {
   }
   // وقت الرحلة: السيارة بتمشي بنعومة، والخريطة معها وقريبة، والطريق اللي قدامه لفوق.
   // حرّك الخريطة أو كبّرها بإيده: منتركها، وزر "رجّعني لموقعي" بيرجّعها
-  var near = false, headUp = true, linePts = null, shown2 = null, from2 = null, to2 = null, t2 = 0, dur2 = 0, fixAt = 0, camB = null, camZ = 17, wantZ = 17, raf2 = 0, last2 = 0, ovT = 0;
+  var near = false, headUp = true, linePts = null, shown2 = null, from2 = null, to2 = null, t2 = 0, dur2 = 0, fixAt = 0, camB = null, camZ = 17, wantZ = 17, raf2 = 0, last2 = 0, ovT = 0, fitKey = null, curSt = '';
   function goNear(on) {
     clearTimeout(ovT); near = !!on && !!curTrip && !!me; meBtn.className = near ? 'on' : '';
     if (near) { setFollow(headUp && map.canRotate); camB = null; glide(); }
@@ -301,7 +301,7 @@ window.rideHome = async function (sb, driver) {
   var navOn = false;
   setInterval(function () {
     if (curTrip) { if (!navOn) { navOn = true; if (!linePts) overview(); } return; }
-    if (!navOn) return; navOn = false; goNear(false); setFollow(false); lineDir = to2 = null; if (me) { shown2 = me; if (meMark) meMark.setLatLng(me); }
+    if (!navOn) return; navOn = false; fitKey = null; goNear(false); setFollow(false); lineDir = to2 = null; if (me) { shown2 = me; if (meMark) meMark.setLatLng(me); }
     map.ease({ bearing: 0 }); paintDir(false);
   }, 1000);
   // بوصلة الموبايل: وهو نايم من alpha، وهو واقف بالحامل من الجهة اللي ورا الشاشة (معادلة W3C)
@@ -339,6 +339,7 @@ window.rideHome = async function (sb, driver) {
       var hd = p.coords.heading;
       if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); dirPt = me; turn(hd); }
       else if (!dirPt) dirPt = me;
+      else if (p.coords.speed != null && p.coords.speed < 0.8) {} // واقف
       else if (p.coords.speed == null || hd == null || isNaN(hd)) { // الموبايل ما أعطى اتجاه: من آخر مكان للجديد
         var dy = (me[0] - dirPt[0]) * 111320, dx = (me[1] - dirPt[1]) * 111320 * Math.cos(me[0] * Math.PI / 180), dd = Math.hypot(dx, dy);
         if (dd >= Math.max(12, Math.min(meAcc, 40))) { gpsDirAt = Date.now(); dirPt = me; turn((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); }
@@ -415,7 +416,9 @@ window.rideHome = async function (sb, driver) {
     if (routed !== key) return;
     map.remove(line);
     line = map.line(pts);
-    linePts = pts; map.fit(pts); overview();
+    linePts = pts;
+    // الطريق كامل مرة وحدة لكل وجهة أو حالة. إعادة الرسم (مثلاً رجع النت) ما بتحرّك الخريطة
+    if (fitKey !== key + curSt) { fitKey = key + curSt; map.fit(pts); overview(); }
     if (q('rpanel')._meter) return; // بالرحلة الخانات للعداد بس
     if (q('rkm')) q('rkm').textContent = km.toFixed(1) + ' كم';
     if (q('rmin')) q('rmin').textContent = min === null ? '-' : (window.fmtMin ? fmtMin(min, min >= 60) : min + ' دقيقة');
@@ -462,7 +465,7 @@ window.rideHome = async function (sb, driver) {
   setInterval(function () { if (alive && online && !curTrip && document.visibilityState === 'visible') goOnline(); }, 180000);
   function showRide(t) {
     if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
-    clearInterval(liveH);
+    clearInterval(liveH); curSt = t.status;
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
