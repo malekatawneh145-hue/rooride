@@ -1,7 +1,10 @@
 // خريطة الكابتن: MapLibre (بتلفّ بالإصبعين والأسماء بتضل عدلة). موبايل قديم بلا WebGL: خريطة صور عادية (Leaflet) بلا لفّ.
 // بترجع فوراً وبتشتغل قبل ما الخريطة تخلص تحميل: آخر مكان والعلامات والخط بينحفظوا وبينرسموا لما تجهز، فالطلبات ما بتستنى الخريطة.
 window.capMap = function (box, load) {
-  var impl = null, view = null, items = [], rot = [];
+  var impl = null, view = null, items = [], rot = [], held = false, heldT = 0;
+  // إصبعه عالخريطة: ما منحرّكها من تحته
+  box.addEventListener('pointerdown', function () { held = true; clearTimeout(heldT); }, true);
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (held) { clearTimeout(heldT); heldT = setTimeout(function () { held = false; }, 400); } }, true); });
   var api = {
     canRotate: false,
     setView: function (ll, z) { view = ['at', ll, z]; if (impl) impl.at(ll, z); },
@@ -19,6 +22,10 @@ window.capMap = function (box, load) {
     bearing: function () { return impl && impl.bearing ? impl.bearing() : 0; },
     // o: {bearing, center} بحركة ناعمة
     ease: function (o) { if (impl && impl.ease) impl.ease(o); },
+    // مكان وتقريب ولفّة مرة وحدة. dy: كم بكسل تحت نص الخريطة
+    cam: function (ll, z, b, dy) { view = ['at', ll, z]; if (impl) impl.cam(ll, z, b, dy); },
+    zoom: function () { return impl && impl.zoom ? impl.zoom() : 0; },
+    held: function () { return held; },
     onRotate: function (f) { rot.push(f); }
   };
   function put(x) { items.push(x); if (impl) x.on = impl[x.t](x); return x; }
@@ -46,6 +53,7 @@ window.capMap = function (box, load) {
     }
     m.on('rotate', function (e) { rot.forEach(function (f) { f(!!e.originalEvent); }); });
     m.on('dragstart', function () { rot.forEach(function (f) { f(true); }); });
+    m.on('zoomstart', function (e) { if (e.originalEvent) rot.forEach(function (f) { f(true); }); });
     api.canRotate = true;
     use({
       at: function (ll, z) { m.jumpTo({ center: P(ll), zoom: z - 1 }); },
@@ -64,7 +72,8 @@ window.capMap = function (box, load) {
           return { type: 'Feature', properties: { o: c[3] }, geometry: { type: 'Polygon', coordinates: [r] } };
         }) }, 'fill', { 'fill-color': '#007A3D', 'fill-opacity': ['get', 'o'] });
       },
-      resize: function () { m.resize(); }, bearing: function () { return m.getBearing(); },
+      resize: function () { m.resize(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
+      cam: function (ll, z, b, dy) { m.easeTo({ center: P(ll), zoom: z - 1, bearing: b, offset: [0, dy], duration: 0 }); },
       ease: function (o) { var q = { duration: 300 }; if (o.bearing != null) q.bearing = o.bearing; if (o.center) q.center = P(o.center); m.easeTo(q); }
     });
     // خريطة الشوارع ما إجت (سيرفرها واقف): منرجع للعادية بدل شاشة فاضية
@@ -75,13 +84,15 @@ window.capMap = function (box, load) {
     var m = L.map(box, { zoomControl: false, attributionControl: false }).setView([32.5556, 35.85], 11);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(m);
     function l(x) { x.addTo(m); return { off: function () { m.removeLayer(x); } }; }
+    m.on('dragstart', function () { rot.forEach(function (f) { f(true); }); });
     use({
       at: function (ll, z) { m.setView(ll, z); },
       fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
       line: function (x) { return l(L.polyline(x.pts, { color: '#007A3D', weight: 5 })); },
       circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#CE1126', fillOpacity: c[3], interactive: false }); }))); },
-      resize: function () { m.invalidateSize(); }
+      resize: function () { m.invalidateSize(); }, zoom: function () { return m.getZoom(); },
+      cam: function (ll, z, b, dy) { z = Math.round(z); var c = m.project(ll, z); c.y -= dy; m.setView(m.unproject(c, z), z, { animate: false }); }
     });
   }
   (async function () {

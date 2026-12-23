@@ -30,6 +30,7 @@ window.rideHome = async function (sb, driver) {
     '#ride #rtools #rme{width:44px;padding:0;justify-content:center;margin-inline-start:auto}#ride #rtools #rheat.on{background:#CE1126;color:#fff}#rheat.on svg{stroke:#fff}' +
     // البوصلة: فوق زر موقعي (وقت الرحلة بتنزل مكانه). الإبرة الحمرا عالشمال
     '#ride #rcomp{position:absolute;bottom:88px;left:12px;z-index:500;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}#ride.trip #rcomp{bottom:34px}#rcomp svg{width:30px;height:30px}#ride #rcomp.on{background:#CE1126}#rcomp .s{fill:#B9C4BE}#ride #rcomp.on .s{fill:#fff}' +
+    '#ride.trip #rtools>:not(#rme){display:none}#ride.trip #rcomp{bottom:88px}#ride.trip #rme.on{background:#CE1126;color:#fff}#ride.trip #rme.on svg{stroke:#fff}' +
     '.carIc>div{position:relative;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(206,17,38,.13)}.carIc .dir{position:relative;width:64px;height:64px;display:grid;place-items:center;transition:transform .25s linear}.carIc .dir>svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}@media (prefers-reduced-motion:reduce){.carIc .dir{transition:none}}' +
     '.rgps{text-align:center}.rgps>span{display:grid;place-items:center;width:76px;height:76px;margin:2px auto 10px;border-radius:50%;background:#FDECEA}.rgps svg{width:40px;height:40px;fill:none;stroke:#B3372B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rgps b{display:block;font-size:20px;font-weight:800;margin-bottom:2px}' +
     '.rwait{display:flex;align-items:center;gap:14px}.rwait>span{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(18,161,80,.12);display:grid;place-items:center}.rwait>span:before{content:"";width:12px;height:12px;border-radius:50%;background:#007A3D;animation:rpulse 1.8s ease-out infinite}' +
@@ -75,7 +76,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.60' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.61' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -177,7 +178,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.60' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.61' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -203,18 +204,20 @@ window.rideHome = async function (sb, driver) {
   add(q('rmap'), 'div', '© OpenStreetMap').id = 'rattr';
   var meBtn = add(tools, 'button'); meBtn.id = 'rme'; meBtn.type = 'button'; meBtn.setAttribute('aria-label', 'رجّعني لموقعي');
   meBtn.innerHTML = ico('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>');
-  meBtn.onclick = function () { if (me) map.setView(me, 16); };
+  meBtn.onclick = function () { if (curTrip && me) return goNear(true); if (me) map.setView(me, 16); };
   // البوصلة. الخريطة ملفوفة: كبسة بترجّعها للشمال. الخريطة عالشمال: كبسة بتخلّيها تلفّ مع اتجاه السيارة (الطريق اللي قدامه لفوق)
   var follow = false, comp = add(q('rmap'), 'button'); comp.id = 'rcomp'; comp.type = 'button'; comp.setAttribute('aria-label', 'بوصلة');
   comp.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l5 13H11z" fill="#E5322D"/><path class="s" d="M16 29l5-13H11z"/></svg>';
   function setFollow(on) { follow = on; comp.className = on ? 'on' : ''; }
   comp.onclick = function () {
+    if (near && map.canRotate) { headUp = !headUp; setFollow(headUp); glide(); return; }
     if (!map.canRotate) return showBill('هالموبايل ما بيدعم لفّ الخريطة. الشمال دايماً لفوق.');
     if (follow || Math.abs(map.bearing()) > 1) { setFollow(false); map.ease({ bearing: 0 }); return; }
     if (dirNow == null || !me) return showBill('لسا ما عرفنا اتجاهك. امشي شوي وجرّب كمان مرة.\nوفيك تلفّ الخريطة بإصبعينك، وهالزر بيرجّعها للشمال.');
     setFollow(true); map.ease({ bearing: dirNow, center: me });
   };
   map.onRotate(function (user) {
+    if (user && near) goNear(false);
     if (user && follow) setFollow(false); // لفّها أو حرّكها بإيده
     comp.firstChild.style.transform = 'rotate(' + -map.bearing() + 'deg)';
     paintDir(true);
@@ -232,19 +235,75 @@ window.rideHome = async function (sb, driver) {
   // سيارة من فوق (نفس رسمة تطبيق الزبون، بالأخضر)
   var CAR = '<svg width="24" height="42" viewBox="0 0 24 42"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.6q2-1.8 4-1.9M18 5.6q-2-1.8-4-1.9" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.5 13C6 9 18 9 18.5 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.5" y="19.5" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.5 30h11l.7 4C18 36 6 36 5.8 34z" fill="#E6E6E2"/></svg>';
   // اتجاه السيارة على الخريطة
-  var gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
+  var dirPt = null, gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
   function turn(h) {
     if (!meMark) return;
     // من أقرب جهة (من 350 لـ 10 بتلف 20 درجة، مش 340)
     dirNow = dirNow == null ? h : dirNow + ((h - dirNow) % 360 + 540) % 360 - 180;
-    if (follow) map.ease({ bearing: dirNow, center: me });
-    paintDir(false);
+    if (follow && !near) map.ease({ bearing: dirNow, center: me });
+    if (near) glide(); else paintDir(false);
   }
   // السيارة بتلفّ بالنسبة للخريطة. now: الخريطة عم تلفّ، بدون حركة ناعمة حتى ما تتأخر عنها
   function paintDir(now) {
     var d = meMark && meMark.el.querySelector('.dir'); if (!d || dirNow == null) return;
-    d.style.transition = now ? 'none' : ''; d.style.transform = 'rotate(' + Math.round(dirNow - map.bearing()) + 'deg)';
+    d.style.transition = now ? 'none' : ''; d.style.transform = 'rotate(' + Math.round((curTrip && lineDir != null ? dirNow + ((lineDir - dirNow) % 360 + 540) % 360 - 180 : dirNow) - map.bearing()) + 'deg)';
   }
+  // وقت الرحلة: السيارة بتمشي بنعومة، والخريطة معها وقريبة، والطريق اللي قدامه لفوق.
+  // حرّك الخريطة أو كبّرها بإيده: منتركها، وزر "رجّعني لموقعي" بيرجّعها
+  var near = false, headUp = true, linePts = null, shown2 = null, from2 = null, to2 = null, t2 = 0, dur2 = 0, fixAt = 0, camB = null, camZ = 17, wantZ = 17, raf2 = 0, last2 = 0, ovT = 0;
+  function goNear(on) {
+    clearTimeout(ovT); near = !!on && !!curTrip && !!me; meBtn.className = near ? 'on' : '';
+    if (near) { setFollow(headUp && map.canRotate); camB = null; glide(); }
+  }
+  // الطريق كامل 4 ثواني أول، وبعدها منقرّب عالسيارة
+  function overview() { goNear(false); ovT = setTimeout(function () { goNear(true); }, 4000); }
+  // أقرب نقطة عالطريق المرسوم إذا السيارة عليه: عرض بس، الموقع اللي بينبعت ما بيتغيّر
+  function onLine(pt) {
+    if (!linePts || linePts.length < 3) return null;
+    var kx = 111320 * Math.cos(pt[0] * Math.PI / 180), ky = 111320, best = null, bd = Math.min(30, Math.max(15, meAcc));
+    for (var i = 1; i < linePts.length; i++) {
+      var a = linePts[i - 1], b = linePts[i], ax = (a[1] - pt[1]) * kx, ay = (a[0] - pt[0]) * ky, dx = (b[1] - a[1]) * kx, dy = (b[0] - a[0]) * ky, l2 = dx * dx + dy * dy;
+      if (!l2) continue;
+      var u = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l2)), h = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, d = Math.hypot(ax + u * dx, ay + u * dy);
+      if (d >= bd || (dirNow != null && Math.abs(((h - dirNow) % 360 + 540) % 360 - 180) > 50)) continue; // شارع ثاني أو ماشي بالعكس
+      bd = d; best = { ll: [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])], dir: h };
+    }
+    return best;
+  }
+  var lineDir = null;
+  function moveCar(p) {
+    var now = Date.now(), v = Math.max(0, +p.coords.speed || 0) * 3.6, s = onLine(me);
+    lineDir = s ? s.dir : null; to2 = s ? s.ll : me;
+    wantZ = v < 25 ? 17.5 : v > 90 ? 15.8 : 17.5 - (v - 25) / 65 * 1.7;
+    from2 = shown2 || to2; dur2 = Math.min(1500, Math.max(250, now - fixAt)); fixAt = now; t2 = now;
+    if (document.hidden || kmTo(from2, to2) > 0.2) { from2 = to2; dur2 = 1; }
+    glide();
+  }
+  function glide() { if (!raf2 && curTrip && !document.hidden) { last2 = 0; raf2 = requestAnimationFrame(step2); } }
+  function step2(ts) {
+    raf2 = 0; if (!curTrip || !meMark || !(to2 || me)) return;
+    if (last2 && ts - last2 < 30) { raf2 = requestAnimationFrame(step2); return; } // 30 صورة بالثانية بتكفي
+    var dt = last2 ? Math.min(200, ts - last2) : 33; last2 = ts;
+    var a = to2 ? Math.min(1, (Date.now() - t2) / dur2) : 1, e = to2 || me, f = from2 || e;
+    shown2 = [f[0] + (e[0] - f[0]) * a, f[1] + (e[1] - f[1]) * a]; meMark.setLatLng(shown2);
+    var d = lineDir != null ? lineDir : dirNow, more = a < 1;
+    if (near && !map.held()) {
+      var tb = headUp && map.canRotate && d != null ? d : 0, k = 1 - Math.exp(-dt / 350); if (camB == null) { camB = map.bearing(); camZ = map.zoom() || wantZ; }
+      var db = ((tb - camB) % 360 + 540) % 360 - 180, dz = wantZ - camZ; camB += db * k; camZ += dz * k; more = more || Math.abs(db) > .3 || Math.abs(dz) > .01;
+      var bx = q('rmap').getBoundingClientRect(), vis = Math.min(bx.bottom, q('rpanel').getBoundingClientRect().top) - bx.top; // الظاهر فوق اللوحة
+      map.cam(shown2, camZ, camB, vis * (tb || headUp && map.canRotate ? .68 : .5) - bx.height / 2);
+    } else if (near) more = true;
+    paintDir(near);
+    if (more) raf2 = requestAnimationFrame(step2);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { from2 = to2; glide(); } });
+  // خلصت الرحلة: الخريطة بترجع عادية
+  var navOn = false;
+  setInterval(function () {
+    if (curTrip) { if (!navOn) { navOn = true; if (!linePts) overview(); } return; }
+    if (!navOn) return; navOn = false; goNear(false); setFollow(false); lineDir = to2 = null; if (me) { shown2 = me; if (meMark) meMark.setLatLng(me); }
+    map.ease({ bearing: 0 }); paintDir(false);
+  }, 1000);
   // بوصلة الموبايل: وهو نايم من alpha، وهو واقف بالحامل من الجهة اللي ورا الشاشة (معادلة W3C)
   function heading(e) {
     if (e.webkitCompassHeading != null) return e.webkitCompassHeading;
@@ -258,6 +317,7 @@ window.rideHome = async function (sb, driver) {
     // تنعيم: الحساس بيرجف
     var x = Math.cos(h * Math.PI / 180), y = Math.sin(h * Math.PI / 180);
     cmp = cmp ? [cmp[0] * .8 + x * .2, cmp[1] * .8 + y * .2] : [x, y];
+    if (gpsDirAt && curTrip) return; // برحلة: الاتجاه من المشي بس، والواقف بيضل على آخر اتجاه
     var now = Date.now(); if (now - cmpAt < 200 || now - gpsDirAt < 5000) return;
     h = (Math.atan2(cmp[1], cmp[0]) * 180 / Math.PI + 360) % 360;
     if (dirNow != null && Math.abs(((h - dirNow) % 360 + 540) % 360 - 180) < 4) return;
@@ -273,11 +333,17 @@ window.rideHome = async function (sb, driver) {
       me = [p.coords.latitude, p.coords.longitude]; meAcc = +p.coords.accuracy || 0;
       window.myLatLng = me; // radius.js
       if (!meMark) meMark = map.mark(me, '<div class=carIc><div><div class=dir>' + CAR + '</div></div></div>', 64, 64, 32, 32);
-      else meMark.setLatLng(me);
-      if (follow) map.ease({ center: me });
+      else if (!curTrip) { meMark.setLatLng(me); shown2 = me; }
+      if (follow && !near) map.ease({ center: me });
       // ماشي: الاتجاه من الـ GPS (أدق). واقف: من بوصلة الموبايل
       var hd = p.coords.heading;
-      if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); turn(hd); }
+      if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); dirPt = me; turn(hd); }
+      else if (!dirPt) dirPt = me;
+      else if (p.coords.speed == null || hd == null || isNaN(hd)) { // الموبايل ما أعطى اتجاه: من آخر مكان للجديد
+        var dy = (me[0] - dirPt[0]) * 111320, dx = (me[1] - dirPt[1]) * 111320 * Math.cos(me[0] * Math.PI / 180), dd = Math.hypot(dx, dy);
+        if (dd >= Math.max(12, Math.min(meAcc, 40))) { gpsDirAt = Date.now(); dirPt = me; turn((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); }
+      }
+      if (curTrip) moveCar(p);
       if (first) { map.setView(me, 15); shown = null; refresh(); }
       sendLoc(10000);
   });
@@ -328,7 +394,7 @@ window.rideHome = async function (sb, driver) {
   }
   function clearRoute() {
     map.remove(goalMark); map.remove(line);
-    goalMark = line = routed = null;
+    goalMark = line = routed = linePts = null;
   }
 
   async function drawRoute(goal) {
@@ -349,7 +415,8 @@ window.rideHome = async function (sb, driver) {
     if (routed !== key) return;
     map.remove(line);
     line = map.line(pts);
-    map.fit(pts);
+    linePts = pts; map.fit(pts); overview();
+    if (q('rpanel')._meter) return; // بالرحلة الخانات للعداد بس
     if (q('rkm')) q('rkm').textContent = km.toFixed(1) + ' كم';
     if (q('rmin')) q('rmin').textContent = min === null ? '-' : (window.fmtMin ? fmtMin(min, min >= 60) : min + ' دقيقة');
   }
@@ -397,7 +464,7 @@ window.rideHome = async function (sb, driver) {
     if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
     clearInterval(liveH);
     var p = q('rpanel');
-    p.innerHTML = ''; p._meter = null;
+    p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
     add(top, 'b', (t.name || 'زبون'), 'rh');
     var links = add(top, 'div', '', 'rrow');
@@ -442,12 +509,12 @@ window.rideHome = async function (sb, driver) {
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
-        if (rm) rm.textContent = clock((Date.now() - st0) / 1000);
+        if (rm) rm.textContent = clock(Math.max(0, (Date.parse(capNow()) - st0) / 1000));
         if (rk) rk.textContent = k.toFixed(1) + ' كم';
         var left = q('rleft');
         if (left) left.textContent = me && t.dest_lat != null ? (kmTo(me, [+t.dest_lat, +t.dest_lng]) * 1.3).toFixed(1) + ' كم' : '-';
       };
-      p._meter = paint;
+      p._meter = paint; p._t = t;
     }
     var boxes = add(p, 'div', '', 'rrow');
     boxes.style.marginTop = '10px';
@@ -763,8 +830,9 @@ window.rideHome = async function (sb, driver) {
       // الوقوف بيتغيّر كل شوي: ما بيعيد رسم الكرت
       if (data && !Array.isArray(data) && data.wait_s !== undefined) { window.rrWait = +data.wait_s || 0; delete data.wait_s; }
       var isList = render === showOrders;
-      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data);
+      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data && data.trip_id && data.status === 'started' ? Object.assign({}, data, { meter_km: 0 }) : data);
       if (sign !== shown) { shown = sign; render(data); map.resize(); }
+      else if (q('rpanel')._t && data && data.trip_id === q('rpanel')._t.trip_id) q('rpanel')._t.meter_km = data.meter_km;
       else if (isList) data.forEach(function (o) {
         var e = o.km != null && document.querySelector('[data-oid="' + o.id + '"] .rdist');
         if (e) e.textContent = 'الزبون بعيد عنك ' + distTxt(o.km);
@@ -784,7 +852,7 @@ window.rideHome = async function (sb, driver) {
     } finally {
       busy = false;
       // وقت الرحلة زر "أماكن الطلبات" بيختفي (كان يغطي على السيارة والطريق)
-      tools.style.display = curTrip ? 'none' : ''; if ((root.className === 'trip') !== !!curTrip) { root.className = curTrip ? 'trip' : ''; if (map) map.resize(); }
+      heatBtn.style.display = curTrip ? 'none' : ''; if ((root.className === 'trip') !== !!curTrip) { root.className = curTrip ? 'trip' : ''; if (map) map.resize(); }
       if (curTrip && heat) { map.remove(heat); heat = null; heatBtn.className = ''; }
     }
   }
