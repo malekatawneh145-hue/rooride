@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.33' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.40' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.33' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.40' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -624,7 +624,7 @@ window.rideHome = async function (sb, driver) {
   function queuedPanel() {
     waitTrip(null); clearRoute();
     var p = q('rpanel'); p.innerHTML = '';
-    var c = add(p, 'div', '', 'rcard');
+    var c = add(p, 'div', '', 'rcard'); c.id = 'rrQueued';
     add(c, 'b', '✅ انحفظت نهاية الرحلة').style.cssText = 'display:block;font-size:17px';
     add(c, 'div', 'ناطرين يرجع النت لنبعتها للسيرفر. ما بتوصلك طلبات جديدة لحد ما تنبعت. 📶');
     var b = add(c, 'button', 'جرّب ابعتها هلأ');

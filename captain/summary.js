@@ -25,6 +25,7 @@ document.addEventListener('click',e=>{
       clearInterval(w);
       const p=document.getElementById('rpanel');
       if(p&&p.textContent.includes('صار خطأ')) return;
+      if(document.getElementById('rrQueued')) return; // المبلغ النهائي بيطلع لما يرجع النت
       // فاتورة السيرفر (المبلغ النهائي) بتطلع لحالها، وبعد "استلمت المبلغ" منفتح تقييم الزبون
       const bill=document.getElementById('capBill');
       if(bill){if(window._lastBill!=null)d.fare=window._lastBill;window._afterBill=()=>{if(window.showRate)showRate(d);};}
