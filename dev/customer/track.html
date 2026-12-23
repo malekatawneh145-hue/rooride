@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta name="robots" content="noindex,nofollow"><script src="rr.js"></script>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mdeelwztmnwrgvkuhtlr.supabase.co https://tile.openstreetmap.org https://tiles.openfreemap.org; font-src 'self' data: https://tiles.openfreemap.org; connect-src 'self' https://mdeelwztmnwrgvkuhtlr.supabase.co wss://mdeelwztmnwrgvkuhtlr.supabase.co https://tiles.openfreemap.org https://router.project-osrm.org https://nominatim.openstreetmap.org; worker-src 'self' blob:; child-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"><script src="track-inline1.js?v=3.44t"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#CE1126"><meta name="robots" content="noindex">
+<title>تابع الرحلة - RooRide</title>
+<link rel="icon" type="image/png" href="favicon.png?v=4.44">
+<link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="vendor/cairo.css">
+<style>
+html,body{margin:0;height:100%;font-family:Cairo,sans-serif;background:#F6F6F4;color:#1B1C1B}
+#map{position:fixed;inset:0}
+.card{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:500;background:#fff;border-radius:20px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:480px;margin:0 auto}
+h1{margin:0 0 2px;font-size:19px;font-weight:800}
+.s{margin:0 0 10px;color:#63635F;font-weight:600;font-size:14px}
+.r{display:flex;align-items:center;gap:10px;padding:3px 0;font-weight:700;font-size:15px}
+.r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d{width:10px;height:10px;border-radius:50%;background:#007A3D;flex:none}.q{width:10px;height:10px;border-radius:3px;background:#CE1126;flex:none}
+.car{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;font-weight:700;color:#63635F}
+.pl{padding:1px 10px;border:2px solid #1B1C1B;border-radius:8px;color:#1B1C1B;direction:ltr;font-weight:800}
+.w{margin-top:8px;padding:6px 10px;border-radius:10px;background:#FFF4DB;color:#7a5200;font-size:13px;font-weight:600;display:none}
+.end{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;font-weight:700;font-size:17px;background:#F6F6F4;z-index:600}
+.brand{color:#CE1126;font-weight:800}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px}
+.top a{color:#CE1126;font-weight:700;text-decoration:none}
+.u{margin-top:6px;color:#63635F;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="map" role="img" aria-label="خريطة مكان السيارة"></div>
+<div class="card" id="c" aria-live="polite"><div class="top"><span class="brand">🚕 RooRide</span><a href="./">نزّل التطبيق</a></div><h1 id="t">عم نحمّل الرحلة…</h1><p class="s" id="sub"></p>
+<div class="car" id="car"></div>
+<div class="r"><i class="d"></i><span id="pk"></span></div><div class="r"><i class="q"></i><span id="ds"></span></div>
+<div class="u" id="upd"></div><div class="w" id="wk">نت الكابتن ضعيف هلأ، آخر موقع ممكن يكون قديم شوي</div></div>
+<div class="end" id="end"><div><div class="brand">RooRide</div><p id="endT">الرابط خلص أو الرحلة انتهت.</p></div></div>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="supabase.js"></script>
+<script src="icons.js?v=1.44t"></script>
+<script src="track-inline2.js?v=4.44t"></script>
+</body>
+</html>
