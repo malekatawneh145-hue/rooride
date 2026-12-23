@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.54' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.57' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -177,7 +177,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.54' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.57' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -298,6 +298,9 @@ window.rideHome = async function (sb, driver) {
       if (onRoad && sentPt && kmTo(sentPt, me) * 1000 < Math.max(15, Math.min(meAcc * 1.5, 60))) pt = sentPt; else sentPt = pt = me.slice();
     } else sentPt = null;
     lastSent = Date.now();
+    if (document.hidden && curTrip && window.capBgSend) return sb.auth.getSession().then(function (r) {
+      return capBgSend(SUPABASE_URL, SUPABASE_KEY, r.data.session.access_token, { p_lat: pt[0], p_lng: pt[1] });
+    }).then(function (ok) { if (!ok) return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }); }).then(function () {}, function () {});
     return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () {}, function () {});
   }
 
@@ -687,10 +690,10 @@ window.rideHome = async function (sb, driver) {
     var p = q('rpanel'); p.innerHTML = '';
     add(p, 'b', 'ما رح توصلك طلبات هلأ', 'rh');
     var c = add(p, 'div', '', 'rcard');
-    add(c, 'b', 'رصيد محفظتك خلص').style.cssText = 'display:block;font-size:17px';
+    add(c, 'b', w.min != null ? 'رصيد محفظتك تحت ' + rrMoney(+w.min) : 'رصيد محفظتك خلص').style.cssText = 'display:block;font-size:17px';
     var r = add(c, 'div', '', 'rrow'); add(r, 'span', 'رصيدك هلأ'); add(r, 'b', rrMoney(+w.balance || 0)).dir = 'ltr';
-    add(c, 'div', 'اشحن محفظتك لترجع توصلك الطلبات. لازم يصير رصيدك أكتر من ' + rrMoney(+w.stop || 0) + '.');
-    [['تواصل معنا للشحن', 'support', 1], ['عندي كود شحن', 'wallet', 0]].forEach(function (x) {
+    add(c, 'div', 'اشحن محفظتك لترجع توصلك الطلبات. لازم يصير رصيدك ' + (w.min != null ? rrMoney(+w.min) + ' أو أكتر.' : 'أكتر من ' + rrMoney(+w.stop || 0) + '.'));
+    [['تواصل معنا للشحن', 'support', 1], [w.cliq ? 'شحن بـ CliQ أو كود' : 'عندي كود شحن', 'wallet', 0]].forEach(function (x) {
       var b = add(c, 'button', x[0]); b.type = 'button';
       b.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;min-height:48px;border-radius:14px;font:800 15px Cairo,sans-serif;' + (x[2] ? 'border:0;background:var(--brand);color:#fff' : 'border:1.5px solid var(--line);background:none;color:var(--ink)');
       b.onclick = function () { var m = window.cmRoot && cmRoot.querySelector('[data-go=' + x[1] + ']'); if (m) m.click(); };
@@ -786,6 +789,7 @@ window.rideHome = async function (sb, driver) {
   refresh();
   // الشاشة ظاهرة: كل 5 ثواني. بالخلفية: كل 15 ثانية (أوفر للنت والبطارية)
   var lastRef = 0;
+  setInterval(function () { if (window.capBgTrip) capBgTrip(!!curTrip); }, 1000);
   timer = setInterval(function () { if (!document.hidden || Date.now() - lastRef >= 15000) { lastRef = Date.now(); refresh(); } sendLoc(30000); }, 5000);
 };
 
@@ -904,6 +908,7 @@ window.rideHome = async function (sb, driver) {
     posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
+  window.capGot = gotPos;
   // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
   window.capPosAge = function () {
     if (!lastPos) return Infinity;

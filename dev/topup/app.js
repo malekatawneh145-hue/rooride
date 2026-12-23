@@ -8,7 +8,7 @@
     [].slice.call(arguments, 2).flat().forEach(function (c) { if (c != null && c !== false) e.append(c); }); return e;
   }
   function toast(t) { clearTimeout(tt); toastEl.textContent = t; toastEl.className = 'on'; tt = setTimeout(function () { toastEl.className = ''; }, 3500); }
-  var E = { owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
+  var E = { min_topup: 'المبلغ أقل من الحد الأدنى للشحن',  owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
   function isNet(e) { return /fetch|network|timeout|load failed|abort/i.test((e && e.message) || '') || !navigator.onLine; }
   function err(e) { var m = (e && e.message) || ''; for (var k in E) if (m.indexOf(k) > -1) return E[k]; return isNet(e) ? 'ما في اتصال. تأكد من النت.' : 'صار خطأ. جرّب مرة ثانية.'; }
   async function rpc(n, a) {
@@ -57,11 +57,13 @@
   // ===== الرئيسية =====
   function home() {
     var nav = h('nav', { 'aria-label': 'الأقسام' });
-    [['charge', 'شحن'], ['code', 'كود كليك'], ['log', 'السجل']].forEach(function (t) { nav.append(h('button', { type: 'button', 'data-t': t[0], onclick: function () { go(t[0]); } }, t[1])); });
+    [['charge', 'شحن'], ['cliq', 'طلبات CliQ'], ['code', 'كود كليك'], ['log', 'السجل']].forEach(function (t) { nav.append(h('button', { type: 'button', 'data-t': t[0], onclick: function () { go(t[0]); } }, t[1])); });
     body = h('div', { className: 'body' });
-    app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: out }, 'خروج')), nav, body); go(tab);
+    app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: out }, 'خروج')), nav, body); go(tab); count();
   }
-  function go(t) { tab = t; app.querySelectorAll('nav button').forEach(function (b) { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); ({ charge: find, code: codes, log: log })[t](); }
+  // عدد الطلبات المستنية على الزر. القاعدة القديمة ما فيها طلبات: القسم بيختفي
+  function count() { rpc('topup_requests_list', { p_all: false }).then(function (r) { var b = app.querySelector('[data-t=cliq]'); if (b) b.textContent = 'طلبات CliQ' + (r.length ? ' · ' + r.length : ''); }, function (x) { var b = app.querySelector('[data-t=cliq]'); if (b && /topup_requests_list|PGRST202/.test(((x && x.code) || '') + ((x && x.message) || ''))) b.remove(); }); }
+  function go(t) { tab = t; app.querySelectorAll('nav button').forEach(function (b) { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); ({ charge: find, cliq: cliq, code: codes, log: log })[t](); }
   function show() { body.replaceChildren.apply(body, [].slice.call(arguments).flat().filter(Boolean)); scrollTo(0, 0); }
 
   // عملية انبعتت وما وصل ردها: نفس الرقم بينعاد، فما بتنشحن مرتين
@@ -75,7 +77,7 @@
     var q = pend(); if (!q || q.op === op) return false;
     show(pendCard(), h('p', { className: 'mut', style: 'text-align:center' }, 'لازم نتأكد منها قبل أي شحن أو كود جديد.')); return true;
   }
-  var KNOWN = ['owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
+  var KNOWN = ['min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
   async function send(p, b, e) {
     if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
@@ -139,6 +141,26 @@
     show(h('div', { className: 'card done', role: 'status' }, h('div', { className: 'mut' }, 'كود بقيمة ' + rrMoney(c.amount) + ' دينار'), h('div', { className: 'code', style: 'margin-top:12px' }, c.code)),
       h('button', { type: 'button', className: 'go', onclick: function () { window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'); } }, 'ابعته واتساب'),
       h('button', { type: 'button', className: 'sec', onclick: async function () { try { await navigator.clipboard.writeText(c.code); toast('انتسخ الكود'); } catch (x) { toast('اضغط طويل على الكود لتنسخه'); } } }, 'نسخ الكود'), h('button', { type: 'button', className: 'sec', onclick: codes }, 'كود جديد'));
+  }
+
+  // ===== طلبات CliQ من الكباتن =====
+  function cliq(all) {
+    var box = h('div', { style: 'display:grid;gap:12px' }, h('p', { className: 'mut' }, 'لحظة...')), ST = { pending: 'بانتظارك', approved: 'انقبل', rejected: 'انرفض' };
+    show(h('h1', {}, 'طلبات شحن CliQ'), h('p', { className: 'mut', style: 'margin:0' }, 'اقبل بس بعد ما تشوف المبلغ ورقم المرجع بحساب البنك. لا تعتمد على صورة.'), box, h('button', { type: 'button', className: 'sec', onclick: function () { cliq(!all); } }, all ? 'اللي بانتظاري بس' : 'كل الطلبات'));
+    rpc('topup_requests_list', { p_all: !!all }).then(function (r) {
+      box.replaceChildren.apply(box, r.length ? r.map(function (q) {
+        var e = h('p', { className: 'err', role: 'alert' }), ok = h('button', { type: 'button', className: 'go' }, 'وصل المبلغ، اشحن'), no = h('button', { type: 'button', className: 'sec', style: 'margin-top:10px' }, 'ما وصل، ارفض'), sure = 0;
+        async function decide(v, b) {
+          if (sure !== b) { sure = b; e.textContent = v ? 'أكيد شفت ' + rrMoney(q.amount) + ' ومرجع ' + q.ref + ' بالبنك؟ اضغط كمان مرة.' : 'اضغط كمان مرة لترفض.'; return; }
+          ok.disabled = no.disabled = true; e.textContent = '';
+          try { var d = await rpc('topup_request_decide', { p_id: q.id, p_ok: v, p_note: v ? null : 'المبلغ ما بيّن بحسابنا. تأكد من رقم المرجع' }); toast(v ? 'انشحن. رصيده هلأ ' + rrMoney(+d.balance) : 'انرفض'); cliq(all); count(); }
+          catch (x) { ok.disabled = no.disabled = false; sure = 0; e.textContent = /already_decided/.test((x && x.message) || '') ? 'هالطلب انحسم قبل. حدّث الصفحة.' : KNOWN.some(function (k) { return ((x && x.message) || '').indexOf(k) > -1; }) ? err(x) : 'ما وصلنا رد. اضغط كمان مرة، ما رح تنشحن مرتين.'; }
+        }
+        ok.onclick = function () { decide(true, ok); }; no.onclick = function () { decide(false, no); };
+        return h('div', { className: 'card' }, h('div', { style: 'display:flex;justify-content:space-between;gap:10px' }, h('b', {}, q.name || 'كابتن'), h('b', { style: 'font-size:22px' }, rrMoney(q.amount))), h('div', { className: 'mut' }, 'المرجع: ', h('bdi', { dir: 'ltr', style: 'font-weight:800' }, q.ref)), h('div', { className: 'mut' }, h('bdi', { dir: 'ltr' }, q.phone || ''), ' · رصيده ' + rrMoney(+q.balance) + ' · ' + new Date(q.created_at).toLocaleString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman', dateStyle: 'short', timeStyle: 'short' })),
+          q.status === 'pending' ? [e, ok, no] : h('div', { className: 'mut' }, ST[q.status] + (q.note ? ' · ' + q.note : '')));
+      }) : [h('p', { className: 'mut', style: 'text-align:center;padding:24px 0' }, 'ما في طلبات')]);
+    }, function (x) { box.replaceChildren(h('p', { className: 'err' }, err(x)), h('button', { type: 'button', className: 'sec', onclick: function () { cliq(all); } }, 'جرّب كمان مرة')); });
   }
 
   // ===== السجل =====

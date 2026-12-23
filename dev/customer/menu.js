@@ -184,6 +184,12 @@
     if (r.error) { box.querySelector('#wBal').textContent = '—'; return; }
     var d = r.data || {};
     box.querySelector('#wBal').textContent = rrMoney(+d.balance || 0);
+    var of = await sb.rpc('my_offer'), g = !of.error && of.data; if (!g) return;
+    var k = el('div', 'yl-cd'); k.style.textAlign = 'center';
+    if (g.until && +g.balance >= +g.disc) k.append(el('b', null, '🎁 خصم ' + rrMoney(+g.disc) + ' على كل مشوار فوق ' + rrMoney(+g.over)), el('div', 'mut', 'باقي ' + Math.floor(+g.balance / +g.disc + 1e-9) + ' مشوار · لحد ' + new Date(g.until).toLocaleDateString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'), { dateStyle: 'medium' }) + '. ما بينجمع مع كود خصم.'));
+    else if (!g.until) { k.append(el('b', null, '🎁 هدية الافتتاح'), el('div', 'mut', 'ابعتلنا على واتساب من رقمك لنتأكد منه، وبتوصلك الهدية إذا لسا في مكان.')); var wa = el('button', 'yl-btn', 'ابعت على واتساب'); wa.type = 'button'; wa.style.cssText = 'width:100%;min-height:48px;margin-top:10px;border:0;border-radius:14px;background:#147A41;color:#fff;font:800 16px Cairo,sans-serif'; wa.onclick = function () { window.open('https://wa.me/' + SUPPORT + '?text=' + encodeURIComponent('مرحبا، بدي تتحققوا من رقمي على RooRide'), '_blank'); }; k.append(wa); }
+    else return;
+    c.appendChild(k);
   }
 
   p.querySelector('#mProfile').onclick = openProfile;

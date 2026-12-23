@@ -297,6 +297,15 @@ var PAGES = {
         if (c.blocked) h('span', 'موقوف', 'tag t-cancelled', top);
         h('div', 'الرقم: ' + (c.phone || '-') + (c.email ? ' · 📧 ' + c.email : '') + ' · سجّل: ' + when(c.created_at) + (c.last_login ? ' · آخر دخول: ' + fmtDay(c.last_login) : ''), 'mut', box);
         h('div', 'طلبات: ' + c.orders + ' · منتهية: ' + c.finished + ' · ملغاة: ' + c.cancelled + (c.rating != null ? ' · تقييم الكباتن إلو: ' + c.rating + ' ⭐' : ''), 'mut', box);
+        if (c.verified !== undefined) { // بعد db/19 و20
+          var vb = h('button', c.verified ? '✅ رقمه متحقق (شيل)' : 'علّم رقمه متحقق', 'sm', box);
+          vb.onclick = async function () {
+            if (!(await ylAsk(c.verified ? 'نشيل التحقق عن ' + (c.phone || '') + '؟' : 'تأكدت إن الواتساب وصلك من نفس الرقم ' + (c.phone || '') + '؟'))) return;
+            var r = await sb.rpc('customer_verify_phone', { p_customer: c.id, p_ok: !c.verified });
+            if (r.error) return alert(/phone_used/.test(r.error.message) ? 'هالرقم متحقق بحساب ثاني، وما بينستعمل مرتين' : /owner_only/.test(r.error.message) ? 'بس لصاحب التطبيق وبعد رمز التحقق' : r.error.message);
+            load();
+          };
+        }
         (function (c, box) {
           var tb = h('button', '🧾 سجل رحلاته', 'sm', box), tl = null;
           tb.onclick = async function () {
@@ -731,6 +740,7 @@ var PAGES = {
       var show2 = function () { var a = [F.opening_fee, F.per_km, F.wait_per_minute], b = [N.night_opening_fee, N.night_per_km, N.night_wait_per_minute]; ex2.textContent = 'مثال 5 كم: نهار ' + money(one(a[0], a[1], a[2], 0)) + '، ومع 5 دقايق ' + (N.mode.value === 'wait' ? 'وقوف ' : 'مشوار ') + money(one(a[0], a[1], a[2], 5)) + (N.night_on.checked ? ' · ليل ' + money(one(b[0], b[1], b[2], 0)) + '، ومعها ' + money(one(b[0], b[1], b[2], 5)) : ' · الليل مطفي'); };
       body.addEventListener('input', show2); body.addEventListener('change', show2); show2();
     }
+    offerBox(body);
     h('h3', 'العمولة والدعم');
     h('label', 'عمولة التطبيق من كل رحلة (%) — بتنسجل على محفظة الكابتن لحالها آخر كل رحلة', 'f');
     var pct = h('input'); pct.type = 'number'; pct.min = 0; pct.max = 50; pct.value = c.commission_percent || 0;
@@ -875,6 +885,28 @@ async function driverCard(d, st, pct, parent) {
 sb.auth.getSession().then(function (r) { r.data.session ? start() : login(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+// عرض الافتتاح والمحفظة. بيطلع بس بعد db/19
+async function offerBox(body) {
+  var at = document.createElement('div'); body.appendChild(at);
+  var r = await sb.rpc('offer_get'); if (r.error || !r.data) return;
+  var d = r.data, F = {}, add = function (t, x, c) { var e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; at.appendChild(e); return e; };
+  add('h3', '🎁 العرض والمحفظة');
+  add('p', 'انعطت هدية لـ ' + d.cust_gifts_given + ' زبون و' + d.cap_gifts_given + ' كابتن. خصومات الزباين لهلأ: ' + money(d.cust_spent), 'mut');
+  [['cap_gift_on', 'هدية الكابتن شغّالة', 'b'], ['cap_gift', 'هدية الكابتن (للعمولة بس)'], ['cap_gift_days', 'مدتها بالأيام'], ['cust_gift_on', 'هدية الزبون شغّالة (لرقم متحقق منه)', 'b'], ['cust_gift', 'هدية الزبون'], ['cust_gift_days', 'مدتها بالأيام'], ['cust_gift_max', 'لأول كم زبون'],
+   ['cust_disc', 'خصم كل مشوار'], ['cust_disc_over', 'إذا الأجرة فوق'], ['wallet_min_on', 'وقّف الكابتن إذا رصيده قليل', 'b'], ['wallet_min', 'بيوقف تحت'], ['wallet_warn', 'تنبيه تحت'], ['topup_min', 'أقل شحن'], ['cliq_alias', 'اسم CliQ (فاضي = شحن CliQ مطفي)', 't'], ['commission_after', 'العمولة الجديدة % (فاضي = بدون تغيير)'], ['commission_change_at', 'بتبلّش من يوم', 'd']].forEach(function (x) {
+    var l = add('label', x[2] === 'b' ? '' : x[1], 'f'), i = document.createElement('input'); F[x[0]] = i;
+    if (x[2] === 'b') { i.type = 'checkbox'; i.checked = !!d[x[0]]; i.style.cssText = 'width:22px;height:22px;margin-inline-end:8px;vertical-align:middle'; l.append(i, x[1]); return; }
+    i.type = x[2] === 't' ? 'text' : x[2] === 'd' ? 'date' : 'number'; if (i.type === 'number') { i.min = 0; i.step = 'any'; } i.value = d[x[0]] == null ? '' : x[2] === 'd' ? new Date(d[x[0]]).toLocaleDateString('en-CA', { timeZone: 'Asia/Amman' }) : d[x[0]]; i.setAttribute('aria-label', x[1]); at.appendChild(i);
+  });
+  var b = add('button', 'احفظ العرض والمحفظة', 'p'), m = add('div', '');
+  b.onclick = async function () {
+    var p = {}, bad = false; Object.keys(F).forEach(function (k) { var i = F[k], v = i.value.trim(); p[k] = i.type === 'checkbox' ? i.checked : i.type === 'text' ? v : v === '' ? null : i.type === 'date' ? v + 'T00:00:00+03:00' : +v; if (p[k] === null && k !== 'commission_after' && k !== 'commission_change_at') bad = true; });
+    if (bad) return alert('عبّي كل الأرقام'); if ((p.commission_after == null) !== (p.commission_change_at == null)) return alert('العمولة الجديدة وتاريخها لازم سوا');
+    if (!(await ylAsk((p.cap_gift_on && !d.cap_gift_on) || (p.cust_gift_on && !d.cust_gift_on) ? 'رح تنعطى هدايا بفلوس من جيبك هلأ. أكيد؟' : 'نحفظ؟'))) return;
+    b.disabled = true; var x = await sb.rpc('offer_set', { p: p }); b.disabled = false;
+    m.textContent = !x.error ? 'انحفظ ✅' : /min_needs_gift/.test(x.error.message) ? 'وقف الكابتن بدّه هدية الكابتن تكون شغّالة أول، والتنبيه ما يكون أقل من حد الوقف' : /owner_only/.test(x.error.message) ? 'بس لصاحب التطبيق وبعد رمز التحقق' : 'في رقم غلط، راجعهم'; if (!x.error) d = Object.assign(d, p);
+  };
+}
 // عملية شحن ما وصل ردها بتضل محفوظة برقمها لحد ما تنحسم، وما بتنعمل عملية غيرها قبلها
 function walletPend() { try { return JSON.parse(localStorage.getItem('rr_adm_topup')); } catch (e) { return null; } }
 async function walletOp(x, v) {

@@ -309,22 +309,43 @@
         openPanel('المحفظة', '<div class="mut">جاري التحميل...</div>');
         await load();
         var a = await Promise.all([
-          sb().from('wallet_transactions').select('amount,type,note,created_at').eq('captain_id', uid).order('created_at', { ascending: false }).limit(30),
+          sb().from('wallet_transactions').select('amount,type,note,created_at,order_id').eq('captain_id', uid).order('created_at', { ascending: false }).limit(30),
           sb().rpc('my_wallet_state')]);
         var r = a[0], ws = (!a[1].error && a[1].data) || {}, low = ws.ok === false;
         if (ws.balance != null) { bal = ws.balance; paint(); }
-        var tl = { topup: 'شحن رصيد', trip_fee: 'عمولة رحلة', referral_bonus: 'مكافأة دعوة', promo_refund: 'فرق كود خصم زبون', adjust: 'تصحيح من الإدارة', captain_promo: 'كود خصم' };
+        var tl = { topup: 'شحن رصيد', trip_fee: 'عمولة رحلة', referral_bonus: 'مكافأة دعوة', promo_refund: 'فرق كود خصم زبون', adjust: 'تصحيح من الإدارة', captain_promo: 'كود شحن', gift: 'هدية الافتتاح', gift_expire: 'انتهت صلاحية الهدية' };
+        // العمولة اللي غطّتها الهدية: سطر واحد بدل ثلاثة
+        var byGift = {}; (r.data || []).forEach(function (t) { if (t.type === 'gift_use' && +t.amount < 0) byGift[t.order_id] = 1; });
+        if (r.data) r.data = r.data.filter(function (t) { return t.type !== 'gift_use' && t.type !== 'gift_cover'; });
         pb.innerHTML = '<div class="wcard' + (low ? ' low' : '') + '"><span class="t">الرصيد الحالي</span><span class="v"><bdi dir="ltr">' + money(bal) + '</bdi></span>' +
-          (ws.stop == null ? '' : '<div class="n">' + (low ? 'رصيدك خلص، وما بتوصلك طلبات. اشحن ليصير أكتر من ' + money(ws.stop) + '.' : 'لما يصير رصيدك ' + money(ws.stop) + ' أو أقل، بتوقف عنك الطلبات لحد ما تشحن.') + '</div>') + '</div>' +
+          (+ws.gift > 0 ? '<div class="n">منها هدية <bdi dir="ltr">' + money(ws.gift) + '</bdi> للعمولة بس' + (ws.gift_until ? '، لحد ' + new Date(ws.gift_until).toLocaleDateString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'), { dateStyle: 'medium' }) : '') + '</div>' : '') +
+          (ws.min != null ? '<div class="n">' + (low ? 'رصيدك تحت ' + money(ws.min) + '، وما بتوصلك طلبات. اشحن لترجع.' : +bal < +ws.warn ? '⚠️ رصيدك قليل. إذا نزل تحت ' + money(ws.min) + ' بتوقف الطلبات.' : 'إذا نزل رصيدك تحت ' + money(ws.min) + ' بتوقف الطلبات لحد ما تشحن.') + '</div>' : ws.stop == null ? '' : '<div class="n">' + (low ? 'رصيدك خلص، وما بتوصلك طلبات. اشحن ليصير أكتر من ' + money(ws.stop) + '.' : 'لما يصير رصيدك ' + money(ws.stop) + ' أو أقل، بتوقف عنك الطلبات لحد ما تشحن.') + '</div>') + '</div>' +
           '<button type="button" class="act ' + (low ? 'gold' : 'dk') + '" id="cmTop" style="margin-bottom:12px">اشحن رصيدك</button>' +
+          (ws.topup_min != null && ws.cliq ? '<div class="card"><b>شحن بـ CliQ</b><div class="mut" style="margin:6px 0 10px">حوّل على <b dir="ltr">' + esc(ws.cliq) + '</b>، أقل مبلغ ' + money(ws.topup_min) + '، وبعدها اكتب المبلغ ورقم المرجع من تطبيق البنك.</div><div style="display:flex;gap:8px"><input type="text" inputmode="decimal" id="cmQa" placeholder="المبلغ" aria-label="المبلغ" dir="ltr" style="width:96px;min-width:0"><input type="text" id="cmQr" placeholder="رقم المرجع" aria-label="رقم المرجع" dir="ltr" autocomplete="off" style="flex:1;min-width:0"></div><button type="button" class="act gold" id="cmQg">ابعت طلب الشحن</button><div id="cmQl"></div></div>' : '') +
           '<div class="card"><b>عندك كود شحن؟</b><div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="cmPc" placeholder="اكتب الكود" aria-label="كود الشحن" dir="ltr" autocomplete="off" style="text-transform:uppercase;flex:1;min-width:0">' +
           '<button type="button" class="act gold" id="cmPcGo" style="width:auto;margin:0;padding:0 22px">فعّل</button></div></div>' +
           '<div class="h">آخر العمليات</div>' +
           (r.error ? '<div class="mut">ما قدرنا نجيب العمليات، جرّب كمان مرة</div>' : (r.data || []).length ? '<div class="card" style="padding-block:4px">' + r.data.map(function (t) {
             var neg = +t.amount < 0;
-            return '<div class="row"><span><b>' + esc(tl[t.type] || t.type) + '</b><div class="mut">' + new Date(t.created_at).toLocaleString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'), { dateStyle: 'medium', timeStyle: 'short' }) + '</div></span><b class="' + (neg ? 'minus' : 'plus') + '" style="font-size:17px">' + (neg ? '−' : '+') + money(Math.abs(+t.amount)) + '</b></div>';
+            return '<div class="row"><span><b>' + esc((t.type === 'promo_refund' && ws.topup_min != null ? 'تعويض خصم الزبون' : tl[t.type] || t.type) + (t.type === 'trip_fee' && byGift[t.order_id] ? ' · من الهدية' : '')) + '</b><div class="mut">' + new Date(t.created_at).toLocaleString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'), { dateStyle: 'medium', timeStyle: 'short' }) + '</div></span><b class="' + (neg ? 'minus' : 'plus') + '" style="font-size:17px">' + (neg ? '−' : '+') + money(Math.abs(+t.amount)) + '</b></div>';
           }).join('') + '</div>' : '<div class="card mut" style="text-align:center">لسا ما في عمليات. أول ما تشحن أو تخلّص رحلة بتبيّن هون.</div>');
         $('#cmTop').onclick = support;
+        if ($('#cmQg')) {
+          var ql = function () { sb().rpc('my_topup_requests').then(function (x) { var e = $('#cmQl'); if (e) e.innerHTML = (x.data || []).slice(0, 5).map(function (q) { return '<div class="row"><span><b>' + money(q.amount) + '</b> <span class="mut" dir="ltr">' + esc(q.ref) + '</span>' + (q.note ? '<div class="mut">' + esc(q.note) + '</div>' : '') + '</span><b>' + ({ pending: 'بانتظار الموافقة', approved: 'انشحن ✅', rejected: 'انرفض' }[q.status] || '') + '</b></div>'; }).join(''); }); };
+          ql();
+          $('#cmQg').onclick = async function () {
+            var num = function (v) { return parseFloat(String(v).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[٫,]/g, '.')); }, a = num($('#cmQa').value), f = $('#cmQr').value.trim(), K = 'rr_cliq_op', o;
+            if (!(a >= +ws.topup_min)) return say('أقل شحن ' + money(ws.topup_min)); if (f.replace(/[^0-9A-Za-z٠-٩]/g, '').length < 4) return say('اكتب رقم المرجع زي ما طلع بتطبيق البنك');
+            // نفس الطلب بنفس الرقم لحد ما يوصل رد، حتى ما ينبعت مرتين
+            try { o = JSON.parse(localStorage.getItem(K)); } catch (e) {} if (!o || o.a !== a || o.f !== f) { o = { id: crypto.randomUUID(), a: a, f: f }; localStorage.setItem(K, JSON.stringify(o)); }
+            this.disabled = true; var x = await sb().rpc('topup_request', { p_id: o.id, p_amount: a, p_ref: f }); this.disabled = false;
+            var m = x.error && (x.error.message || '');
+            if (x.error && !/ref_used|min_topup|bad_|too_many_pending|not_captain|op_reused/.test(m)) return say('ما وصلنا رد. اضغط كمان مرة، ما رح ينبعت مرتين');
+            localStorage.removeItem(K);
+            if (x.error) return say(/ref_used/.test(m) ? 'رقم المرجع هاد انبعت قبل' : /min_topup/.test(m) ? 'المبلغ أقل من الحد' : /too_many/.test(m) ? 'عندك طلبات بانتظار الموافقة. استنى لحد ما نراجعها' : 'في غلط بالمبلغ أو المرجع');
+            $('#cmQa').value = $('#cmQr').value = ''; say('وصلنا طلبك. الرصيد بينزل بعد ما نتأكد من التحويل'); ql();
+          };
+        }
         // كود الكابتن: المبلغ بينضاف رصيد (التحقق كله بالسيرفر)
         $('#cmPcGo').onclick = async function () {
           var c = $('#cmPc').value.trim(); if (!c) return say('اكتب الكود أول');
@@ -435,7 +456,7 @@
           $('#pw').onclick = function () { period = 'week'; render(); };
 
           var wl = await sb().rpc('my_wallet_log', { p_limit: 50 });
-          var items = wl.data || [], tl = { topup: 'شحن', trip_fee: 'عمولة رحلة', referral_bonus: 'مكافأة دعوة', promo_refund: 'تعويض خصم زبون', adjust: 'تصحيح', captain_promo: 'كود خصم' };
+          var items = wl.data || [], tl = { topup: 'شحن', trip_fee: 'عمولة رحلة', referral_bonus: 'مكافأة دعوة', promo_refund: 'تعويض خصم زبون', adjust: 'تصحيح', captain_promo: 'كود خصم', gift: 'هدية الافتتاح', gift_expire: 'انتهت صلاحية الهدية', gift_use: 'من الهدية', gift_cover: 'غطّتها الهدية' };
           var box = document.getElementById('pw-log'); if (!box) return;
           box.innerHTML = '<b>سجل المحفظة</b>' + (items.length
             ? items.map(function (t) {
