@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.35' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.36' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -135,7 +135,7 @@ window.rideHome = async function (sb, driver) {
     if (document.hidden || !alive) return;
     walAt = 0;
     if (online && !curTrip) goOnline();
-    if (capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
+    if (!curTrip || capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
   });
   keepAwake();
   q('ronline').onclick = function () {
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.35' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.36' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -252,7 +252,7 @@ window.rideHome = async function (sb, driver) {
   window.capGpsChanged = function () { paintOnline(); if (curTrip) return; shown = null; if (busy) setTimeout(refresh, 500); else refresh(); };
   onCaptainPos(function (p) {
       var first = !me;
-      me = [p.coords.latitude, p.coords.longitude];
+      me = [p.coords.latitude, p.coords.longitude]; meAcc = +p.coords.accuracy || 0;
       window.myLatLng = me; // radius.js
       if (!meMark) meMark = map.mark(me, '<div class=carIc><div><div class=dir>' + CAR + '</div></div></div>', 64, 64, 32, 32);
       else meMark.setLatLng(me);
@@ -265,17 +265,22 @@ window.rideHome = async function (sb, driver) {
   });
 
   // بنبعت الموقع كل 10 ثواني وقت الحركة، وكل 30 ثانية لو الكابتن واقف (ليضل ظاهر للزبائن)
-  var asking = false;
-  function sendLoc(gap, old) {
+  var asking = false, sentPt = null, meAcc = 0, onRoad = false; // onRoad: الرحلة بلّشت
+  function sendLoc(gap) {
     if (!me || !(online || curTrip) || Date.now() - lastSent < gap) return;
     if (!curTrip && capGpsOff()) return; // ما منبعت موقع قديم على إنه جديد
-    if (capPosAge() > 15000 && !old) { // واقف أو الموقع متأخر: منطلب موقع جديد. برحلة وما أجا: ما منبعت، والسيرفر بيحسبها انقطاع
-      if (asking) return; asking = true;
-      capFresh(8000).then(function (ok) { asking = false; if (ok) sendLoc(0); else if (!curTrip && !document.hidden) sendLoc(gap, true); });
-      return;
-    }
+    var pt = me;
+    if (curTrip) { // برحلة: موقع جديد ودقيق بس، لأن الأجرة عليه. بدون رحلة: زي قبل
+      if (capPosAge() > 15000) { // ما أجا جديد: ما منبعت، والسيرفر بيحسبها انقطاع
+        if (!asking) { asking = true; capFresh(8000).then(function (ok) { asking = false; if (ok) sendLoc(0); }); }
+        return;
+      }
+      if (onRoad && meAcc > 50) return;
+      // حركة أصغر من خطأ القياس: منبعت نفس النقطة (بيضل ظاهر، والمسافة ما بتزيد). المشي البطيء بيتجمّع وبينحسب
+      if (onRoad && sentPt && kmTo(sentPt, me) * 1000 < Math.max(15, Math.min(meAcc * 1.5, 60))) pt = sentPt; else sentPt = pt = me.slice();
+    } else sentPt = null;
     lastSent = Date.now();
-    return sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }).then(function () {}, function () {});
+    return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () {}, function () {});
   }
 
   // المسافة بين الكابتن والزبون: "350 متر" أو "1.2 كم"، ووقت تقريبي (25 كم/س جوا المدينة)
@@ -365,6 +370,7 @@ window.rideHome = async function (sb, driver) {
   var liveH = null;
   setInterval(function () { if (alive && online && !curTrip && document.visibilityState === 'visible') goOnline(); }, 180000);
   function showRide(t) {
+    if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
     clearInterval(liveH);
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = null;
@@ -447,9 +453,10 @@ window.rideHome = async function (sb, driver) {
     var btn = add(p, 'button', step[0], 'big'); btn.setAttribute('data-step', step[1]);
     btn.onclick = async function () {
       btn.disabled = true;
-      var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: new Date().toISOString() };
+      var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: capNow() };
       if (step[1] === 'finished') {
         window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
+        btn.textContent = 'لحظة...';
         // آخر موقع قبل الإنهاء، حتى آخر جزء من الطريق ينحسب. 5 ثواني بالكثير، وبدون نت ما منستنى
         if (navigator.onLine && srvOn !== false && !queue().length) {
           if (capPosAge() > 5000) await capFresh(5000);
@@ -476,7 +483,7 @@ window.rideHome = async function (sb, driver) {
         return;
       }
       ping('ride');
-      if (r.error) { btn.disabled = false; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
+      if (r.error) { btn.disabled = false; btn.textContent = step[0]; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
       net(true);
       if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
       refresh();
@@ -817,7 +824,7 @@ window.rideHome = async function (sb, driver) {
     if (c.accuracy && c.accuracy > 40) return;
     if (!kmPt) { kmPt = { la: c.latitude, lo: c.longitude, t: p.timestamp }; if (started) addPt(c.latitude, c.longitude); return; }
     var d = Math.hypot((c.latitude - kmPt.la) * 111320, (c.longitude - kmPt.lo) * 111320 * Math.cos(c.latitude * Math.PI / 180));
-    if (d < 20) return;
+    if (d < Math.max(20, (c.accuracy || 0) * 1.5)) return;
     var dt = Math.max(1, (p.timestamp - kmPt.t) / 1000);
     if (d / dt < 55) { km += d / 1000; save(); if (started) addPt(c.latitude, c.longitude); }
     kmPt = { la: c.latitude, lo: c.longitude, t: p.timestamp };
@@ -856,16 +863,30 @@ window.rideHome = async function (sb, driver) {
   // متابعة موقع وحدة للتطبيق كله (متابعتين بنفس الوقت ممكن الثانية ما يوصلها موقع إذا الكابتن واقف)
   var posListeners = [], lastPos = null;
   window.onCaptainPos = function (f) { posListeners.push(f); if (lastPos) f(lastPos); };
-  var lastAt = 0;
+  // ساعة الموبايل ممكن تكون غلط، فما منقارنها بوقت الـ GPS مباشرة: clk هو الفرق العادي بينهم، وبس الزيادة عليه معناها موقع قديم
+  var lastAt = 0, clk = 0, odd = null;
+  try { clk = +localStorage.getItem('rr_clk') || 0; } catch (e) {}
+  function clkSet(v) { if (Math.abs(v - clk) > 1000) try { localStorage.setItem('rr_clk', v); } catch (e) {} clk = v; odd = null; }
+  function clkSee(p) {
+    var n = Date.now(), ts = +p.timestamp || 0, off = n - ts;
+    if (!ts) return;
+    if (off < clk) return clkSet(off);
+    if (off - clk <= 15000) { odd = null; return; }
+    // فرق كبير: يا موقع قديم، يا الساعة تغيّرت. الساعة: مواقع جديدة ورا بعض بنفس الفرق
+    if (odd && ts > odd.ts && Math.abs(off - odd.off) < 3000) { odd.ts = ts; if (++odd.n >= 3 && n - odd.at >= 3000) clkSet(off); }
+    else if (!odd || ts !== odd.ts) odd = { ts: ts, off: off, at: n, n: 1 };
+  }
   function gotPos(p) {
+    clkSee(p);
     pos = p.coords; lastPos = p; lastAt = Date.now(); track(p); window.capGpsErr = 0; setGps('ok');
     posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
   }
-  // قديش عمر آخر موقع بالملّي ثانية (وقت وصوله أو وقت قياسه، الأقدم)
+  window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
+  // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
   window.capPosAge = function () {
     if (!lastPos) return Infinity;
-    var n = Date.now(), t = n - (+lastPos.timestamp || 0);
-    return Math.max(n - lastAt, t > 0 && t < 36e5 ? t : 0);
+    var n = Date.now(), ts = +lastPos.timestamp || 0;
+    return Math.max(n - lastAt, ts ? n - ts - clk : 0);
   };
   // موقع جديد هلأ. بيرجّع true إذا وصل قبل المهلة
   window.capFresh = function (ms) {
