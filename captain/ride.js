@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.55' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.57' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -135,7 +135,7 @@ window.rideHome = async function (sb, driver) {
     if (document.hidden || !alive) return;
     walAt = 0;
     if (online && !curTrip) goOnline();
-    sendLoc(0);
+    if (!curTrip || capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
   });
   keepAwake();
   q('ronline').onclick = function () {
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.55' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.57' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -252,7 +252,7 @@ window.rideHome = async function (sb, driver) {
   window.capGpsChanged = function () { paintOnline(); if (curTrip) return; shown = null; if (busy) setTimeout(refresh, 500); else refresh(); };
   onCaptainPos(function (p) {
       var first = !me;
-      me = [p.coords.latitude, p.coords.longitude];
+      me = [p.coords.latitude, p.coords.longitude]; meAcc = +p.coords.accuracy || 0;
       window.myLatLng = me; // radius.js
       if (!meMark) meMark = map.mark(me, '<div class=carIc><div><div class=dir>' + CAR + '</div></div></div>', 64, 64, 32, 32);
       else meMark.setLatLng(me);
@@ -265,11 +265,22 @@ window.rideHome = async function (sb, driver) {
   });
 
   // بنبعت الموقع كل 10 ثواني وقت الحركة، وكل 30 ثانية لو الكابتن واقف (ليضل ظاهر للزبائن)
+  var asking = false, sentPt = null, meAcc = 0, onRoad = false; // onRoad: الرحلة بلّشت
   function sendLoc(gap) {
     if (!me || !(online || curTrip) || Date.now() - lastSent < gap) return;
     if (!curTrip && capGpsOff()) return; // ما منبعت موقع قديم على إنه جديد
+    var pt = me;
+    if (curTrip) { // برحلة: موقع جديد ودقيق بس، لأن الأجرة عليه. بدون رحلة: زي قبل
+      if (capPosAge() > 15000) { // ما أجا جديد: ما منبعت، والسيرفر بيحسبها انقطاع
+        if (!asking) { asking = true; capFresh(8000).then(function (ok) { asking = false; if (ok) sendLoc(0); }); }
+        return;
+      }
+      if (onRoad && meAcc > 50) return;
+      // حركة أصغر من خطأ القياس: منبعت نفس النقطة (بيضل ظاهر، والمسافة ما بتزيد). المشي البطيء بيتجمّع وبينحسب
+      if (onRoad && sentPt && kmTo(sentPt, me) * 1000 < Math.max(15, Math.min(meAcc * 1.5, 60))) pt = sentPt; else sentPt = pt = me.slice();
+    } else sentPt = null;
     lastSent = Date.now();
-    sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }).then(function () {});
+    return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () {}, function () {});
   }
 
   // المسافة بين الكابتن والزبون: "350 متر" أو "1.2 كم"، ووقت تقريبي (25 كم/س جوا المدينة)
@@ -334,8 +345,15 @@ window.rideHome = async function (sb, driver) {
     add(parent, 'div', extrasLine(o), 'rmut').style.marginTop = '6px';
     if (o.note) { var n = add(parent, 'div', 'ملاحظة: ' + o.note, 'rnote'); }
   }
-  // السعر وقت الرحلة: نفس حسبة السيرفر (final_price)
-  function liveFare(est, k) {
+  function capFare(t) { return rr2(Math.max(+t.quoted || 0, +t.est_price || 0) * t.rates.cap); }
+  // السعر وقت الرحلة: نفس حسبة السيرفر
+  function liveFare(est, k, t) {
+    var r = t && t.rates;
+    if (r) {
+      var mn = t.started_at ? Math.min(240, Math.max(0, (Date.parse(capNow()) - Date.parse(t.started_at)) / 60000)) : 0;
+      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km + Math.max(0, (r.mode === 'wait' ? Math.min(mn, (window.rrWait || 0) / 60) : mn) - r.wfree) * r.wmin));
+      return g; // الكيلومترات اللي انمشت، بدون سقف
+    }
     var f = window.meterFare ? meterFare(k) : 0;
     if (est == null) return f;
     est = +est;
@@ -353,6 +371,7 @@ window.rideHome = async function (sb, driver) {
   var liveH = null;
   setInterval(function () { if (alive && online && !curTrip && document.visibilityState === 'visible') goOnline(); }, 180000);
   function showRide(t) {
+    if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
     clearInterval(liveH);
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = null;
@@ -394,9 +413,10 @@ window.rideHome = async function (sb, driver) {
       var est = t.est_price != null ? +t.est_price : (t.price != null ? +t.price : null);
       var st0 = t.started_at ? new Date(t.started_at).getTime() : Date.now();
       var paint = function () {
-        var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k);
+        var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = f == null ? '...' : rrMoney(f);
-        if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
+        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
+        else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
         if (rm) rm.textContent = clock((Date.now() - st0) / 1000);
@@ -434,15 +454,24 @@ window.rideHome = async function (sb, driver) {
     var btn = add(p, 'button', step[0], 'big'); btn.setAttribute('data-step', step[1]);
     btn.onclick = async function () {
       btn.disabled = true;
-      var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: new Date().toISOString() };
-      if (step[1] === 'finished') window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
+      var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: capNow() };
+      if (step[1] === 'finished') {
+        window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
+        btn.textContent = 'لحظة...';
+        // آخر موقع قبل الإنهاء، حتى آخر جزء من الطريق ينحسب. 5 ثواني بالكثير، وبدون نت ما منستنى
+        if (navigator.onLine && srvOn !== false && !queue().length) {
+          if (capPosAge() > 5000) await capFresh(5000);
+          if (capPosAge() < 15000) await withTimeout(Promise.resolve(sendLoc(0)), 4000);
+          act.km = meterKm(t.trip_id);
+        }
+      }
       var r = queue().length ? { error: { message: 'offline' } }
         : await withTimeout(sb.rpc('set_trip_status', { p_trip: t.trip_id, p_status: step[1], p_wait_seconds: waitSecs(t.trip_id), p_km: act.km, p_at: act.at }), 12000);
       if (r.error && isNet(r.error)) {
         // ما في نت: منحفظ الكبسة ومنكمّل الرحلة عادي
         net(false);
         if (step[1] === 'finished') {
-          var est = t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
+          var est = t.rates ? Math.min(liveFare(null, act.km || 0, t), t.quoted == null ? Infinity : capFare(t)) - (+t.discount || 0) : t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
           act.shown = est;
           lsSet('rr_cap_q', queue().concat([act])); lsSet('rr_cap_ride', null);
           curTrip = null; waitDone(t.trip_id, null, t.promo_code); shown = 'queued'; queuedPanel();
@@ -455,9 +484,9 @@ window.rideHome = async function (sb, driver) {
         return;
       }
       ping('ride');
-      if (r.error) { btn.disabled = false; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
+      if (r.error) { btn.disabled = false; btn.textContent = step[0]; return showBill(/too_far_from_customer/.test(r.error.message) ? 'إنت لسا بعيد عن مكان الزبون (أكتر من 500 متر). لما توصل جرّب كمان مرة' : /location_stale/.test(r.error.message) ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع (GPS) والنت شغّالين، واستنى ثواني وجرّب كمان مرة' : (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة')); }
       net(true);
-      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
+      if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { trip: t.trip_id, km: act.km, from: t.pickup_name, to: t.dest_name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
       refresh();
     };
     if (t.status === 'arrived') {
@@ -793,10 +822,10 @@ window.rideHome = async function (sb, driver) {
   function track(p) {
     if (!id) return;
     var c = p.coords;
-    if (c.accuracy && c.accuracy > 40) return;
+    if (c.accuracy && c.accuracy > 50) return;
     if (!kmPt) { kmPt = { la: c.latitude, lo: c.longitude, t: p.timestamp }; if (started) addPt(c.latitude, c.longitude); return; }
     var d = Math.hypot((c.latitude - kmPt.la) * 111320, (c.longitude - kmPt.lo) * 111320 * Math.cos(c.latitude * Math.PI / 180));
-    if (d < 20) return;
+    if (d < Math.max(20, (c.accuracy || 0) * 1.5)) return;
     var dt = Math.max(1, (p.timestamp - kmPt.t) / 1000);
     if (d / dt < 55) { km += d / 1000; save(); if (started) addPt(c.latitude, c.longitude); }
     kmPt = { la: c.latitude, lo: c.longitude, t: p.timestamp };
@@ -835,16 +864,46 @@ window.rideHome = async function (sb, driver) {
   // متابعة موقع وحدة للتطبيق كله (متابعتين بنفس الوقت ممكن الثانية ما يوصلها موقع إذا الكابتن واقف)
   var posListeners = [], lastPos = null;
   window.onCaptainPos = function (f) { posListeners.push(f); if (lastPos) f(lastPos); };
+  // ساعة الموبايل ممكن تكون غلط، فما منقارنها بوقت الـ GPS مباشرة: clk هو الفرق العادي بينهم، وبس الزيادة عليه معناها موقع قديم
+  var lastAt = 0, clk = 0, odd = null;
+  try { clk = +localStorage.getItem('rr_clk') || 0; } catch (e) {}
+  function clkSet(v) { if (Math.abs(v - clk) > 1000) try { localStorage.setItem('rr_clk', v); } catch (e) {} clk = v; odd = null; }
+  function clkSee(p) {
+    var n = Date.now(), ts = +p.timestamp || 0, off = n - ts;
+    if (!ts) return;
+    if (off < clk) return clkSet(off);
+    if (off - clk <= 15000) { odd = null; return; }
+    // فرق كبير: يا موقع قديم، يا الساعة تغيّرت. الساعة: مواقع جديدة ورا بعض بنفس الفرق
+    if (odd && ts > odd.ts && Math.abs(off - odd.off) < 3000) { odd.ts = ts; if (++odd.n >= 3 && n - odd.at >= 3000) clkSet(off); }
+    else if (!odd || ts !== odd.ts) odd = { ts: ts, off: off, at: n, n: 1 };
+  }
+  function gotPos(p) {
+    clkSee(p);
+    pos = p.coords; lastPos = p; lastAt = Date.now(); track(p); window.capGpsErr = 0; setGps('ok');
+    posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
+  }
+  window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
+  // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
+  window.capPosAge = function () {
+    if (!lastPos) return Infinity;
+    var n = Date.now(), ts = +lastPos.timestamp || 0;
+    return Math.max(n - lastAt, ts ? n - ts - clk : 0);
+  };
+  // موقع جديد هلأ. بيرجّع true إذا وصل قبل المهلة
+  window.capFresh = function (ms) {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) return ok(false);
+      var t = setTimeout(function () { ok(false); }, ms + 300);
+      navigator.geolocation.getCurrentPosition(function (p) { clearTimeout(t); gotPos(p); ok(capPosAge() < 15000); }, function () { clearTimeout(t); ok(false); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: ms });
+    });
+  };
   // توفير البطارية: GPS دقيق بس وهو متصل أو برحلة، وغير هيك موقع تقريبي
   var gpsId = null, gpsHigh = null;
   window.capGps = function (high, force) {
     if (!navigator.geolocation || (high === gpsHigh && !force)) return;
     gpsHigh = high;
     if (gpsId != null) navigator.geolocation.clearWatch(gpsId);
-    gpsId = navigator.geolocation.watchPosition(function (p) {
-      pos = p.coords; lastPos = p; track(p); window.capGpsErr = 0; setGps('ok');
-      posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
-    }, function (e) {
+    gpsId = navigator.geolocation.watchPosition(gotPos, function (e) {
       window.capGpsErr = e && e.code; capGpsProbe(true);
     }, high ? { enableHighAccuracy: true, maximumAge: 5000 } : { enableHighAccuracy: false, maximumAge: 120000 });
   };
@@ -924,6 +983,14 @@ function finalBill(price, promo, info) {
   var k = document.createElement('div'); k.textContent = 'كاش · بالدينار الأردني'; k.style.cssText = 'color:var(--muted,#A2A29E);margin-bottom:12px;font-weight:600';
   c.append(ic, l, n, k);
   row('المسافة', info.km != null ? (+info.km).toFixed(1) + ' كم' : null);
+  // المسافة اللي انحسبت عليها الأجرة من السيرفر، نفس فاتورة الزبون
+  var dist = c.lastChild;
+  if (info.trip && info.km != null) sb.rpc('my_driver_trips').then(function (r) {
+    var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill;
+    if (!b || !dist.isConnected) return;
+    if (b.by === 'quoted') { dist.firstChild.textContent = 'الموقع انقطع'; dist.lastChild.textContent = 'السعر اللي شافه الزبون وقت الطلب'; }
+    else dist.lastChild.textContent = (+b.km).toFixed(2) + ' كم';
+  }, function () {});
   row('الوقت', info.min != null ? (window.fmtMin ? fmtMin(info.min) : info.min + ' دقيقة') : null);
   row('من ← إلى', info.from ? info.from + ' ← ' + (info.to || 'بدون وجهة') : null);
   if (promo) row('كود خصم', 'الفرق على حساب التطبيق');

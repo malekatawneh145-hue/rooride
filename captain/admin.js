@@ -777,7 +777,7 @@ function orderCard(o, live) {
   }
   h('div', 'الزبون: ' + (o.customer || '-') + (live && o.customer_phone ? ' (' + o.customer_phone + ')' : '') +
     ' · الكابتن: ' + (o.driver || '-') + (live && o.driver_phone ? ' (' + o.driver_phone + ')' : '') + ' · ' + when(o.at), 'mut', c);
-  if (o.km_flag) h('div', '⚠️ الكيلومترات أكتر من اللي شافه السيرفر (كان النت أو الموقع مقطوع). راجع الطريق', 'mut', c).style.color = '#ffcf6b';
+  if (o.km_flag) h('div', '⚠️ قياس الكيلومترات ناقص أو غريب (النت أو الموقع كان مقطوع). راجع الطريق والسعر', 'mut', c).style.color = '#ffcf6b';
   if (o.cancel_reason) h('div', 'سبب الإلغاء: ' + o.cancel_reason, 'mut', c).style.color = '#ff9c9c';
   // رحلة علقانة: الإدارة بتقدر تنهيها أو تلغيها
   if (live && ['coming', 'arrived', 'started'].indexOf(o.status) > -1) {

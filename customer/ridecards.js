@@ -82,7 +82,8 @@
  }
 
  // تغيير الوجهة: بنفتح شاشة الوجهة العادية، ولما يختار مكان بنبعته للسيرفر
- function changeDest(){
+ async function changeDest(x){
+  if(window.ylAsk&&!(await ylAsk(x&&x.price==null?'بتتغيّر الوجهة، والسعر بيضل حسب العداد. نكمّل؟':'الأجرة بتنحسب على الكيلومترات اللي بينمشوا فعلاً، أبعد أو أقرب. نكمّل؟','اختار الوجهة','رجوع')))return;
   if(typeof window.openDest!=='function'&&!document.getElementById('dest')){if(window.toast)toast('ما زبط، جرّب كمان مرة');return}
   window.ylChangingDest=true;
   if(window.toast)toast('اختار الوجهة الجديدة');
@@ -92,7 +93,7 @@
   window.ylChangingDest=false;
   var r=await sb.rpc('change_destination',{p_name:name||'',p_lat:ll[0],p_lng:ll[1],p_price:window.tripPrice||null});
   if(r.error){if(window.toast)toast('ما تغيّرت الوجهة، جرّب كمان مرة');return}
-  if(window.toast)toast('تغيّرت الوجهة. السعر الجديد التقريبي '+rrMoney(r.data));
+  if(window.toast)toast(r.data==null?'تغيّرت الوجهة. السعر حسب العداد':'تغيّرت الوجهة. السعر الجديد التقريبي '+rrMoney(r.data));
   if(window.ylPing)ylPing('ride');
   if(window.ylTick)ylTick();
  };
@@ -124,7 +125,7 @@
   var g=el('div','yl-more');
   var sh=btn('share','شارك الرحلة');sh.onclick=function(){share(x)};
   g.append(sh);
-  if(s==='started'){var d=btn('dest','غيّر الوجهة');d.onclick=changeDest;g.appendChild(d)}
+  if(s==='started'){var d=btn('dest','غيّر الوجهة');d.onclick=function(){changeDest(x)};g.appendChild(d)}
   // الطوارئ فوق جنب حالة الرحلة: لازم تضل مبينة دايماً
   var so=btn('sos','طوارئ','yl-sos');so.onclick=function(){sos(x)};var sr=card.querySelector('.yl-st');(sr||g).appendChild(so);
   g.style.gridTemplateColumns='repeat('+g.children.length+',1fr)';
