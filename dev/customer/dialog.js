@@ -56,20 +56,29 @@
   if (!window.Back) {
     var stack = [], skip = 0, byBack = false, needGuard = false, gT = null;
     function guard() { needGuard = false; try { history.pushState({ ylRoot: 1 }, ''); } catch (e) {} }
+    var backT = null;
     window.Back = {
-      push: function (name, close) { if (needGuard) { clearTimeout(gT); guard(); } stack.push({ n: name, c: close }); history.pushState({ yl: 1 }, ''); },
+      push: function (name, close) {
+        if (needGuard) { clearTimeout(gT); guard(); } stack.push({ n: name, c: close });
+        if (backT) { clearTimeout(backT); backT = null; return; } // نافذة تسكّرت هلأ وهاي بدالها: نفس السطر
+        history.pushState({ yl: 1 }, '');
+      },
       swap: function (oldName, name, close) {
         for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === oldName) { stack[i] = { n: name, c: close }; return; }
         this.push(name, close);
       },
       pop: function (name) {
         if (byBack) return;
-        for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); skip++; history.back(); return; }
+        for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) {
+          stack.splice(i, 1); if (backT) { clearTimeout(backT); skip++; history.back(); }
+          backT = setTimeout(function () { backT = null; skip++; history.back(); }, 0); return;
+        }
       },
       popAll: function (names) {
         if (byBack) return;
         var k = 0;
         names.forEach(function (name) { for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); k++; return; } });
+        if (backT) { clearTimeout(backT); backT = null; k++; }
         if (k) { skip++; history.go(-k); }
       },
       size: function () { return stack.length; }
