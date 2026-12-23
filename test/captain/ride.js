@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.33' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.34' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -135,7 +135,7 @@ window.rideHome = async function (sb, driver) {
     if (document.hidden || !alive) return;
     walAt = 0;
     if (online && !curTrip) goOnline();
-    sendLoc(0);
+    if (capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
   });
   keepAwake();
   q('ronline').onclick = function () {
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.33' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.34' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -265,11 +265,17 @@ window.rideHome = async function (sb, driver) {
   });
 
   // بنبعت الموقع كل 10 ثواني وقت الحركة، وكل 30 ثانية لو الكابتن واقف (ليضل ظاهر للزبائن)
-  function sendLoc(gap) {
+  var asking = false;
+  function sendLoc(gap, old) {
     if (!me || !(online || curTrip) || Date.now() - lastSent < gap) return;
     if (!curTrip && capGpsOff()) return; // ما منبعت موقع قديم على إنه جديد
+    if (capPosAge() > 15000 && !old) { // واقف أو الموقع متأخر: منطلب موقع جديد. برحلة وما أجا: ما منبعت، والسيرفر بيحسبها انقطاع
+      if (asking) return; asking = true;
+      capFresh(8000).then(function (ok) { asking = false; if (ok) sendLoc(0); else if (!curTrip && !document.hidden) sendLoc(gap, true); });
+      return;
+    }
     lastSent = Date.now();
-    sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }).then(function () {});
+    return sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }).then(function () {}, function () {});
   }
 
   // المسافة بين الكابتن والزبون: "350 متر" أو "1.2 كم"، ووقت تقريبي (25 كم/س جوا المدينة)
@@ -435,7 +441,15 @@ window.rideHome = async function (sb, driver) {
     btn.onclick = async function () {
       btn.disabled = true;
       var act = { trip: t.trip_id, status: step[1], km: meterKm(t.trip_id), at: new Date().toISOString() };
-      if (step[1] === 'finished') window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
+      if (step[1] === 'finished') {
+        window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
+        // آخر موقع قبل الإنهاء، حتى آخر جزء من الطريق ينحسب. 5 ثواني بالكثير، وبدون نت ما منستنى
+        if (navigator.onLine && !queue().length) {
+          if (capPosAge() > 5000) await capFresh(5000);
+          if (capPosAge() < 15000) await withTimeout(Promise.resolve(sendLoc(0)), 4000);
+          act.km = meterKm(t.trip_id);
+        }
+      }
       var r = queue().length ? { error: { message: 'offline' } }
         : await withTimeout(sb.rpc('set_trip_status', { p_trip: t.trip_id, p_status: step[1], p_wait_seconds: waitSecs(t.trip_id), p_km: act.km, p_at: act.at }), 12000);
       if (r.error && isNet(r.error)) {
@@ -835,16 +849,32 @@ window.rideHome = async function (sb, driver) {
   // متابعة موقع وحدة للتطبيق كله (متابعتين بنفس الوقت ممكن الثانية ما يوصلها موقع إذا الكابتن واقف)
   var posListeners = [], lastPos = null;
   window.onCaptainPos = function (f) { posListeners.push(f); if (lastPos) f(lastPos); };
+  var lastAt = 0;
+  function gotPos(p) {
+    pos = p.coords; lastPos = p; lastAt = Date.now(); track(p); window.capGpsErr = 0; setGps('ok');
+    posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
+  }
+  // قديش عمر آخر موقع بالملّي ثانية (وقت وصوله أو وقت قياسه، الأقدم)
+  window.capPosAge = function () {
+    if (!lastPos) return Infinity;
+    var n = Date.now(), t = n - (+lastPos.timestamp || 0);
+    return Math.max(n - lastAt, t > 0 && t < 36e5 ? t : 0);
+  };
+  // موقع جديد هلأ. بيرجّع true إذا وصل قبل المهلة
+  window.capFresh = function (ms) {
+    return new Promise(function (ok) {
+      if (!navigator.geolocation) return ok(false);
+      var t = setTimeout(function () { ok(false); }, ms + 300);
+      navigator.geolocation.getCurrentPosition(function (p) { clearTimeout(t); gotPos(p); ok(capPosAge() < 15000); }, function () { clearTimeout(t); ok(false); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: ms });
+    });
+  };
   // توفير البطارية: GPS دقيق بس وهو متصل أو برحلة، وغير هيك موقع تقريبي
   var gpsId = null, gpsHigh = null;
   window.capGps = function (high, force) {
     if (!navigator.geolocation || (high === gpsHigh && !force)) return;
     gpsHigh = high;
     if (gpsId != null) navigator.geolocation.clearWatch(gpsId);
-    gpsId = navigator.geolocation.watchPosition(function (p) {
-      pos = p.coords; lastPos = p; track(p); window.capGpsErr = 0; setGps('ok');
-      posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
-    }, function (e) {
+    gpsId = navigator.geolocation.watchPosition(gotPos, function (e) {
       window.capGpsErr = e && e.code; capGpsProbe(true);
     }, high ? { enableHighAccuracy: true, maximumAge: 5000 } : { enableHighAccuracy: false, maximumAge: 120000 });
   };
