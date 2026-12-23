@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.42' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.43' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.42' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.43' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -350,7 +350,8 @@ window.rideHome = async function (sb, driver) {
   function liveFare(est, k, t) {
     var r = t && t.rates;
     if (r) {
-      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km));
+      var mn = t.started_at ? Math.min(240, Math.max(0, (Date.parse(capNow()) - Date.parse(t.started_at)) / 60000)) : 0;
+      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km + Math.max(0, mn - r.wfree) * r.wmin));
       return g; // الكيلومترات اللي انمشت، بدون سقف
     }
     var f = window.meterFare ? meterFare(k) : 0;
