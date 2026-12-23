@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.48' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.50' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -177,7 +177,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.48' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.50' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -432,7 +432,7 @@ window.rideHome = async function (sb, driver) {
       var st0 = t.started_at ? new Date(t.started_at).getTime() : Date.now();
       var paint = function () {
         var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
-        big.textContent = rrMoney(f);
+        big.textContent = f == null ? '...' : rrMoney(f);
         if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
@@ -835,8 +835,9 @@ window.rideHome = async function (sb, driver) {
       }, function () {});
     } catch (e) {}
   }, 20000);
-  var F = { opening_fee: 0.5, min_fare: 1, free_km: 1, per_km: 0.3 };
-  function fare(k) { return rr2(Math.max(F.min_fare, F.opening_fee + Math.max(0, k - F.free_km) * F.per_km)); }
+  var F = lsF();
+  function lsF() { try { return JSON.parse(localStorage.getItem('rr_fare')); } catch (e) { return null; } }
+  function fare(k) { return !F ? null : rr2(Math.max(F.min_fare, F.opening_fee + Math.max(0, k - F.free_km) * F.per_km)); }
   window.meterFare = function (k) { return fare(+k || 0); };
   window.meterKm = function (i) { return i === id ? Math.round(km * 1000) / 1000 : load(i, 'rr_km_'); };
   function track(p) {
@@ -851,7 +852,7 @@ window.rideHome = async function (sb, driver) {
     kmPt = { la: c.latitude, lo: c.longitude, t: p.timestamp };
   }
   var rate = 0, reported = 0, reportedAt = 0;
-  setTimeout(function () { if (window._sb) _sb.from('fare_settings').select('*').limit(1).maybeSingle().then(function (r) { if (r.data) { if (r.data.wait_per_minute != null) rate = r.data.wait_per_minute; ['opening_fee', 'min_fare', 'free_km', 'per_km'].forEach(function (k) { if (r.data[k] != null) F[k] = +r.data[k]; }); } }); }, 2000);
+  setTimeout(function loadF() { if (!window._sb) return setTimeout(loadF, 2000); _sb.from('fare_settings').select('*').limit(1).maybeSingle().then(function (r) { setTimeout(loadF, r.data ? 300000 : 5000); if (r.data) { F = F || {}; if (r.data.wait_per_minute != null) rate = r.data.wait_per_minute; ['opening_fee', 'min_fare', 'free_km', 'per_km'].forEach(function (k) { if (r.data[k] != null) F[k] = +r.data[k]; }); try { localStorage.setItem('rr_fare', JSON.stringify(F)); } catch (e) {} } }, function () { setTimeout(loadF, 5000); }); }, 2000);
   function fee(s) { return Math.floor(s / 60) * rate; }
   // بنبعت عداد الانتظار للسيرفر مشان الزبون يشوفه
   function report() {
@@ -983,7 +984,7 @@ window.rideHome = async function (sb, driver) {
     if (far) { anchor = pos; still = 0; }
     else { still += dt; } // ما في أجرة على الوقف
     report();
-    if (meter) box.textContent = '🚕 العداد: ' + km.toFixed(1) + ' كم · ' + rrMoney(fare(km));
+    if (meter) box.textContent = '🚕 العداد: ' + km.toFixed(1) + ' كم · ' + (F ? rrMoney(fare(km)) : '...')
   }, 1000);
 })();
 

@@ -1,9 +1,18 @@
 (function(){
-var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km){var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} if(typeof sb!=="undefined"){sb.from("fare_settings").select("*").eq("id",1).single().then(function(r){if(r.data&&!FARE.now)window.FARE=FARE=r.data;});}
- (function now(){if(typeof sb==="undefined")return;sb.rpc("fare_now").then(function(r){var d=r.data;if(r.error||!d||d.open==null)return;var was=FARE.night;window.FARE=FARE={now:1,opening_fee:+d.open,min_fare:+d.min,free_km:+d.free,per_km:+d.km,wmin:+d.wmin||0,mode:d.mode,night:!!d.night};if(was!==FARE.night)last="";rrTariff();setTimeout(now,60000)},function(){})})();
+window.FARE=null;var FARE=null; function calcFare(km){if(!FARE)return null;var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} 
+ // أسعار اللوحة: محاولة ورا محاولة لحد ما توصل، وبعدها تحديث كل 5 دقايق. أي تغيير بيعيد حساب السعر
+ var fareSig='';
+ function gotFare(d){var g=JSON.stringify(d);if(g===fareSig)return;fareSig=g;window.FARE=FARE=d;last='';if(!line&&window.updatePriceUI)updatePriceUI()}
+ (function load(n){
+  var done=false,next=function(ok){if(done)return;done=true;clearTimeout(tm);setTimeout(function(){load(ok?0:n+1)},ok?60000:Math.min(1500*(n+1),10000))},tm=setTimeout(function(){next(false)},8000);
+  if(typeof sb==='undefined')return next(false);
+  // أسعار هلأ (نهار أو ليل) من السيرفر. إذا القاعدة لسا قديمة: إعدادات اللوحة
+  sb.rpc('fare_now').then(function(r){var d=r.data;if(r.error&&/fare_now|PGRST202|42883/.test((r.error.code||'')+(r.error.message||'')))return {old:1};if(r.error||!d||d.open==null)return {};return {data:{opening_fee:+d.open,min_fare:+d.min,free_km:+d.free,per_km:+d.km,wmin:+d.wmin||0,mode:d.mode,night:!!d.night}}}).then(function(r){return r.old?sb.from('fare_settings').select('*').eq('id',1).maybeSingle():r}).then(function(r){var d=r.data;if(d&&d.per_km!=null&&d.opening_fee!=null&&d.min_fare!=null)gotFare(d),next(true);else next(false)},function(){next(false)});
+ })(0);
  // تحت السعر: نوع التعرفة، والوقوف
- window.rrTariff=function(){var e=document.getElementById("rrTf");if(!e||!FARE.now)return;var t=[];if(FARE.night)t.push("🌙 تعرفة ليلية");if(FARE.wmin>0)t.push(FARE.mode==="wait"?"الانتظار بينحسب لحاله إذا وقفت السيارة":"وقت المشوار بينحسب مع الأجرة");e.textContent=t.join(" · ");e.style.display=t.length?"block":"none"};
+ window.rrTariff=function(){var e=document.getElementById("rrTf");if(!e||!FARE)return;var t=[];if(FARE.night)t.push("🌙 تعرفة ليلية");if(FARE.wmin>0)t.push(FARE.mode==="wait"?"دقيقة الوقوف بـ "+FARE.wmin+"، وبتنحسب لحالها إذا وقفت السيارة":"دقيقة المشوار بـ "+FARE.wmin);e.textContent=t.join(" · ");e.style.display=t.length?"block":"none"};
  setInterval(function(){window.rrTariff()},1500);
+ window.rrFareReady=function(ms){return new Promise(function(ok){var t=Date.now();(function w(){if(window.FARE)return ok(true);if(Date.now()-t>ms)return ok(false);setTimeout(w,200)})()})};
  var info=document.createElement('div');
  info.id='ylInfo';
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);
@@ -27,7 +36,7 @@ var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km
    show(km,km/25*60+3,L.polyline([A,B],{color:'#CE1126',weight:4,dashArray:'8 8'}),true);
   });
   function show(km,min,ln,approx){
-   var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=rrMoney(fare);
+   var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
    line=ln.addTo(map);
    // الطريق كله فوق اللوحة، مش تحتها
    document.body.classList.add('has-dest');var sh=document.getElementById('sheet').offsetHeight||380,top=document.getElementById('top').offsetHeight||56;

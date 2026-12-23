@@ -725,6 +725,7 @@ var PAGES = {
       });
       h('p', 'النهار أو الليل بيتحدد وقت الطلب، وبيضل نفس السعر لآخر المشوار. الوقوف بينحسب لحاله والسيارة واقفة بس، وانقطاع الموقع ما بينحسب وقوف.', 'mut');
       h('label', 'الدقيقة بتنحسب على', 'f'); N.mode = h('select'); [['wait', 'الوقوف بس'], ['all', 'كل وقت المشوار']].forEach(function (x) { var op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; N.mode.appendChild(op); }); N.mode.value = fs.time_mode || 'wait';
+      h('label', 'أقصى دقايق وقوف بتنحسب بالمشوار (فاضي = بدون حد). فوق ' + +fs.wait_flag_minutes + ' دقيقة بتطلع ⚠️ على الرحلة', 'f'); N.wmax = h('input'); N.wmax.type = 'number'; N.wmax.min = 1; N.wmax.step = 'any'; N.wmax.value = fs.wait_max_minutes != null ? fs.wait_max_minutes : '';
       var ex2 = h('p', '', 'mut'); ex2.id = 'nightEx'; ex.style.display = 'none';
       var one = function (o, k, w, m) { return Math.max(Number(F.min_fare.value) || 0, (Number(o.value) || 0) + Math.max(0, 5 - (Number(F.free_km.value) || 0)) * (Number(k.value) || 0) + Math.max(0, m - (Number(F.wait_free_minutes.value) || 0)) * (Number(w.value) || 0)); };
       var show2 = function () { var a = [F.opening_fee, F.per_km, F.wait_per_minute], b = [N.night_opening_fee, N.night_per_km, N.night_wait_per_minute]; ex2.textContent = 'مثال 5 كم: نهار ' + money(one(a[0], a[1], a[2], 0)) + '، ومع 5 دقايق ' + (N.mode.value === 'wait' ? 'وقوف ' : 'مشوار ') + money(one(a[0], a[1], a[2], 5)) + (N.night_on.checked ? ' · ليل ' + money(one(b[0], b[1], b[2], 0)) + '، ومعها ' + money(one(b[0], b[1], b[2], 5)) : ' · الليل مطفي'); };
@@ -751,7 +752,7 @@ var PAGES = {
         p_commission_percent: Number(pct.value) || 0, p_support_phone: ph.value.trim()
       });
       var nv = function (k) { var v = N[k].value.trim(); return v === '' ? null : v; };
-      if (!r.error && N) r = await sb.rpc('admin_set_night', { p_on: N.night_on.checked, p_from: nv('night_from'), p_to: nv('night_to'), p_opening_fee: nv('night_opening_fee'), p_per_km: nv('night_per_km'), p_wait_per_minute: nv('night_wait_per_minute'), p_time_mode: N.mode.value });
+      if (!r.error && N) r = await sb.rpc('admin_set_night', { p_on: N.night_on.checked, p_from: nv('night_from'), p_to: nv('night_to'), p_opening_fee: nv('night_opening_fee'), p_per_km: nv('night_per_km'), p_wait_per_minute: nv('night_wait_per_minute'), p_time_mode: N.mode.value, p_wait_max: nv('wmax') });
       if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Math.max(0, Number(wl.value) || 0) });
       save.disabled = false;
       msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط (لازم موجب، والعمولة أقل من 50%)' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');

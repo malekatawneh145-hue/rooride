@@ -66,6 +66,8 @@
   if(!nod&&!b){btn.disabled=false;return say('حدد وجهتك أو اختار بدون وجهة')}
   var q0=document.getElementById('q'),p0=q0&&[].slice.call(q0.parentNode.querySelectorAll('input')).find(function(i){return i!==q0});
   if(window.confirmPickup&&!(await confirmPickup((p0&&p0.value)||'موقعك الحالي'))){btn.disabled=false;return}
+  // السعر لازم يكون من أسعار اللوحة قبل ما ينبعت الطلب
+  if(!nod&&!(window.FARE&&window.tripPrice>0)){say('عم نحسب السعر...');if(await rrFareReady(12000))await new Promise(function(k){setTimeout(k,1500)});if(!nod&&!(window.FARE&&window.tripPrice>0)){btn.disabled=false;return say('ما وصلنا السعر. تأكد من النت واطلب كمان مرة')}}
   say('عم نبعت الطلب...');
   try{
    var q=document.getElementById('q');
