@@ -1,5 +1,14 @@
 (function(){
-var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km){var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} if(typeof sb!=="undefined"){sb.from("fare_settings").select("*").eq("id",1).single().then(function(r){if(r.data)window.FARE=FARE=r.data;});}
+window.FARE=null;var FARE=null; function calcFare(km){if(!FARE)return null;var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} 
+ // أسعار اللوحة: محاولة ورا محاولة لحد ما توصل، وبعدها تحديث كل 5 دقايق. أي تغيير بيعيد حساب السعر
+ var fareSig='';
+ function gotFare(d){var g=JSON.stringify(d);if(g===fareSig)return;fareSig=g;window.FARE=FARE=d;last='';if(!line&&window.updatePriceUI)updatePriceUI()}
+ (function load(n){
+  var done=false,next=function(ok){if(done)return;done=true;clearTimeout(tm);setTimeout(function(){load(ok?0:n+1)},ok?300000:Math.min(1500*(n+1),10000))},tm=setTimeout(function(){next(false)},8000);
+  if(typeof sb==='undefined')return next(false);
+  sb.from('fare_settings').select('*').eq('id',1).maybeSingle().then(function(r){var d=r.data;if(d&&d.per_km!=null&&d.opening_fee!=null&&d.min_fare!=null)gotFare(d),next(true);else next(false)},function(){next(false)});
+ })(0);
+ window.rrFareReady=function(ms){return new Promise(function(ok){var t=Date.now();(function w(){if(window.FARE)return ok(true);if(Date.now()-t>ms)return ok(false);setTimeout(w,200)})()})};
  var info=document.createElement('div');
  info.id='ylInfo';
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);
@@ -23,7 +32,7 @@ var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km
    show(km,km/25*60+3,L.polyline([A,B],{color:'#CE1126',weight:4,dashArray:'8 8'}),true);
   });
   function show(km,min,ln,approx){
-   var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=rrMoney(fare);
+   var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
    line=ln.addTo(map);
    // الطريق كله فوق اللوحة، مش تحتها
    document.body.classList.add('has-dest');var sh=document.getElementById('sheet').offsetHeight||380,top=document.getElementById('top').offsetHeight||56;

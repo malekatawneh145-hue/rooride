@@ -50,7 +50,7 @@
   };
 
   function calcFare(){
-    var F=window.FARE||{opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3};
+    var F=window.FARE;if(!F)return null;
     var base=+F.opening_fee;
     var minFare=+F.min_fare;
     var waitFare=0; // ما في أجرة على الوقت
@@ -74,7 +74,7 @@
     window.tripPrice=fare;
     window.paymentMethod='cash';
     var el=document.getElementById('ylFareVal');
-    if(el)el.textContent=rrMoney(fare);
+    if(el)el.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
   }
 
   window.selectedTier='economy';
@@ -428,7 +428,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.49').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.51').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });
@@ -640,7 +640,7 @@ setTimeout(function(){
         +'    <span style=\"font-size:18px\">💵</span><span>نقداً</span>'
         +'  </div>'
         +'  <div style=\"display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#CE1126\">'
-        +'    <span>💰</span><span id=\"ylFareVal\">'+(window.tripPrice?rrMoney(Number(window.tripPrice)):'1.00')+'</span>'
+        +'    <span>💰</span><span id=\"ylFareVal\">'+(window.tripPrice?rrMoney(Number(window.tripPrice)):'...')+'</span>'
         +'  </div>'
         +'</div>';
       if(goBtn&&goBtn.parentNode===quick)quick.insertBefore(wrap,goBtn);
@@ -658,7 +658,7 @@ setTimeout(function(){
         var fv=document.getElementById('ylFareVal');
         var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:getBaseJordanianFare();
         window.tripPrice=p;
-        if(fv)fv.textContent=rrMoney(p);
+        if(fv)fv.textContent=p>0?rrMoney(p):'عم نحسب السعر';
       }
       if(bCar)bCar.onclick=function(){pickTier('standard');};
       if(bEco)bEco.onclick=function(){pickTier('economy');};
@@ -727,7 +727,7 @@ function getBaseJordanianFare(){
   var rf=window.routeFareNow();
   if(rf!=null)return rf;
   // الأسعار من إعدادات الإدارة (fare_settings) مش أرقام ثابتة
-  var F = window.FARE || { opening_fee: 0.5, min_fare: 1, free_km: 1, per_km: 0.3 };
+  var F = window.FARE; if (!F) return null;
   var base = +F.opening_fee, minFare = +F.min_fare;
   var stopSec = Number(window.stoppedSeconds || 0);
   if (!stopSec && window.stoppedMinutes) {
@@ -752,6 +752,7 @@ function applyTierAndFare(tier){
   window.selectedTier = chosen;
 
   var rawFare = getBaseJordanianFare();
+  if (!(rawFare > 0)) { window.tripPrice = null; document.querySelectorAll('#ylFareVal').forEach(function (e) { e.textContent = 'عم نحسب السعر'; }); return; }
   var finalFare = chosen === 'standard'
     ? rr2(rawFare * (Number(window.tierMultiplier) || 1.3))
     : rr2(rawFare); // الحد الأدنى من الإعدادات انحسب جوّا getBaseJordanianFare
