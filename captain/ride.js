@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.64' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.70' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.64' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.70' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -262,6 +262,7 @@ window.rideHome = async function (sb, driver) {
       var hd = p.coords.heading;
       if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); dirPt = me; turn(hd); }
       else if (!dirPt) dirPt = me;
+      else if (p.coords.speed != null && p.coords.speed < 0.8) {} // واقف
       else if (p.coords.speed == null || hd == null || isNaN(hd)) { // الموبايل ما أعطى اتجاه: من آخر مكان للجديد
         var dy = (me[0] - dirPt[0]) * 111320, dx = (me[1] - dirPt[1]) * 111320 * Math.cos(me[0] * Math.PI / 180), dd = Math.hypot(dx, dy);
         if (dd >= Math.max(12, Math.min(meAcc, 40))) { gpsDirAt = Date.now(); dirPt = me; turn((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); }
