@@ -104,7 +104,7 @@
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
-      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>بالدينار الأردني</small></div>';
+      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب الكيلومترات</small></div>';
 
     if(goBtn&&goBtn.parentNode===quick){
       quick.insertBefore(wrap,goBtn);
@@ -428,7 +428,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.34').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.35').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });

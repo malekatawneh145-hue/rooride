@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.34' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.35' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.34' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.35' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -340,8 +340,14 @@ window.rideHome = async function (sb, driver) {
     add(parent, 'div', extrasLine(o), 'rmut').style.marginTop = '6px';
     if (o.note) { var n = add(parent, 'div', 'ملاحظة: ' + o.note, 'rnote'); }
   }
-  // السعر وقت الرحلة: نفس حسبة السيرفر (final_price)
-  function liveFare(est, k) {
+  function capFare(t) { return rr2(Math.max(+t.quoted || 0, +t.est_price || 0) * t.rates.cap); }
+  // السعر وقت الرحلة: نفس حسبة السيرفر
+  function liveFare(est, k, t) {
+    var r = t && t.rates;
+    if (r) {
+      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km));
+      return t.quoted == null ? g : Math.min(g, capFare(t));
+    }
     var f = window.meterFare ? meterFare(k) : 0;
     if (est == null) return f;
     est = +est;
@@ -400,9 +406,10 @@ window.rideHome = async function (sb, driver) {
       var est = t.est_price != null ? +t.est_price : (t.price != null ? +t.price : null);
       var st0 = t.started_at ? new Date(t.started_at).getTime() : Date.now();
       var paint = function () {
-        var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k);
+        var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = rrMoney(f);
-        if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
+        if (t.rates && t.quoted != null) { bar.style.width = Math.min(100, f / capFare(t) * 100) + '%'; lim.textContent = 'حسب الكيلومترات · المبيّن للزبون ' + rrMoney(t.quoted) + ' · الحد الأعلى ' + rrMoney(capFare(t)); }
+        else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
         if (rm) rm.textContent = clock((Date.now() - st0) / 1000);
@@ -444,7 +451,7 @@ window.rideHome = async function (sb, driver) {
       if (step[1] === 'finished') {
         window._rateTrip = t.trip_id; // لتقييم الزبون بعد الرحلة
         // آخر موقع قبل الإنهاء، حتى آخر جزء من الطريق ينحسب. 5 ثواني بالكثير، وبدون نت ما منستنى
-        if (navigator.onLine && !queue().length) {
+        if (navigator.onLine && srvOn !== false && !queue().length) {
           if (capPosAge() > 5000) await capFresh(5000);
           if (capPosAge() < 15000) await withTimeout(Promise.resolve(sendLoc(0)), 4000);
           act.km = meterKm(t.trip_id);
@@ -456,7 +463,7 @@ window.rideHome = async function (sb, driver) {
         // ما في نت: منحفظ الكبسة ومنكمّل الرحلة عادي
         net(false);
         if (step[1] === 'finished') {
-          var est = t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
+          var est = t.rates ? liveFare(null, act.km || 0, t) - (+t.discount || 0) : t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
           act.shown = est;
           lsSet('rr_cap_q', queue().concat([act])); lsSet('rr_cap_ride', null);
           curTrip = null; waitDone(t.trip_id, null, t.promo_code); shown = 'queued'; queuedPanel();
