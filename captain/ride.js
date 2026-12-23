@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.62' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.63' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.62' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.63' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -375,7 +375,7 @@ window.rideHome = async function (sb, driver) {
     if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
     clearInterval(liveH);
     var p = q('rpanel');
-    p.innerHTML = ''; p._meter = null;
+    p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
     add(top, 'b', (t.name || 'زبون'), 'rh');
     var links = add(top, 'div', '', 'rrow');
@@ -420,12 +420,12 @@ window.rideHome = async function (sb, driver) {
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
-        if (rm) rm.textContent = clock((Date.now() - st0) / 1000);
+        if (rm) rm.textContent = clock(Math.max(0, (Date.parse(capNow()) - st0) / 1000));
         if (rk) rk.textContent = k.toFixed(1) + ' كم';
         var left = q('rleft');
         if (left) left.textContent = me && t.dest_lat != null ? (kmTo(me, [+t.dest_lat, +t.dest_lng]) * 1.3).toFixed(1) + ' كم' : '-';
       };
-      p._meter = paint;
+      p._meter = paint; p._t = t;
     }
     var boxes = add(p, 'div', '', 'rrow');
     boxes.style.marginTop = '10px';
@@ -738,8 +738,9 @@ window.rideHome = async function (sb, driver) {
       }
       // قائمة الطلبات: المسافة لحالها ما بتعيد رسم الكروت (كانت تنرسم تحت الإصبع كل ما يتحرك الكابتن)
       var isList = render === showOrders;
-      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data);
+      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data && data.trip_id && data.status === 'started' ? Object.assign({}, data, { meter_km: 0 }) : data);
       if (sign !== shown) { shown = sign; render(data); map.resize(); }
+      else if (q('rpanel')._t && data && data.trip_id === q('rpanel')._t.trip_id) q('rpanel')._t.meter_km = data.meter_km;
       else if (isList) data.forEach(function (o) {
         var e = o.km != null && document.querySelector('[data-oid="' + o.id + '"] .rdist');
         if (e) e.textContent = 'الزبون بعيد عنك ' + distTxt(o.km);
