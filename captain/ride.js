@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.52' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.53' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.52' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.53' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -277,7 +277,7 @@ window.rideHome = async function (sb, driver) {
     km = Math.max(0, +km || 0);
     var d = km < 1 ? Math.max(10, Math.round(km * 100) * 10) + ' متر' : km.toFixed(1) + ' كم';
     var m = Math.max(1, Math.round(km / 25 * 60));
-    return d + (km < 0.15 ? '' : ' · تقريباً ' + m + (m === 1 ? ' دقيقة' : m <= 10 ? ' دقايق' : ' دقيقة'));
+    return d + (km < 0.15 ? '' : ' · تقريباً ' + (m === 1 ? 'دقيقة' : m) + (m === 1 ? '' : m <= 10 ? ' دقايق' : ' دقيقة'));
   }
   function add(parent, tag, text, cls) {
     var e = document.createElement(tag);

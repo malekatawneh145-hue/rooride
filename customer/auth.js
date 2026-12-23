@@ -8,7 +8,7 @@ window.normJoPhone = function (v) {
 
 (function () {
   var O = '#CE1126';
-  var css = '#ab{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;direction:rtl;font-family:sans-serif;overflow:auto}'
+  var css = '#ab{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:flex-start;justify-content:center;direction:rtl;font-family:sans-serif;overflow:auto}#ab>*{margin-top:auto;margin-bottom:auto}'
     + '#ab .w{width:100%;max-width:420px;padding:24px}'
     + '#ab h2{text-align:center;margin:0 0 20px}'
     + '#ab input{width:100%;box-sizing:border-box;padding:16px;margin-bottom:12px;border:1px solid #ccc;border-radius:16px;font-size:17px;text-align:center}'

@@ -26,7 +26,7 @@
 // عرض الوقت: أكتر من 60 دقيقة بينكتب بالساعات ("3 ساعات و28 دقيقة"، والقصير "3:28 س")
 window.fmtMin = function (m, short) {
   m = Math.max(0, Math.round(+m || 0));
-  function mins(n) { return n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? n + ' دقايق' : n + ' دقيقة'; }
+  function mins(n) { return n < 1 ? 'أقل من دقيقة' : n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? n + ' دقايق' : n + ' دقيقة'; }
   if (m < 60) return short ? m + ' د' : mins(m);
   var h = Math.floor(m / 60), r = m % 60;
   if (short) return h + ':' + String(r).padStart(2, '0') + ' س';

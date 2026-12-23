@@ -57,7 +57,7 @@
   if(!x.share_token){if(window.toast)toast('المشاركة بتشتغل بعد ما يقبل الكابتن');return}
   var url=shareUrl(x.share_token),txt='أنا براكب RooRide، فيك تتابع رحلتي هون:';
   try{if(navigator.share){await navigator.share({title:'تابع رحلتي',text:txt,url:url});return}}catch(e){if(e&&e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(url);if(window.toast)toast('انسخ الرابط، ابعته لحدا بتثق فيه')}
+  try{await navigator.clipboard.writeText(url);if(window.toast)toast('انتسخ الرابط، ابعته لحدا بتثق فيه')}
   catch(e){location.href='https://wa.me/?text='+encodeURIComponent(txt+' '+url)}
  }
 

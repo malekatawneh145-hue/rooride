@@ -113,3 +113,8 @@ body.ride-on #top{display:none!important}
 
 /* ليلي: أزرار شاشة الدخول واضحة */
 html.yl-dark #ab button{background:transparent!important}html.yl-dark #ab button.p{background:#CE1126!important;border-color:#CE1126!important}
+
+/* نمرة السيارة ما بتنقص، وخانة الوجهة بدون مربع أغمق، وحقوق الخريطة مقروءة */
+.yl-plate{white-space:nowrap;flex:none;max-width:none!important;overflow:visible!important}.yl-car{flex-wrap:wrap}
+html.yl-dark #q,html.yl-dark #dq,html.yl-dark #dest .row input{background:transparent!important}
+html.yl-dark .leaflet-control-attribution{color:#C9C9C4!important;background:rgba(16,17,17,.6)!important}
