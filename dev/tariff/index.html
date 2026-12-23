@@ -1,0 +1,24 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>RooRide · تجربة الأسعار</title>
+<link rel="stylesheet" href="../customer/theme.css"><style>
+:root{--r:#CE1126;--bg:#F7F7F5;--cd:#fff;--tx:#161716;--mu:#5E5E5A;--ln:#DEDED9;--sf:#FCEBED}
+@media(prefers-color-scheme:dark){:root{--bg:#101111;--cd:#1B1C1C;--tx:#F4F4F2;--mu:#B4B4AF;--ln:#3A3B3B;--sf:#3A1E22}}
+*{box-sizing:border-box}html,body{margin:0;height:auto;overflow:auto;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}h1{font-size:22px;font-weight:800;margin:4px 0}h2{font-size:17px;font-weight:800;margin:0 0 12px}p{margin:0;color:var(--mu);font-size:14px;line-height:1.7}
+.c{background:var(--cd);border:1px solid var(--ln);border-radius:20px;padding:16px;margin-top:14px}
+.tot{background:var(--r);color:#fff;border:0;text-align:center}.tot b{display:block;font-size:52px;font-weight:800;line-height:1.25}.tot span{font-weight:700}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.sg button{min-height:48px;border:1.5px solid var(--ln);border-radius:14px;background:none;color:inherit;font:700 16px Cairo,sans-serif}.sg button[aria-pressed=true]{border-color:var(--r);background:var(--sf)}
+label{display:block;font-weight:700;font-size:15px}.rg{display:flex;justify-content:space-between;margin-top:14px}input[type=range]{width:100%;height:36px;accent-color:var(--r)}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--ln);font-weight:700}.ln span:first-child{color:var(--mu)}.ln:first-child{border:0}
+.g{display:grid;grid-template-columns:1fr 84px 84px;gap:8px;align-items:center;font-size:14px;font-weight:700}.g input{width:100%;min-height:44px;border:1px solid var(--ln)!important;border-radius:12px;background:var(--bg)!important;color:var(--tx)!important;font:700 16px Cairo,sans-serif;text-align:center;direction:ltr}.g .w{grid-column:2/4}.g i{font-style:normal;text-align:center}
+.rs{width:100%;min-height:46px;margin-top:14px;border:1.5px solid var(--r);border-radius:14px;background:none;color:inherit;font:700 15px Cairo,sans-serif}
+</style></head><body><main>
+<h1>تجربة أسعار RooRide</h1><p>جرّب على كيفك. هاي صفحة للتجربة بس، وما بتغيّر أي سعر بالتطبيق.</p>
+<div class="c tot"><span id="k"></span><b id="t"></b><span>دينار</span></div>
+<div class="c"><div class="sg"><button type="button" id="bd">☀️ نهار</button><button type="button" id="bn">🌙 ليل</button></div>
+<div class="rg"><label for="km">المسافة</label><b id="kmv"></b></div><input id="km" type="range" min="0.5" max="30" step="0.5" value="5">
+<div class="rg"><label for="ws">وقوف السيارة (إشارة، أزمة)</label><b id="wsv"></b></div><input id="ws" type="range" min="0" max="30" step="1" value="0"></div>
+<div class="c"><h2>كيف طلعت الأجرة</h2><div id="bill"></div></div>
+<div class="c"><h2>الأسعار (غيّرها وشوف)</h2><div class="g" id="g"></div><button type="button" class="rs" id="rs">رجّع الأسعار المقترحة</button></div>
+<div class="c"><h2>أمثلة بهالأسعار</h2><div id="ex"></div></div>
+<p style="margin-top:14px">نهار ولا ليل بيتحدد وقت الطلب، وبيضل نفس السعر لآخر المشوار. الوقوف بينحسب لحاله والسيارة واقفة بس.</p>
+</main><script src="tariff.js?v=1"></script></body></html>

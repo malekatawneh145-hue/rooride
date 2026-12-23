@@ -713,12 +713,22 @@ var PAGES = {
       ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(base + wait) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
     }
     Object.keys(F).forEach(function (k) { F[k].oninput = example; }); example();
-    var N = {};
-    if ('night_from' in fs) {
-      h('h3', 'أسعار الليل (فاضي = نفس سعر النهار طول اليوم)');
-      [['night_from', 'الليل بيبدأ الساعة', 'time'], ['night_to', 'وبيخلص الساعة', 'time'], ['night_opening_fee', 'فتحة العداد بالليل'], ['night_per_km', 'سعر الكيلو بالليل'], ['night_wait_per_minute', 'سعر الدقيقة بالليل']].forEach(function (x) {
-        h('label', x[1], 'f'); var i = h('input'); i.type = x[2] || 'number'; if (!x[2]) { i.min = 0; i.step = 'any'; } i.value = fs[x[0]] != null ? String(fs[x[0]]).slice(0, x[2] ? 5 : 12) : ''; N[x[0]] = i;
+    var N = null;
+    if ('night_on' in fs) {
+      N = {};
+      F.opening_fee.previousSibling.previousSibling.textContent = 'أسعار النهار';
+      F.wait_free_minutes.previousSibling.textContent = 'دقايق وقوف مجانية (ما بتنحسب)'; F.wait_per_minute.previousSibling.textContent = 'سعر دقيقة الوقوف';
+      h('h3', '🌙 أسعار الليل');
+      var ol = h('label', null, 'f'); N.night_on = document.createElement('input'); N.night_on.type = 'checkbox'; N.night_on.checked = !!fs.night_on; N.night_on.style.cssText = 'width:22px;height:22px;margin-inline-end:8px;vertical-align:middle'; ol.append(N.night_on, 'شغّل تعرفة الليل');
+      [['night_from', 'الليل بيبدأ الساعة', 'time'], ['night_to', 'وبيخلص الساعة', 'time'], ['night_opening_fee', 'فتحة العداد بالليل'], ['night_per_km', 'سعر الكيلو بالليل'], ['night_wait_per_minute', 'سعر دقيقة الوقوف بالليل']].forEach(function (x) {
+        h('label', x[1], 'f'); var i = h('input'); i.type = x[2] || 'number'; if (!x[2]) { i.min = 0; i.step = 'any'; } i.value = fs[x[0]] != null ? (x[2] ? String(fs[x[0]]).slice(0, 5) : fs[x[0]]) : ''; N[x[0]] = i;
       });
+      h('p', 'النهار أو الليل بيتحدد وقت الطلب، وبيضل نفس السعر لآخر المشوار. الوقوف بينحسب لحاله والسيارة واقفة بس، وانقطاع الموقع ما بينحسب وقوف.', 'mut');
+      h('label', 'الدقيقة بتنحسب على', 'f'); N.mode = h('select'); [['wait', 'الوقوف بس'], ['all', 'كل وقت المشوار']].forEach(function (x) { var op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; N.mode.appendChild(op); }); N.mode.value = fs.time_mode || 'wait';
+      var ex2 = h('p', '', 'mut'); ex2.id = 'nightEx'; ex.style.display = 'none';
+      var one = function (o, k, w, m) { return Math.max(Number(F.min_fare.value) || 0, (Number(o.value) || 0) + Math.max(0, 5 - (Number(F.free_km.value) || 0)) * (Number(k.value) || 0) + Math.max(0, m - (Number(F.wait_free_minutes.value) || 0)) * (Number(w.value) || 0)); };
+      var show2 = function () { var a = [F.opening_fee, F.per_km, F.wait_per_minute], b = [N.night_opening_fee, N.night_per_km, N.night_wait_per_minute]; ex2.textContent = 'مثال 5 كم: نهار ' + money(one(a[0], a[1], a[2], 0)) + '، ومع 5 دقايق ' + (N.mode.value === 'wait' ? 'وقوف ' : 'مشوار ') + money(one(a[0], a[1], a[2], 5)) + (N.night_on.checked ? ' · ليل ' + money(one(b[0], b[1], b[2], 0)) + '، ومعها ' + money(one(b[0], b[1], b[2], 5)) : ' · الليل مطفي'); };
+      body.addEventListener('input', show2); body.addEventListener('change', show2); show2();
     }
     h('h3', 'العمولة والدعم');
     h('label', 'عمولة التطبيق من كل رحلة (%) — بتنسجل على محفظة الكابتن لحالها آخر كل رحلة', 'f');
@@ -731,6 +741,7 @@ var PAGES = {
     var msg = h('div', '', null); msg.id = 'msg';
     var save = h('button', 'حفظ', 'p');
     save.onclick = async function () {
+      if (N && N.night_on.checked && (!N.night_from.value || !N.night_to.value || N.night_from.value === N.night_to.value || !N.night_opening_fee.value || !N.night_per_km.value || !N.night_wait_per_minute.value)) return alert('عبّي ساعات الليل وأسعاره الثلاثة، أو طفّي تعرفة الليل');
       if (!(await ylAsk('أكيد؟ الأسعار الجديدة بتنطبق على كل الطلبات الجاية'))) return;
       save.disabled = true;
       var n = function (k) { return Number(F[k].value); };
@@ -740,7 +751,7 @@ var PAGES = {
         p_commission_percent: Number(pct.value) || 0, p_support_phone: ph.value.trim()
       });
       var nv = function (k) { var v = N[k].value.trim(); return v === '' ? null : v; };
-      if (!r.error && N.night_from) r = await sb.rpc('admin_set_night', { p_from: nv('night_from'), p_to: nv('night_to'), p_opening_fee: nv('night_opening_fee'), p_per_km: nv('night_per_km'), p_wait_per_minute: nv('night_wait_per_minute') });
+      if (!r.error && N) r = await sb.rpc('admin_set_night', { p_on: N.night_on.checked, p_from: nv('night_from'), p_to: nv('night_to'), p_opening_fee: nv('night_opening_fee'), p_per_km: nv('night_per_km'), p_wait_per_minute: nv('night_wait_per_minute'), p_time_mode: N.mode.value });
       if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Math.max(0, Number(wl.value) || 0) });
       save.disabled = false;
       msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط (لازم موجب، والعمولة أقل من 50%)' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');

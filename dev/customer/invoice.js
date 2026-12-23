@@ -39,12 +39,13 @@
     var bd = el(k, 'div', 'bd'), pts = [[T('من', 'From'), x.pickup_name], [T('إلى', 'To'), x.dest_name]].filter(function (p) { return p[1]; });
     if (pts.length) { var rt = el(bd, 'div', 'rt' + (pts.length > 1 ? ' two' : '')); pts.forEach(function (p) { var q = el(rt, 'p'); el(q, 'span', '', p[0]); q.appendChild(document.createTextNode(p[1])); }); }
     var ls = el(bd, 'div'), b = x.bill, calc = [];
+    if (b && b.night) calc.push([T('التعرفة', 'Tariff'), T('🌙 ليلية', '🌙 Night')]);
     if (b && b.by === 'km') { // نفس حسبة السيرفر
       var pk = Math.max(0, b.km - b.free), sum = Number(x.total);
       if (sum > +b.min + .001 || +b.open >= +b.min) {
-        calc.push([T('فتحة، مع أول ' + +b.free + ' كم', 'Opening, first ' + +b.free + ' km'), rrMoney(+b.open)]);
+        calc.push([+b.free > 0 ? T('فتحة، مع أول ' + +b.free + ' كم', 'Opening, first ' + +b.free + ' km') : T('فتحة العداد', 'Opening fare'), rrMoney(+b.open)]);
         if (pk > 0) calc.push([(Math.round(pk * 100) / 100).toFixed(2) + T(' كم × ', ' km × ') + rrMoney(+b.per), rrMoney(sum - b.open - (+b.time || 0))]);
-        if (+b.time > 0) calc.push([T('أجرة الوقت', 'Time fare'), rrMoney(+b.time)]);
+        if (+b.time > 0) calc.push([b.mode === 'wait' ? T('وقوف ' + (+b.mins).toFixed(1) + ' د', 'Stopped ' + (+b.mins).toFixed(1) + ' min') : T('أجرة الوقت', 'Time fare'), rrMoney(+b.time)]);
       } else calc.push([T('أقل أجرة', 'Minimum fare'), rrMoney(+b.min)]);
     } else if (b) calc.push([T('ملاحظة', 'Note'), b.by === 'quoted' ? T('الموقع انقطع بالطريق، فالأجرة هي السعر اللي شفته وقت الطلب', 'GPS was lost on the way, so you pay the price shown when you ordered') : T('الموقع انقطع بالطريق، فالمسافة تقريبية', 'GPS was lost on the way, so the distance is approximate')]);
     [[T('المسافة', 'Distance'), Number(x.km) > 0 && !(b && b.by === 'quoted') ? (Math.round(x.km * 100) / 100).toFixed(2) + T(' كم', ' km') : '']].concat(calc, [[T('الوقت', 'Time'), x.min != null ? mins(x.min) : ''], [T('الكابتن', 'Captain'), String(x.name || '').replace(/^\s*(ال)?كابتن\s*/, '').trim()], [T('السيارة', 'Car'), x.car]]).forEach(function (p) { if (p[1]) { var l = el(ls, 'div', 'ln'); el(l, 'span', '', p[0]); el(l, 'span', '', p[1]); } });
