@@ -298,9 +298,11 @@ window.rideHome = async function (sb, driver) {
       if (onRoad && sentPt && kmTo(sentPt, me) * 1000 < Math.max(15, Math.min(meAcc * 1.5, 60))) pt = sentPt; else sentPt = pt = me.slice();
     } else sentPt = null;
     lastSent = Date.now();
-    if (document.hidden && curTrip && window.capBgSend) return sb.auth.getSession().then(function (r) {
-      return capBgSend(SUPABASE_URL, SUPABASE_KEY, r.data.session.access_token, { p_lat: pt[0], p_lng: pt[1] });
-    }).then(function (ok) { if (!ok) return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }); }).then(function () {}, function () {});
+    if (document.hidden && curTrip && window.capBgSend) {
+      var bgSend = function (r) { var ss = r && r.data && r.data.session; return ss ? capBgSend(SUPABASE_URL, SUPABASE_KEY, ss.access_token, { p_lat: pt[0], p_lng: pt[1] }) : false; };
+      return sb.auth.getSession().then(bgSend).then(function (ok) { return ok === 401 ? sb.auth.refreshSession().then(bgSend) : ok; }).catch(function () { return false; })
+        .then(function (ok) { if (ok !== true) return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }); }).then(function () {}, function () {});
+    }
     return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () {}, function () {});
   }
 
@@ -909,6 +911,8 @@ window.rideHome = async function (sb, driver) {
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
   window.capGot = gotPos;
+  window.capBgEnded = function () { refresh(); };
+  window.capBgFresh = function () { sb.auth.getSession().then(function (r) { var ss = r.data && r.data.session; if (ss && ss.expires_at * 1000 - Date.now() < 50 * 60000) return sb.auth.refreshSession(); }).catch(function () {}); };
   // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
   window.capPosAge = function () {
     if (!lastPos) return Infinity;
