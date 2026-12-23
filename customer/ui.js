@@ -206,6 +206,9 @@
   // الزبون رفض إذن الموقع (أو ما قدرنا نجيبه): شرح بسيط + يحدد مكانه بإيده
   var helpShown=false;
   function locationHelp(denied){
+    // منستنى لنعرف إذا في رحلة شغّالة (لحد 6 ثواني)، ووقت الرحلة ما منغطيها
+    if(window.activeRide===true)return;
+    if(window.activeRide==null&&(locationHelp.n=(locationHelp.n||0)+1)<13){setTimeout(function(){locationHelp(denied)},500);return}
     if(helpShown||!window.ylSheet||window.pickupLatLng)return;var lg=document.getElementById('ab');if(lg&&lg.getClientRects().length){setTimeout(function(){locationHelp(denied)},1500);return}helpShown=true;
     var s=ylSheet(denied?'الموقع مسكّر':'ما قدرنا نلاقي موقعك');
     var p=document.createElement('p');p.style.cssText='margin:0 0 12px;font:600 15px Cairo,sans-serif;color:var(--muted);white-space:pre-line';
@@ -428,7 +431,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.51').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.52').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });

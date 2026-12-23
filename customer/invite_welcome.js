@@ -18,6 +18,8 @@
     // نجيب النص من app_config
     var t = await sb.from('app_config').select('value').eq('key', 'invite_text').maybeSingle();
     var intro = (t.data && t.data.value) || 'ابعت كودك لأصحابك واستفيدوا مع بعض من RooRide.';
+    var a = await sb.rpc('my_ride');
+    if (a.error || window.activeRide === true || (a.data && /^(pending|accepted|coming|arrived|started)$/.test(a.data.status))) return;
     show(u.id, intro);
   }
   function mark(uid) { try { localStorage.setItem(keyFor(uid), '1'); } catch (e) {} shown = true; }
