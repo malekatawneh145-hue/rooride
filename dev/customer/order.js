@@ -50,9 +50,9 @@
    if(!u)return {error:'سجّل دخول أول'};
    if(!(await myCustomer(u)))return {error:'لازم رقم موبايلك لنفعّل الكود'};
    var r=await T(sb.rpc('use_invite',{p_code:code}));
-   if(!r.error)return {code:r.data};
-   var m=r.error.message||'';
-   return {invalid:/invalid/.test(m),error:/invalid/.test(m)?'الكود مش صحيح':/own/.test(m)?'هاد كودك إنت':/used/.test(m)?'استعملت كود دعوة من قبل':/not_new/.test(m)?'الكود بس للحسابات الجديدة':/limit/.test(m)?'هالكود استعمل كثير اليوم، جرّب بكرا':'ما زبط، جرّب كمان مرة'};
+   if(!r.error&&r.data)return {code:r.data};
+   var m=r.error?r.error.message||'':'invite_invalid';
+   return {invalid:/invalid/.test(m),error:/invalid/.test(m)?'الكود مش صحيح':/too_many/.test(m)?'جرّبت أكواد كتير، استنى ساعة وجرّب':/own/.test(m)?'هاد كودك إنت':/used/.test(m)?'استعملت كود دعوة من قبل':/not_new/.test(m)?'الكود بس للحسابات الجديدة':/limit/.test(m)?'هالكود استعمل كثير اليوم، جرّب بكرا':'ما زبط، جرّب كمان مرة'};
   }catch(e){return {error:/timeout|fetch|network|load failed/i.test(e.message||'')?'ما في نت. شغّل النت وجرّب كمان مرة':'ما زبط، جرّب كمان مرة'}}
  };
  btn.onclick=async function(){

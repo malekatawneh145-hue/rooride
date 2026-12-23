@@ -301,7 +301,7 @@
         };
         $('#cmAp').onclick = async function () {
           var r = await sb().rpc('apply_invite_code', { code: $('#cmC').value.trim() });
-          var m = { ok: 'تم! أضيف الرصيد لمحفظتك', invalid_code: 'الرمز غير صحيح', own_code: 'هذا رمزك أنت', already_used: 'استخدمت رمز دعوة من قبل', not_captain: 'الرمز بيشتغل بعد ما توافق الإدارة على حسابك', limit: 'هالرمز استُخدم كتير اليوم، جرّب بكرا' };
+          var m = { ok: 'تم! أضيف الرصيد لمحفظتك', invalid_code: 'الرمز غير صحيح', too_many: 'جرّبت أكواد كتير، استنى ساعة وجرّب', own_code: 'هذا رمزك أنت', already_used: 'استخدمت رمز دعوة من قبل', not_captain: 'الرمز بيشتغل بعد ما توافق الإدارة على حسابك', limit: 'هالرمز استُخدم كتير اليوم، جرّب بكرا' };
           say(r.error ? (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة') : (m[r.data] || r.data)); load();
         };
       },
