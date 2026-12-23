@@ -75,20 +75,27 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.45' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.46' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   var NEXT = { coming: 'arrived', arrived: 'started', started: 'finished' };
   function queue() { return lsGet('rr_cap_q') || []; }
+  // netOff: الانقطاع بسبب النت (مش السيرفر رفض). بس هاد بيرجع لحاله، وبين محاولة والثانية وقت بيزيد لحد دقيقة
+  var netOff = false, srvNo = '', backAt = 0, backGap = 4000;
   function net(ok) {
     if (window.ylNet) ylNet(ok);
     if (!map || !online || curTrip) return;
-    if (!ok && srvOn !== false) { srvOn = false; paintOnline(); if (!queue().length) { shown = 'off'; var p = q('rpanel'); p.innerHTML = ''; clearRoute(); state(p, 'ما في اتصال', 'النت ضعيف أو مقطوع. ما رح توصلك طلبات لحد ما يرجع.', 1); } }
-    else if (ok && srvOn === false && Date.now() - backAt > 4000) { backAt = Date.now(); goOnline(); }
+    if (!ok) {
+      netOff = true;
+      if (srvOn !== false) { srvOn = false; srvNo = ''; paintOnline(); if (!queue().length) { shown = 'off'; var p = q('rpanel'); p.innerHTML = ''; clearRoute(); offState(p); } }
+    } else if (netOff && srvOn === false && Date.now() - backAt > backGap) { netOff = false; backAt = Date.now(); backGap = Math.min(backGap * 2, 60000); goOnline(); }
   }
-  var backAt = 0;
+  function offState(p) {
+    if (srvNo) state(p, /wallet_low/.test(srvNo) ? 'رصيدك خلص' : 'السيرفر ما قبل الاتصال', /wallet_low/.test(srvNo) ? 'اشحن محفظتك لترجع تستلم طلبات.' : 'اضغط الزر تحت وجرّب كمان مرة. إذا ضل هيك، تواصل مع خدمة العملاء.', 1);
+    else state(p, 'ما في اتصال', 'النت ضعيف أو مقطوع. ما رح توصلك طلبات لحد ما يرجع.', 1);
+  }
   window.addEventListener('offline', function () { if (alive) net(false); });
   var flushing = false;
   async function flush() {
@@ -123,7 +130,10 @@ window.rideHome = async function (sb, driver) {
   var srvOn = null;
   function goOnline() {
     function done(ok) { var ch = (srvOn === false) !== !ok; srvOn = ok; paintOnline(); if (ch && map) { shown = null; refresh(); } }
-    return sb.rpc('set_my_online', { p_online: online }).then(function (r) { done(!r.error); }, function () { done(false); });
+    return sb.rpc('set_my_online', { p_online: online }).then(function (r) { return r.error; }, function (e) { return e || { message: 'network' }; }).then(function (e) {
+      if (!e) backGap = 4000; else if (isNet(e)) netOff = true; else netOff = false;
+      srvNo = e && !isNet(e) ? String(e.message || 'error') : ''; done(!e);
+    });
   }
   function paintOnline() {
     var b = q('ronline'), bad = online && srvOn === false && !(window.capGpsOff && capGpsOff()); // الموقع مطفي: زر الموقع لحاله، بلا زر النت
@@ -167,7 +177,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.45' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.46' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -596,7 +606,7 @@ window.rideHome = async function (sb, driver) {
     p.innerHTML = '';
     clearRoute();
     if (list.length) add(p, 'b', 'طلبات قريبة منك (' + list.length + ')', 'rh');
-    else if (srvOn === false) state(p, 'ما في اتصال', 'النت ضعيف أو مقطوع. ما رح توصلك طلبات لحد ما يرجع.', 1);
+    else if (srvOn === false) offState(p);
     else if (me) state(p, 'إنت متصل', 'بانتظار طلبات قريبة، ورح يرن أول ما يجيك طلب.');
     else if (capGpsState() === 'weak') {
       state(p, 'إشارة الموقع ضعيفة', 'موقعك شغّال بس ما عم يلقط. اطلع لمكان مكشوف أو قرّب من الشباك.', 1);

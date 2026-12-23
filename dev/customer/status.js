@@ -199,6 +199,7 @@
     if(r.data&&/^(pending|coming|arrived|started)$/.test(r.data.status)&&me)localStorage.setItem('rr_ride',JSON.stringify({u:me,at:Date.now(),x:r.data}));else localStorage.removeItem('rr_ride');
    }catch(e){}
    if(!r.data){
+    if(window.activeRide==null)window.activeRide=false;
     if(seen){seen=null;lastStatus=null;cur=null;window.activeRide=false;window._ylCardSig=null;clearInterval(timerH);go.disabled=false;cancel.style.display='none';card.innerHTML='';showCar({});document.body.classList.remove('ride-on');document.getElementById('msg').textContent='';}
     return;
    }

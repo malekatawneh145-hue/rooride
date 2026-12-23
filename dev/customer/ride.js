@@ -1,5 +1,6 @@
 (function(){
-var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km){var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} if(typeof sb!=="undefined"){sb.from("fare_settings").select("*").eq("id",1).single().then(function(r){if(r.data)FARE=r.data;});}
+var FARE={opening_fee:0.5,min_fare:1,free_km:1,per_km:0.3}; function calcFare(km){var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} if(typeof sb!=="undefined"){sb.from("fare_settings").select("*").eq("id",1).single().then(function(r){if(r.data&&!FARE.now)window.FARE=FARE=r.data;});}
+ (function now(){if(typeof sb==="undefined")return;sb.rpc("fare_now").then(function(r){var d=r.data;if(r.error||!d||d.open==null)return;window.FARE=FARE={now:1,opening_fee:+d.open,min_fare:+d.min,free_km:+d.free,per_km:+d.km};setTimeout(now,120000)},function(){})})();
  var info=document.createElement('div');
  info.id='ylInfo';
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);

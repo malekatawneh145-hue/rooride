@@ -713,6 +713,13 @@ var PAGES = {
       ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(base + wait) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
     }
     Object.keys(F).forEach(function (k) { F[k].oninput = example; }); example();
+    var N = {};
+    if ('night_from' in fs) {
+      h('h3', 'أسعار الليل (فاضي = نفس سعر النهار طول اليوم)');
+      [['night_from', 'الليل بيبدأ الساعة', 'time'], ['night_to', 'وبيخلص الساعة', 'time'], ['night_opening_fee', 'فتحة العداد بالليل'], ['night_per_km', 'سعر الكيلو بالليل'], ['night_wait_per_minute', 'سعر الدقيقة بالليل']].forEach(function (x) {
+        h('label', x[1], 'f'); var i = h('input'); i.type = x[2] || 'number'; if (!x[2]) { i.min = 0; i.step = 'any'; } i.value = fs[x[0]] != null ? String(fs[x[0]]).slice(0, x[2] ? 5 : 12) : ''; N[x[0]] = i;
+      });
+    }
     h('h3', 'العمولة والدعم');
     h('label', 'عمولة التطبيق من كل رحلة (%) — بتنسجل على محفظة الكابتن لحالها آخر كل رحلة', 'f');
     var pct = h('input'); pct.type = 'number'; pct.min = 0; pct.max = 50; pct.value = c.commission_percent || 0;
@@ -732,6 +739,8 @@ var PAGES = {
         p_wait_free_minutes: n('wait_free_minutes'), p_wait_per_minute: n('wait_per_minute'),
         p_commission_percent: Number(pct.value) || 0, p_support_phone: ph.value.trim()
       });
+      var nv = function (k) { var v = N[k].value.trim(); return v === '' ? null : v; };
+      if (!r.error && N.night_from) r = await sb.rpc('admin_set_night', { p_from: nv('night_from'), p_to: nv('night_to'), p_opening_fee: nv('night_opening_fee'), p_per_km: nv('night_per_km'), p_wait_per_minute: nv('night_wait_per_minute') });
       if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Math.max(0, Number(wl.value) || 0) });
       save.disabled = false;
       msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط (لازم موجب، والعمولة أقل من 50%)' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');
