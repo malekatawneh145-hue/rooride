@@ -74,7 +74,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.63' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.64' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -159,7 +159,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.63' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.64' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -214,7 +214,7 @@ window.rideHome = async function (sb, driver) {
   // سيارة من فوق (نفس رسمة تطبيق الزبون، بالأخضر)
   var CAR = '<svg width="24" height="42" viewBox="0 0 24 42"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.6q2-1.8 4-1.9M18 5.6q-2-1.8-4-1.9" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.5 13C6 9 18 9 18.5 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.5" y="19.5" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.5 30h11l.7 4C18 36 6 36 5.8 34z" fill="#E6E6E2"/></svg>';
   // اتجاه السيارة على الخريطة
-  var gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
+  var dirPt = null, gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
   function turn(h) {
     if (!meMark) return;
     // من أقرب جهة (من 350 لـ 10 بتلف 20 درجة، مش 340)
@@ -240,6 +240,7 @@ window.rideHome = async function (sb, driver) {
     // تنعيم: الحساس بيرجف
     var x = Math.cos(h * Math.PI / 180), y = Math.sin(h * Math.PI / 180);
     cmp = cmp ? [cmp[0] * .8 + x * .2, cmp[1] * .8 + y * .2] : [x, y];
+    if (gpsDirAt && curTrip) return; // برحلة: الاتجاه من المشي بس، والواقف بيضل على آخر اتجاه
     var now = Date.now(); if (now - cmpAt < 200 || now - gpsDirAt < 5000) return;
     h = (Math.atan2(cmp[1], cmp[0]) * 180 / Math.PI + 360) % 360;
     if (dirNow != null && Math.abs(((h - dirNow) % 360 + 540) % 360 - 180) < 4) return;
@@ -259,7 +260,12 @@ window.rideHome = async function (sb, driver) {
       if (follow) map.ease({ center: me });
       // ماشي: الاتجاه من الـ GPS (أدق). واقف: من بوصلة الموبايل
       var hd = p.coords.heading;
-      if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); turn(hd); }
+      if (hd != null && !isNaN(hd) && p.coords.speed > 1.5) { gpsDirAt = Date.now(); dirPt = me; turn(hd); }
+      else if (!dirPt) dirPt = me;
+      else if (p.coords.speed == null || hd == null || isNaN(hd)) { // الموبايل ما أعطى اتجاه: من آخر مكان للجديد
+        var dy = (me[0] - dirPt[0]) * 111320, dx = (me[1] - dirPt[1]) * 111320 * Math.cos(me[0] * Math.PI / 180), dd = Math.hypot(dx, dy);
+        if (dd >= Math.max(12, Math.min(meAcc, 40))) { gpsDirAt = Date.now(); dirPt = me; turn((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360); }
+      }
       if (first) { map.setView(me, 15); shown = null; refresh(); }
       sendLoc(10000);
   });
