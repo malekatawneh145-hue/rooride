@@ -1,7 +1,7 @@
 // شاشة نهاية الرحلة عند الكابتن: نفس فاتورة الزبون، بتفاصيل الكابتن. finalBill بـ ride.js بيناديها
 (function () {
-  var EN = window.ylLang === 'en';
-  function T(a, e) { return EN ? e : a; }
+  function en() { return window.ylLang === 'en'; } // اللغة بتتحدد بعد هالملف
+  function T(a, e) { return en() ? e : a; }
   var st = document.createElement('style');
   st.textContent = '#capBill{--r:#CE1126;--bg:#F3F3F0;--cd:#fff;--tx:#161716;--mu:#63635F;--ln:#DEDED9;position:fixed;inset:0;z-index:2147480000;background:var(--bg);color:var(--tx);overflow:auto;font-family:Cairo,sans-serif;outline:0}'
     + 'html.yl-dark #capBill{--bg:#101111;--cd:#1F2020;--tx:#F4F4F2;--mu:#B4B4AF;--ln:#3A3B3B}'
@@ -18,14 +18,14 @@
     + '#capBill [hidden]{display:none}#capBill .ls{margin-top:16px}#capBill .ln:first-child{margin-top:0}';
   document.head.appendChild(st);
   function el(p, t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; p.appendChild(e); return e; }
-  function mins(m) { return EN ? m + ' min' : window.fmtMin ? fmtMin(m) : m + ' دقيقة'; }
+  function mins(m) { return en() ? m + ' min' : window.fmtMin ? fmtMin(m) : m + ' دقيقة'; }
   function kmTxt(k) { return Number(k) > 0 ? (Math.round(k * 100) / 100).toFixed(2) + T(' كم', ' km') : ''; }
   // نفس رقم فاتورة الزبون
   function num(id, at) { var d = new Date(at || Date.now()), s; try { s = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Amman', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); } catch (e) { s = d.toISOString().slice(0, 10); } return 'RR-' + s.replace(/\D/g, '') + '-' + String(id || '').replace(/\W/g, '').slice(-6).toUpperCase(); }
   window.rrCapInvoice = function (price, promo, info) {
     info = info || {}; window._lastBill = price;
     var old = document.getElementById('capBill'); if (old) old.remove();
-    var w = document.createElement('div'); w.id = 'capBill'; w.dir = EN ? 'ltr' : 'rtl'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'capBillT');
+    var w = document.createElement('div'); w.id = 'capBill'; w.dir = en() ? 'ltr' : 'rtl'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'capBillT');
     var c = el(w, 'div', 'in'), k = el(c, 'div', 'tk'), hd = el(k, 'div', 'hd'), br = el(hd, 'div', 'br'), im = el(br, 'img'), bx = el(br, 'div'); im.src = 'icon-192.png'; im.alt = 'RooRide';
     el(bx, 'b', '', T('فاتورة المشوار', 'Trip bill')).id = 'capBillT'; var no = el(bx, 'bdi', '', num(info.trip)); no.dir = 'ltr';
     el(hd, 'div', 'lb', T('كاش من الزبون', 'Cash from the customer'));
