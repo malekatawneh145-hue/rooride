@@ -76,7 +76,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.69' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.74' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -178,7 +178,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.69' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.74' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -217,7 +217,7 @@ window.rideHome = async function (sb, driver) {
     setFollow(true); map.ease({ bearing: dirNow, center: me });
   };
   map.onRotate(function (user) {
-    if (user && near) goNear(false);
+    if (user && curTrip) goNear(false); // وبأول 4 ثواني كمان
     if (user && follow) setFollow(false); // لفّها أو حرّكها بإيده
     comp.firstChild.style.transform = 'rotate(' + -map.bearing() + 'deg)';
     paintDir(true);
@@ -1077,8 +1077,10 @@ function finalBill(price, promo, info) {
   bg.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:Cairo,sans-serif';
   var c = document.createElement('div');
   c.style.cssText = 'width:100%;max-width:380px;background:var(--card,#1B1C1C);color:var(--ink,#F5F5F3);border:1px solid var(--line,#303131);border-radius:22px;padding:22px 18px;text-align:center;max-height:100%;overflow:auto;box-sizing:border-box';
+  // نفس ألوان الشاشة (كانت بتاخد ألوان الصفحة القديمة الغامقة)
+  var sk = document.getElementById('ride'), cs = sk && getComputedStyle(sk); if (cs) ['--card', '--ink', '--line', '--muted'].forEach(function (v) { var x = cs.getPropertyValue(v); if (x) c.style.setProperty(v, x.trim()); });
   function row(k, v) { if (v == null || v === '') return; var r = document.createElement('div'); r.style.cssText = 'display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line,#303131);font-weight:700'; var a = document.createElement('span'); a.textContent = k; a.style.color = 'var(--muted,#A2A29E)'; var b = document.createElement('b'); b.textContent = v; r.append(a, b); c.appendChild(r); }
-  var ic = document.createElement('div'); ic.textContent = '✓'; ic.style.cssText = 'width:54px;height:54px;margin:0 auto 8px;border-radius:50%;background:rgba(18,161,80,.18);color:#3DDC84;display:grid;place-items:center;font:800 26px Cairo,sans-serif';
+  var ic = document.createElement('div'); ic.textContent = '✓'; ic.style.cssText = 'width:54px;height:54px;margin:0 auto 8px;border-radius:50%;background:rgba(18,161,80,.18);color:#0E9A52;display:grid;place-items:center;font:800 26px Cairo,sans-serif';
   var l = document.createElement('div'); l.textContent = 'المبلغ المطلوب من الزبون'; l.style.cssText = 'color:var(--muted,#A2A29E);font-weight:600';
   var n = document.createElement('div'); n.textContent = rrMoney(price); n.style.cssText = 'font:800 44px Cairo,sans-serif;margin:2px 0';
   var k = document.createElement('div'); k.textContent = 'كاش · بالدينار الأردني'; k.style.cssText = 'color:var(--muted,#A2A29E);margin-bottom:12px;font-weight:600';
