@@ -41,20 +41,23 @@
   }
   return c;
  }
+ // بدون نت getUser بترجّع فاضي، فما منقول "سجّل دخول"
+ async function who(){var g=await T(sb.auth.getUser());if(!g.data.user&&g.error&&/fetch|network|load failed|retryable/i.test((g.error.name||'')+' '+(g.error.message||'')))throw new Error('network');return g.data.user}
  // كود الدعوة: بيرجّع {code} (كود خصم الترحيب) أو {error:'نص للزبون', invalid:true إذا الكود مش كود دعوة}
  window.ylUseInvite=async function(code){
   try{
-   var u=(await T(sb.auth.getUser())).data.user;
+   var u=await who();
    if(!u)return {error:'سجّل دخول أول'};
    if(!(await myCustomer(u)))return {error:'لازم رقم موبايلك لنفعّل الكود'};
    var r=await T(sb.rpc('use_invite',{p_code:code}));
    if(!r.error)return {code:r.data};
    var m=r.error.message||'';
    return {invalid:/invalid/.test(m),error:/invalid/.test(m)?'الكود مش صحيح':/own/.test(m)?'هاد كودك إنت':/used/.test(m)?'استعملت كود دعوة من قبل':/not_new/.test(m)?'الكود بس للحسابات الجديدة':/limit/.test(m)?'هالكود استعمل كثير اليوم، جرّب بكرا':'ما زبط، جرّب كمان مرة'};
-  }catch(e){return {error:'ما زبط، جرّب كمان مرة'}}
+  }catch(e){return {error:/timeout|fetch|network|load failed/i.test(e.message||'')?'ما في نت. شغّل النت وجرّب كمان مرة':'ما زبط، جرّب كمان مرة'}}
  };
  btn.onclick=async function(){
   if(btn.disabled)return;
+  if(navigator.onLine===false)return say('ما في نت. شغّل النت واطلب كمان مرة');
   btn.disabled=true; // من أول كبسة (حتى وقت تحديد الموقع)
   if(window.ylAskNotify)ylAskNotify();
   var nod=window.noDestination===true,b=window.destLatLng;
@@ -71,7 +74,7 @@
    // أسماء الأماكن بتنجاب بنفس الوقت مع بيانات الزبون (كانوا ورا بعض، لحد 5 ثواني زيادة)
    var nm=function(v,x,d){return window.realPlaceName?T(realPlaceName(v,x.lat,x.lng),6000).catch(function(){return v||d}):Promise.resolve(v||d)};
    var names=Promise.all([nm(p&&p.value,from,'موقعي الحالي'),nod?'بدون وجهة':nm(q.value,to,'مكان ع الخريطة')]);
-   var u=(await T(sb.auth.getUser())).data.user;
+   var u=await who();
    if(!u)throw new Error('سجل دخول أول');
    var c=await myCustomer(u,function(on){btn.disabled=on;say(on?'عم نبعت الطلب...':'')});
    if(!c)return say('لازم رقم موبايل لتطلب سيارة');
