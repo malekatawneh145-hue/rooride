@@ -884,8 +884,11 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catc
 function walletPend() { try { return JSON.parse(localStorage.getItem('rr_adm_topup')); } catch (e) { return null; } }
 async function walletOp(x, v) {
   var q = walletPend(), K = 'rr_adm_topup';
-  if (q && !(q.c === x.captain_id && q.v === v) && !(await ylAsk('في عملية قبلها ما وصلنا ردها: ' + rrMoney(q.v) + ' لـ ' + q.n + '. لازم نتأكد منها أول، وما رح تنحسب مرتين. نتأكد هلأ؟'))) return;
-  if (!q) { q = { op: crypto.randomUUID(), c: x.captain_id, v: v, n: x.name || 'الكابتن' }; localStorage.setItem(K, JSON.stringify(q)); }
+  var pendName = q ? null : (x.name || 'الكابتن');
+  if (q && q.c !== x.captain_id) { var dr = await sb.from('drivers').select('name,first_name,phone').eq('captain_id', q.c).maybeSingle(); pendName = dr.data ? (dr.data.first_name || dr.data.name || ('كابتن ' + String(dr.data.phone || q.c).slice(0,4) + '…')) : 'كابتن غير معروف'; }
+  else if (q) pendName = x.name || 'الكابتن';
+  if (q && !(q.c === x.captain_id && q.v === v) && !(await ylAsk('في عملية قبلها ما وصلنا ردها: ' + rrMoney(q.v) + ' لـ ' + pendName + '. لازم نتأكد منها أول، وما رح تنحسب مرتين. نتأكد هلأ؟'))) return;
+  if (!q) { q = { op: crypto.randomUUID(), c: x.captain_id, v: v, n: pendName }; localStorage.setItem(K, JSON.stringify(q)); }
   var u; try { u = await sb.rpc('topup_charge', { p_op: q.op, p_captain: q.c, p_amount: q.v, p_note: null }); } catch (e) { u = { error: e }; }
   if (u.error) {
     var m = String(u.error.message || '');
@@ -894,7 +897,7 @@ async function walletOp(x, v) {
     return alert(/owner_only/.test(m) ? 'تعديل المحافظ بس لصاحب التطبيق، وبعد رمز التحقق' : /bad_amount/.test(m) ? 'المبلغ لازم يكون لحد 500 دينار، وبخانتين بعد الفاصلة' : 'ما زبطت العملية. حدّث الصفحة وجرّب كمان مرة.');
   }
   localStorage.removeItem(K);
-  if (u.data.dup) await alert('العملية (' + rrMoney(q.v) + ' لـ ' + q.n + ') كانت واصلة من أول مرة، وما انحسبت مرة ثانية. رصيده هلأ: ' + rrMoney(u.data.balance) + '. إذا دفعلك من جديد، اعمل عملية جديدة.');
-  else await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + q.n + '. رصيده هلأ: ' + rrMoney(u.data.balance));
+  if (u.data.dup) await alert('العملية (' + rrMoney(q.v) + ' لـ ' + pendName + ') كانت واصلة من أول مرة، وما انحسبت مرة ثانية. رصيده هلأ: ' + rrMoney(u.data.balance) + '. إذا دفعلك من جديد، اعمل عملية جديدة.');
+  else await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + pendName + '. رصيده هلأ: ' + rrMoney(u.data.balance));
   document.querySelector('nav button.on').click();
 }
