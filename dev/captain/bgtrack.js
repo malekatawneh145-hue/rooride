@@ -100,32 +100,36 @@
   // أرقام من الموبايل نفسه: كم موقع بعت، وحالة الخدمة والبطارية. الـAPK القديم ما فيه هالسؤال
   function ask2() { return BG.health ? Promise.race([Promise.resolve().then(function () { return BG.health(); }), new Promise(function (r) { setTimeout(r, 3000, null); })]).then(function (h) { return health = h || null; }, function () { return null; }) : Promise.resolve(null); }
   setInterval(function () { if (want && !ended && id != null) ask2().then(saverBar); }, 5000);
-  // توفير الطاقة شغّال بنص المشوار: شريط صغير، بيختفي لحاله. الأحمر (الموقع ما عم يوصل) أهم منه
+  // توفير الطاقة شغّال بنص المشوار: كرت صغير تحت زر القائمة، بيختفي لحاله. الأحمر (الموقع ما عم يوصل) أهم منه
   function saverBar() {
     var b = document.getElementById('rrBgSv'), y = want && !ended && health && health.saver && !document.getElementById('rrBgWarn');
     if (!y) { if (b) b.remove(); return; }
     if (b) return;
     b = document.createElement('button'); b.id = 'rrBgSv'; b.type = 'button'; b.textContent = tr('توفير الطاقة شغّال، وممكن ينقّص الكيلومترات. اضغط هون لتطفيه.');
-    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147480999;border:0;background:#FFF4DB;color:#5c4000;font:700 14px/1.5 Cairo,sans-serif;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px';
+    b.style.cssText = 'position:fixed;top:calc(66px + env(safe-area-inset-top));left:12px;right:12px;z-index:900;border:0;border-radius:14px;background:#FFF4DB;color:#5c4000;font:700 14px/1.5 Cairo,sans-serif;text-align:center;padding:9px 14px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
     b.onclick = function () { if (BG.openSaver) BG.openSaver(); };
     document.body.appendChild(b);
   }
   window.capBgHealth = function () { return health; };
   // البطارية المقيّدة ممكن توقّف الموقع والشاشة مطفية. مرة وحدة، ومش بنص المشوار
+  var saverOpen = false;
   async function battery(force) {
     var h = await ask2(); if (!h || h.free || !window.ylAsk || !force && (want || document.hidden || localStorage.getItem('rr_bg_bat'))) return false;
+    if (saverOpen) return false; saverOpen = true; // نافذة وحدة بكل مرة
     try { localStorage.setItem('rr_bg_bat', '1'); } catch (e) {}
-    var y = await ylAsk(tr(h.samsung ? 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. اختار "البطارية"\n3. اختار "غير مقيّدة"' : 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. ادخل على البطارية\n3. اسمح للتطبيق يشتغل بدون قيود'), tr('افتح الإعدادات'), tr('بعدين'));
-    if (y) BG.openSettings();
+    try { var y = await ylAsk(tr(h.samsung ? 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. اختار "البطارية"\n3. اختار "غير مقيّدة"' : 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. ادخل على البطارية\n3. اسمح للتطبيق يشتغل بدون قيود'), tr('افتح الإعدادات'), tr('بعدين'));
+    if (y) BG.openSettings(); } finally { saverOpen = false; }
     return true;
   }
   window.capBgBattery = battery;
   // توفير الطاقة ممكن يوقّف الموقع والتطبيق مخفي: منّبه الكابتن وهو متصل وقبل المشوار، مرة كل ما ينشغل. ما بيمنعه من الشغل
-  var saverTold = false, saverOpen = false;
+  var saverTold = false, endAt = 0;
   setInterval(function () {
-    if (want || document.hidden || saverOpen || !BG.health || ok() !== '1' || !window.capOnline || !window.ylAsk) return;
+    if (want) { endAt = Date.now(); return; }
+    if (Date.now() - endAt < 60000 || document.getElementById('capBill')) return; // الفاتورة والتقييم أول
+    if (document.hidden || saverOpen || !BG.health || ok() !== '1' || !window.capOnline || !window.ylAsk) return;
     ask2().then(async function (h) {
-      if (!h || want || saverOpen) return;
+      if (!h || want || saverOpen || document.getElementById('capBill')) return;
       if (!h.saver) { saverTold = false; return; }
       if (saverTold) return; saverTold = saverOpen = true;
       try { if (await ylAsk(tr('توفير الطاقة شغّال على موبايلك\n\nوهو شغّال ممكن يوقف الموقع وقت المشوار، والكيلومترات تنحسب ناقصة عليك. طفّيه قبل ما تستقبل طلبات.'), tr('افتح الإعدادات'), tr('بعدين')) && BG.openSaver) BG.openSaver(); } finally { saverOpen = false; }
