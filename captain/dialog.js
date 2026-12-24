@@ -54,23 +54,24 @@
   // زر الرجوع تبع الموبايل: بيسكّر آخر شي انفتح (نافذة، قائمة، صفحة، تبويب).
   // بالشاشة الرئيسية ما بيطلع من التطبيق من أول كبسة: "اكبس رجوع كمان مرة لتطلع"
   if (!window.Back) {
-    var stack = [], skip = 0, byBack = false, needGuard = false, gT = null;
+    var stack = [], skip = 0, byBack = false, needGuard = false, gT = null, pendBack = 0, bT = null;
     function guard() { needGuard = false; try { history.pushState({ ylRoot: 1 }, ''); } catch (e) {} }
+    function flushBack() { if (pendBack > 0) { var n = pendBack; pendBack = 0; bT = null; skip++; history.go(-n); } }
     window.Back = {
-      push: function (name, close) { if (needGuard) { clearTimeout(gT); guard(); } stack.push({ n: name, c: close }); history.pushState({ yl: 1 }, ''); },
+      push: function (name, close) { if (needGuard) { clearTimeout(gT); guard(); } if (pendBack > 0) { pendBack--; clearTimeout(bT); if (pendBack > 0) bT = setTimeout(flushBack, 0); } else { history.pushState({ yl: 1 }, ''); } stack.push({ n: name, c: close }); },
       swap: function (oldName, name, close) {
         for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === oldName) { stack[i] = { n: name, c: close }; return; }
         this.push(name, close);
       },
       pop: function (name) {
         if (byBack) return;
-        for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); skip++; history.back(); return; }
+        for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); pendBack++; clearTimeout(bT); bT = setTimeout(flushBack, 0); return; }
       },
       popAll: function (names) {
         if (byBack) return;
         var k = 0;
         names.forEach(function (name) { for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); k++; return; } });
-        if (k) { skip++; history.go(-k); }
+        if (k) { pendBack += k; clearTimeout(bT); bT = setTimeout(flushBack, 0); }
       },
       size: function () { return stack.length; }
     };
