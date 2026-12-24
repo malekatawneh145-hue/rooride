@@ -8,7 +8,7 @@
     [].slice.call(arguments, 2).flat().forEach(function (c) { if (c != null && c !== false) e.append(c); }); return e;
   }
   function toast(t) { clearTimeout(tt); toastEl.textContent = t; toastEl.className = 'on'; tt = setTimeout(function () { toastEl.className = ''; }, 3500); }
-  var E = { owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
+  var E = { min_topup: 'المبلغ أقل من الحد الأدنى للشحن', owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
   function isNet(e) { return /fetch|network|timeout|load failed|abort/i.test((e && e.message) || '') || !navigator.onLine; }
   function err(e) { var m = (e && e.message) || ''; for (var k in E) if (m.indexOf(k) > -1) return E[k]; return isNet(e) ? 'ما في اتصال. تأكد من النت.' : 'صار خطأ. جرّب مرة ثانية.'; }
   async function rpc(n, a) {
@@ -75,7 +75,7 @@
     var q = pend(); if (!q || q.op === op) return false;
     show(pendCard(), h('p', { className: 'mut', style: 'text-align:center' }, 'لازم نتأكد منها قبل أي شحن أو كود جديد.')); return true;
   }
-  var KNOWN = ['owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
+  var KNOWN = ['min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
   async function send(p, b, e) {
     if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
