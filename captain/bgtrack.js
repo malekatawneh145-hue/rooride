@@ -4,7 +4,7 @@
   var P = Capacitor.Plugins, BG = P.BackgroundGeolocation, HTTP = P.CapacitorHttp, KEY = 'rr_bg_ok';
   if (!BG) return;
   // id: المراقب الشغّال. want: في رحلة. bad: المراقب رجّع خطأ. last: آخر موقع وصل. chk: آخر سؤال للسيرفر عن الرحلة
-  var id = null, want = false, busy = false, again = 0, bad = false, since = 0, last = 0, chk = 0, ended = false, empty = 0, warned = false, cred = null, asking = null;
+  var id = null, want = false, busy = false, again = 0, bad = false, since = 0, last = 0, chk = 0, ended = false, empty = 0, warned = false, cred = null, asking = null, noteAt = 0;
   function tr(t) { return window.ylT ? ylT(t) : t; }
   function ok() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function setOk(y) { try { localStorage.setItem(KEY, y ? '1' : '0'); } catch (e) {} paint(); }
@@ -38,6 +38,7 @@
           if (err) { bad = true; warn(true); return later(10000); }
           if (!l || !want || ended) return;
           last = Date.now(); warn(false);
+          if (l.simulated && Date.now() - noteAt > 60000) { noteAt = Date.now(); if (window.capBgNote) capBgNote(); }
           if (window.capGot) capGot({ coords: { latitude: l.latitude, longitude: l.longitude, accuracy: l.accuracy, speed: l.speed, heading: l.bearing }, timestamp: l.time });
           alive();
         });

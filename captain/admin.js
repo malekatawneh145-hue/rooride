@@ -721,6 +721,11 @@ var PAGES = {
     h('label', 'وقّف الطلبات عن الكابتن لما رصيده يصير هالمبلغ أو أقل، لحد ما يشحن. فاضي = ما منوقّف حدا', 'f');
     var wl = h('input'); wl.type = 'number'; wl.min = 0; wl.step = 'any'; wl.dir = 'ltr';
     wl.value = c.wallet_stop || '';
+    var rvBox = h('div'), rvIn = null, rvOld = '';
+    sb.rpc('admin_review_settings').then(function (r) {
+      if (r.error || !r.data) return;
+      h('label', r.data.label, 'f', rvBox); rvIn = h('input', null, null, rvBox); rvIn.type = 'number'; rvIn.min = 1; rvIn.max = 100; rvIn.dir = 'ltr'; rvIn.value = rvOld = String(r.data.early_pct);
+    }, function () {});
     var msg = h('div', '', null); msg.id = 'msg';
     var save = h('button', 'حفظ', 'p');
     save.onclick = async function () {
@@ -732,6 +737,7 @@ var PAGES = {
         p_wait_free_minutes: n('wait_free_minutes'), p_wait_per_minute: n('wait_per_minute'),
         p_commission_percent: Number(pct.value) || 0, p_support_phone: ph.value.trim()
       });
+      if (!r.error && rvIn && rvIn.value.trim() !== rvOld) { r = await sb.rpc('admin_set_review', { p_early_pct: rvIn.value.trim() === '' ? null : Number(rvIn.value) }); if (!r.error) rvOld = rvIn.value.trim(); }
       if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Math.max(0, Number(wl.value) || 0) });
       save.disabled = false;
       msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط (لازم موجب، والعمولة أقل من 50%)' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');
@@ -762,6 +768,20 @@ function pump() {
   }).catch(function () {}).then(function () { setTimeout(function () { placeBusy = false; pump(); }, 1100); });
 }
 
+// ملاحظات السيرفر على الرحلات: منجمعهم بطلب واحد
+var revQ = [], revT = 0, revSum = null, revAt = 0;
+function revTrip(id, f) {
+  revQ.push([id, f]); clearTimeout(revT);
+  revT = setTimeout(function () {
+    var q = revQ; revQ = [];
+    sb.rpc('admin_trip_flags', { p_trips: q.map(function (x) { return x[0]; }) }).then(function (r) { if (!r.error && r.data) q.forEach(function (x) { if (r.data[x[0]]) x[1](r.data[x[0]]); }); }, function () {});
+  }, 30);
+}
+function revAll() {
+  if (!revSum || Date.now() - revAt > 30000) { revAt = Date.now(); revSum = sb.rpc('admin_flag_summary').then(function (r) { return !r.error && r.data || {}; }, function () { return {}; }); }
+  return revSum;
+}
+
 function orderCard(o, live) {
   var c = h('div', null, 'card');
   var top = h('div', null, 'row', c);
@@ -777,7 +797,8 @@ function orderCard(o, live) {
   }
   h('div', 'الزبون: ' + (o.customer || '-') + (live && o.customer_phone ? ' (' + o.customer_phone + ')' : '') +
     ' · الكابتن: ' + (o.driver || '-') + (live && o.driver_phone ? ' (' + o.driver_phone + ')' : '') + ' · ' + when(o.at), 'mut', c);
-  if (o.km_flag) h('div', '⚠️ قياس الكيلومترات ناقص أو غريب (النت أو الموقع كان مقطوع). راجع الطريق والسعر', 'mut', c).style.color = '#ffcf6b';
+  var fl = h('div', o.km_flag ? '⚠️ راجع الطريق والسعر: قياس المسافة ناقص أو غريب' : '', 'mut', c); fl.style.color = '#ffcf6b';
+  if (o.trip_id) revTrip(o.trip_id, function (a) { fl.textContent = '⚠️ ' + a.join(' + '); });
   if (o.cancel_reason) h('div', 'سبب الإلغاء: ' + o.cancel_reason, 'mut', c).style.color = '#ff9c9c';
   // رحلة علقانة: الإدارة بتقدر تنهيها أو تلغيها
   if (live && ['coming', 'arrived', 'started'].indexOf(o.status) > -1) {
@@ -802,6 +823,11 @@ async function driverCard(d, st, pct, parent) {
   h('div', 'الهاتف: ' + (d.phone || '-') + ' · السيارة: ' + (d.car_type || '-') + ' ' + (d.plate || ''), 'mut', box);
   if (st) h('div', 'رحلات: ' + st.trips + ' · دخل: ' + money(st.revenue) + ' · عمولة (' + pct + '%): ' + money(st.commission) +
     ' · تقييم: ' + (st.rating != null ? st.rating + ' ⭐' : '-') + ' · ' + (d.status === 'available' ? '🟢 متصل' : d.status === 'busy' ? '🟡 برحلة' : '⚫ غير متصل'), null, box);
+  var rv = h('div', '', null, box); rv.style.color = '#ffcf6b';
+  revAll().then(function (m) {
+    var x = m[d.id]; if (!x) return;
+    rv.textContent = [x.n ? '⚠️ ملاحظات آخر 30 يوم: ' + x.n + ' (' + x.kinds.map(function (k) { return k.label + ': ' + k.n; }).join('، ') + ')' : '', x.cancels ? 'لغى ' + x.cancels + (x.cancels_arrived ? '، منها ' + x.cancels_arrived + ' بعد ما وصل' : '') : ''].filter(Boolean).join(' · ');
+  });
   // تاريخ انتهاء الرخصة وأوراق السيارة (الكابتن بيتوقف لحاله لما تنتهي)
   var ex = h('div', null, 'row', box); ex.style.cssText = 'flex-wrap:wrap;gap:8px;margin:6px 0';
   [['license_expires', 'انتهاء الرخصة'], ['papers_expires', 'انتهاء أوراق السيارة']].forEach(function (f) {

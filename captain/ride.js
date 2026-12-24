@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.83' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.84' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -165,7 +165,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.83' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.84' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -978,6 +978,7 @@ window.rideHome = async function (sb, driver) {
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
   window.capGot = gotPos;
+  window.capBgNote = function () { sb.rpc('trip_note').then(function () {}, function () {}); };
   window.capBgEnded = function () { refresh(); };
   window.capBgFresh = function () { sb.auth.getSession().then(function (r) { var ss = r.data && r.data.session; if (ss && ss.expires_at * 1000 - Date.now() < 50 * 60000) return sb.auth.refreshSession(); }).catch(function () {}); };
   // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
