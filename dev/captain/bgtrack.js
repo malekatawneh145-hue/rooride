@@ -98,7 +98,7 @@
     var t = tr('الموقع وقت المشوار: ') + tr(state()); if (s.lastChild.textContent !== t) s.lastChild.textContent = t;
   }
   // أرقام من الموبايل نفسه: كم موقع بعت، وحالة الخدمة والبطارية. الـAPK القديم ما فيه هالسؤال
-  function ask2() { return BG.health ? Promise.resolve().then(function () { return BG.health(); }).then(function (h) { return health = h || null; }, function () { return null; }) : Promise.resolve(null); }
+  function ask2() { return BG.health ? Promise.race([Promise.resolve().then(function () { return BG.health(); }), new Promise(function (r) { setTimeout(r, 3000, null); })]).then(function (h) { return health = h || null; }, function () { return null; }) : Promise.resolve(null); }
   setInterval(function () { if (want && !ended && id != null) ask2(); }, 5000);
   window.capBgHealth = function () { return health; };
   // البطارية المقيّدة ممكن توقّف الموقع والشاشة مطفية. مرة وحدة، ومش بنص المشوار
@@ -110,6 +110,17 @@
     return true;
   }
   window.capBgBattery = battery;
+  // توفير الطاقة ممكن يوقّف الموقع والتطبيق مخفي: منّبه الكابتن وهو متصل وقبل المشوار، مرة كل ما ينشغل. ما بيمنعه من الشغل
+  var saverTold = false, saverOpen = false;
+  setInterval(function () {
+    if (want || document.hidden || saverOpen || !BG.health || ok() !== '1' || !window.capOnline || !window.ylAsk) return;
+    ask2().then(async function (h) {
+      if (!h || want || saverOpen) return;
+      if (!h.saver) { saverTold = false; return; }
+      if (saverTold) return; saverTold = saverOpen = true;
+      try { if (await ylAsk(tr('توفير الطاقة شغّال على موبايلك\n\nوهو شغّال ممكن يوقف الموقع وقت المشوار، والكيلومترات تنحسب ناقصة عليك. طفّيه قبل ما تستقبل طلبات.'), tr('افتح الإعدادات'), tr('بعدين')) && BG.openSaver) BG.openSaver(); } finally { saverOpen = false; }
+    });
+  }, 4000);
   setInterval(paint, 2000);
   var tries = 0, w = setInterval(function () {
     var n = document.querySelector('#cm nav'), it = n && n.querySelector('.item'); if (!it) { if (++tries > 240) clearInterval(w); return; }
