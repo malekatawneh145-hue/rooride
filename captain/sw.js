@@ -2,7 +2,9 @@
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
 var C='rrcap-v4';
 self.addEventListener('install',function(){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&(x.indexOf('rrcap-v')===0||x==='cap-v3')}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+// الاسم القديم cap-v3 مشترك مع تطبيق ثاني على نفس الدومين: منمسح ملفاتنا إحنا بس منه
+self.addEventListener('activate',function(e){e.waitUntil(caches.has('cap-v3').then(function(h){return h&&caches.open('cap-v3').then(function(c){return c.keys().then(function(k){return Promise.all(k.filter(function(r){return r.url.indexOf(self.registration.scope)===0}).map(function(r){return c.delete(r)}))})})}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('rrcap-v')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function save(r,res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}
 function cacheFirst(r){return caches.match(r).then(function(hit){return hit||fetch(r).then(function(res){return save(r,res)})})}
 function netFirst(r){
