@@ -726,7 +726,7 @@ var PAGES = {
     if ('night_on' in fs) {
       N = {};
       F.opening_fee.previousSibling.previousSibling.textContent = 'أسعار النهار';
-      F.wait_free_minutes.previousSibling.textContent = 'دقايق وقوف مجانية (ما بتنحسب)'; F.wait_per_minute.previousSibling.textContent = 'سعر دقيقة الوقوف';
+      F.wait_free_minutes.previousSibling.textContent = 'دقايق وقوف مجانية (ما بتنحسب)'; F.wait_per_minute.previousSibling.textContent = 'سعر الدقيقة';
       h('h3', '🌙 أسعار الليل');
       var ol = h('label', null, 'f'); N.night_on = document.createElement('input'); N.night_on.type = 'checkbox'; N.night_on.checked = !!fs.night_on; N.night_on.style.cssText = 'width:22px;height:22px;margin-inline-end:8px;vertical-align:middle'; ol.append(N.night_on, 'شغّل تعرفة الليل');
       [['night_from', 'الليل بيبدأ الساعة', 'time'], ['night_to', 'وبيخلص الساعة', 'time'], ['night_opening_fee', 'فتحة العداد بالليل'], ['night_per_km', 'سعر الكيلو بالليل'], ['night_wait_per_minute', 'سعر دقيقة الوقوف بالليل']].forEach(function (x) {
