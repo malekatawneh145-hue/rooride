@@ -301,7 +301,7 @@
           var ll=[+r.lat,+r.lon];
           if(activeInput){activeInput.value=parts[0];}
           if(activeInput===window._pickInput||activeInput.id==='dpick'){
-            window.setPick(ll);window._pickGps=null;
+            window.setPick(ll);
             if(window._pickInput)window._pickInput.value=parts[0];
             if(window.map)window.map.setView(ll,16);
             if(inDest&&$('dq'))$('dq').focus();
@@ -401,6 +401,7 @@
   function hideEditBar() { var b = document.getElementById('ylEditBar'); if (b) b.style.display = 'none'; }
 
   window.setPick=function(ll){
+    window._pickGps=null;
     if(!ll){
       if(pickM&&window.map){window.map.removeLayer(pickM);pickM=null;}
       window.pickupLatLng=null;

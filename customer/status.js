@@ -231,7 +231,7 @@
     var anc=document.getElementById('ylWeak');if(anc&&anc.parentNode)anc.parentNode.insertBefore(stl,anc.nextSibling);else stl=null;}
    if(stl)stl.style.display=stale?'block':'none';
    document.body.classList.toggle('ride-on',!done);
-   if(done){clearInterval(timerH);if(selfCancel||s==='finished')closeCx();if(s==='finished'&&window.setDest&&!window._ylTripReset){window._ylTripReset=x.order_id;setTimeout(function(){if(window._ylTripReset===x.order_id&&window.destLatLng){window.setDest(null);['q','dq'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=''})}},500);}}
+   if(done){clearInterval(timerH);if(selfCancel||s==='finished')closeCx();if(s==='finished'&&window.setDest&&window._ylTripReset!==x.order_id){window._ylTripReset=x.order_id;setTimeout(function(){if(window._ylTripReset===x.order_id){if(window.destLatLng){window.setDest(null);['q','dq'].forEach(function(i){var e=document.getElementById(i);if(e)e.value=''})}if(window.noDestination){window.noDestination=false;var mq=document.getElementById('q');if(mq&&/بدون/.test(mq.value))mq.value=''}}},500);}}
    else if(s!=='pending'||s!==lastStatus){
     // الكرت بينرسم بس إذا تغيّر شي فيه (مش موقع السيارة)، كان ينرسم كل 4 ثواني تحت إصبع الزبون
     var cs=JSON.stringify(x,function(k,v){if(k==='drv_lat'||k==='drv_lng')return v==null?v:Math.round(v*500)/500;return /_seen|seen_s|updated_at|path/.test(k)?undefined:v});
