@@ -500,7 +500,7 @@
           if (!(await ylAsk('أكيد بدك تحذف حسابك؟ حسابك بيتوقف هلأ ومنمسح معلوماتك خلال 30 يوم.'))) return;
           var x = await sb().rpc('request_account_deletion', { p_app: 'captain', p_reason: null });
           if (x.error) return say('ما زبط، جرّب كمان مرة');
-          var so;try{so=await sb().auth.signOut()}catch(e){so={error:e}} if(so&&so.error)try{await sb().auth.signOut({scope:'local'})}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} await ylMsg('انحذف حسابك.'); location.reload();
+          var so;try{so=await Promise.race([sb().auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} await ylMsg('انحذف حسابك.'); location.reload();
         };
       }
     };
@@ -517,7 +517,7 @@
     $('.logout').onclick = function () {
       setOpen(false);
       var old = Array.prototype.find.call(document.querySelectorAll('button'), function (b) { return !root.contains(b) && b.textContent.indexOf('تسجيل الخروج') > -1; });
-      if (old) old.click(); else { sb().auth.signOut().then(function(r){if(r&&r.error)return sb().auth.signOut({scope:'local'})},function(){return sb().auth.signOut({scope:'local'})}).catch(function(){}).then(function(){try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload()}); }
+      if (old) old.click(); else { Promise.race([sb().auth.signOut(),new Promise(function(r){setTimeout(r,5000)})]).then(function(r){if(!r||r.error)return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])},function(){return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}).catch(function(){}).then(function(){try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload()}); }
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 

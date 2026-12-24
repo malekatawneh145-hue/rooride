@@ -220,7 +220,7 @@ window.normJoPhone = function (v) {
       '<p id="msg" style="text-align:center"></p>' +
       '<button class="p" id="send">إرسال للمراجعة</button>' +
       '<button id="lo">تسجيل الخروج</button>');
-    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await sb.auth.signOut()}catch(e){so={error:e}} if(so&&so.error)try{await sb.auth.signOut({scope:'local'})}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
+    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
     $('send').onclick = async function () {
       if (!$('f1').files[0] || !$('f2').files[0] || !$('f3').files[0]) {
         $('msg').textContent = 'لازم ترفع الصور الثلاث';
@@ -272,7 +272,7 @@ window.normJoPhone = function (v) {
     view(title,
       '<p style="text-align:center;line-height:1.8;color:' + color + '">' + text + '</p>' +
       '<button id="lo">تسجيل الخروج</button>');
-    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await sb.auth.signOut()}catch(e){so={error:e}} if(so&&so.error)try{await sb.auth.signOut({scope:'local'})}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
+    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)

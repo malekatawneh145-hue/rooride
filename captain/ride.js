@@ -178,11 +178,13 @@ window.rideHome = async function (sb, driver) {
   };
 
   q('rout').onclick = async function () {
-    await sb.rpc('set_my_online', { p_online: false });
-    if (window.ylPushOff) await ylPushOff();
+    try { await Promise.race([sb.rpc('set_my_online', { p_online: false }), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
+    try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
     alive = false;
     clearInterval(timer);
-    await sb.auth.signOut();
+    var so; try { so = await Promise.race([sb.auth.signOut(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){ so={error:e}; }
+    if(!so||so.error) try { await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(function(r){setTimeout(r,3000)})]); } catch(e2){}
+    try { localStorage.removeItem('rr-captain-auth'); } catch(e){}
     location.reload();
   };
 
