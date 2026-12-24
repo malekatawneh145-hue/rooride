@@ -1,41 +1,58 @@
 # ربط rooridejo.com بـ Cloudflare Pages
 
-**مهم**: GitHub Pages يضل شغّال جنب الجديد. ما في تحويل. الناس بتنتقل مع APK جديد على مهلها.
+**مهم**: GitHub Pages يضل شغّال جنبه. ما في تحويل. الناس بتنتقل مع APK جديد.
 
 ## الخطوة 1: ربط GitHub بـ Cloudflare
 
 1. افتح https://dash.cloudflare.com ← اختار حساب rooridejo.com
 2. من الجانب: **Workers & Pages** ← **Create** ← **Pages** ← **Connect to Git**
 3. اختار **GitHub** ← سجّل دخول
-4. اضغط **Only select repositories** ← اختار **rooride** بس ← **Install & Authorize**
+4. **مهم جداً**: اضغط **Only select repositories** ← اختار **rooride** بس ← **Install & Authorize**
 
-## الخطوة 2: إعدادات المشروع
+## الخطوة 2: المشروع الأول — الموقع الرئيسي (rooridejo.com)
 
 - **Project name**: `rooride`
 - **Production branch**: `main`
 - **Build command**: `bash cf/build.sh`
 - **Build output directory**: `cf/out`
+- **قبل ما تكبس Save**: إذا في خيار Preview deployments ← اختار **None**
 - اضغط **Save and Deploy**
+- بعد الإنشاء: **Settings → Builds & deployments → Preview deployments** ← تأكد إنها **None**
 
-## الخطوة 3: إعدادات بعد الإنشاء
+### Custom domain للمشروع الأول:
+1. **Custom domains** ← أضف: `rooridejo.com`
+2. Cloudflare بيضيف سجل DNS تلقائياً
 
-1. **Settings → Builds & deployments → Preview deployments** ← اختار **None** (أطفيها)
-2. **Custom domains** ← أضف:
-   - `rooridejo.com`
-   - `www.rooridejo.com`
+### www → تحويل للجذر:
+1. بـ Cloudflare ← **Rules** ← **Redirect Rules** ← أضف قاعدة:
+   - **When**: Hostname equals `www.rooridejo.com`
+   - **Then**: Dynamic redirect → `https://rooridejo.com${http.request.uri.path}`
+   - Status: 301
+2. بـ **DNS**: أضف سجل AAAA على `www` بقيمة `100::` (Proxied) — لازم يكون في سجل حتى القاعدة تشتغل
 
-## الخطوة 4: سجلات DNS (Porkbun)
+## الخطوة 3: المشروع الثاني — الإدارة والشحن (admin.rooridejo.com)
 
-**قبل ربط الجذر** لازم تشيل السجلات المتعارضة:
+- **Project name**: `rooride-admin`
+- **Production branch**: `main`
+- **Build command**: `CF_SITE=admin bash cf/build.sh`
+- **Build output directory**: `cf/out`
+- **Preview deployments**: **None**
+- **Custom domains** ← أضف: `admin.rooridejo.com`
 
-1. افتح https://porkbun.com ← Domain Management ← rooridejo.com ← DNS
-2. **احذف** إذا موجود:
-   - أي سجل A أو AAAA على @ (الجذر)
-   - أي سجل A أو AAAA على www
-   - أي سجل CNAME على * (wildcard)
-3. **ما تحذف** سجلات NS (Cloudflare nameservers)
+## الخطوة 4: سجلات DNS
 
-Cloudflare بيضيف السجلات الصح تلقائياً لما تربط Custom domain.
+**السجلات بتتعدّل بـ Cloudflare (مش Porkbun)** — الـ nameservers عند Cloudflare.
+
+**قبل أي تعديل:**
+1. روح على Cloudflare ← **DNS** ← **Records**
+2. صوّر كل السجلات الموجودة (screenshot) — خصوصاً MX وTXT
+3. **ما تحذف** سجلات MX (للإيميل) أو TXT (للتحقق) بدون ما تتأكد إنها مش مستعملة
+
+**سجلات بتتعارض مع Custom domain** (احذفها إذا موجودة):
+- أي سجل A أو AAAA على `@` (الجذر) — بيتعارض مع CF Pages
+- أي سجل CNAME على `*` (wildcard)
+
+Cloudflare Pages بيضيف السجلات الصح تلقائياً لما تربط Custom domain.
 
 ## الخطوة 5: Supabase — إضافة روابط
 
@@ -43,17 +60,19 @@ Cloudflare بيضيف السجلات الصح تلقائياً لما تربط C
 2. بـ **Redirect URLs** ← **أضف** (ما تشيل القديم):
    - `https://rooridejo.com/customer/**`
    - `https://rooridejo.com/captain/**`
-3. **Site URL** ← **ما تلمسه هلأ** (بيتغير بس بعد ما كل شي يشتغل)
+   - `https://admin.rooridejo.com/**`
+3. **Site URL** ← **ما تلمسه** (بيتغير بس بعد ما كل شي يشتغل ويتأكد)
 
 ## الرجوع
 
-1. **شيل Custom domain** من Cloudflare Pages ← الموقع بيرجع يشتغل من GitHub Pages بس
-2. **شيل Redirect URLs** الجديدة من Supabase إذا مش محتاجهم
-3. ما في داعي تشيل مشروع Cloudflare ولا سجلات DNS
+1. **شيل Custom domain** من كل مشروع CF Pages ← الموقع بيرجع يشتغل من GitHub Pages بس
+2. **شيل Redirect URLs** الجديدة من Supabase
+3. ما في داعي تشيل مشاريع Cloudflare ولا سجلات DNS
 
 ## ملاحظات
 
 - الريبو يضل **عام** — لو صار خاص، روابط APK بتوقف (raw.githubusercontent)
 - ما بنحط **Custom domain على GitHub Pages** — لأنه بيحوّل القديم
-- admin.html بيضل جوا captain/ — قدامه Cloudflare Access
-- دالة الإشعارات (push.ts) بتنضاف بـ Supabase Edge Function لاحقاً، الملف جاهز بيقبل العنوانين
+- admin.html ما بينتشر على الموقع الرئيسي (محذوف من البناء)
+- دالة الإشعارات (push.ts) بتنضاف بـ Supabase Edge Function لاحقاً
+- Cloudflare Access على admin.rooridejo.com ← بيتفعّل لاحقاً
