@@ -3,18 +3,19 @@
 // سجل الرجوع: زر الرجوع تبع الموبايل بيسكّر آخر شي انفتح بدل ما يطلّعك من التطبيق
 (function () {
   if (window.Back) return;
-  var stack = [], skip = 0, byBack = false;
+  var stack = [], skip = 0, byBack = false, pendBack = 0, bT = null;
+  function flushBack() { if (pendBack > 0) { var n = pendBack; pendBack = 0; bT = null; skip++; history.go(-n); } }
   window.Back = {
-    push: function (name, close) { stack.push({ n: name, c: close }); history.pushState({ b: 1 }, ''); },
+    push: function (name, close) { if (pendBack > 0) { pendBack--; clearTimeout(bT); if (pendBack > 0) bT = setTimeout(flushBack, 0); } else { history.pushState({ b: 1 }, ''); } stack.push({ n: name, c: close }); },
     pop: function (name) {
       if (byBack) return;
-      for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); skip++; history.back(); return; }
+      for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); pendBack++; clearTimeout(bT); bT = setTimeout(flushBack, 0); return; }
     },
     popAll: function (names) {
       if (byBack) return;
       var k = 0;
       names.forEach(function (name) { for (var i = stack.length - 1; i >= 0; i--) if (stack[i].n === name) { stack.splice(i, 1); k++; return; } });
-      if (k) { skip += k; history.go(-k); }
+      if (k) { pendBack += k; clearTimeout(bT); bT = setTimeout(flushBack, 0); }
     }
   };
   window.addEventListener('popstate', function () {
