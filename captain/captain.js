@@ -39,7 +39,7 @@ window.normJoPhone = function (v) {
   }
 
   var _waNum = null;
-  (function () { try { sb.from('review_settings').select('value').eq('key', 'support_whatsapp').maybeSingle().then(function (r) { if (r.data && r.data.value) _waNum = r.data.value; }); } catch (e) {} })();
+  (function () { try { sb.from('app_config').select('value').eq('key', 'support_phone').maybeSingle().then(function (r) { if (r.data && r.data.value) _waNum = r.data.value; }); } catch (e) {} })();
   function _supportWa() { return _waNum ? 'https://wa.me/' + _waNum.replace(/\D/g, '') : null; }
 
   function login() {
@@ -72,6 +72,7 @@ window.normJoPhone = function (v) {
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
       + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#3DDC84">شروط الاستخدام والخصوصية</a></div>');
+    var sv = S._reg; if (sv) { $('fn').value = sv.first_name || ''; $('ln').value = sv.last_name || ''; $('ph').value = sv.phone || ''; $('ct').value = sv.car_type || ''; $('pl').value = sv.plate || ''; $('e').value = sv.email || ''; }
     $('back').onclick = login;
     $('go').onclick = async function () {
       var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
@@ -81,10 +82,12 @@ window.normJoPhone = function (v) {
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
       var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الإنشاء…';
-      var r = await sb.auth.signUp({
+      var r;
+      try { r = await sb.auth.signUp({
         email: em, password: a,
         options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
-      });
+      }); } catch (e) { r = { error: { message: 'network ' + (e && e.message || '') } }; }
+      S._reg = d; S._reg.email = em;
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
       if (r.error) { go.disabled = false; go.textContent = t0; return msg(r.error.message); }
       if (r.data.session) return;
@@ -213,7 +216,7 @@ window.normJoPhone = function (v) {
     return path;
   }
 
-  function docsForm(u, note, reApprove) {
+  function docsForm(u, note) {
     view('وثّق حسابك',
       (note || '') +
       '<p style="text-align:center">ارفع صور واضحة للأوراق التالية</p>' +
@@ -236,7 +239,6 @@ window.normJoPhone = function (v) {
         var p2 = await uploadDoc(u.id, 'license', 'f2');
         var p3 = await uploadDoc(u.id, 'vehicle', 'f3');
         var patch = { id_url: p1, license_url: p2, vehicle_url: p3 };
-        if (reApprove) patch.approval = 'pending';
         var up = await sb.from('drivers').update(patch).eq('auth_id', u.id);
         if (up.error) throw up.error;
         home();
@@ -301,8 +303,14 @@ window.normJoPhone = function (v) {
     if (!ok) {
       var isRole = /^role=/.test(window.lastErr || '');
       msgScreen('هالحساب مش حساب كابتن', isRole ? 'إنت داخل بحساب زبون. فيك تسجّل ككابتن بنفس الحساب، أو تطلع وتدخل بحساب الكابتن.'
-        : /drivers_phone_key/.test(window.lastErr || '') ? 'رقم الموبايل مسجّل بحساب كابتن ثاني. إذا الرقم إلك، تواصل مع خدمة العملاء.'
+        : /drivers_phone_key/.test(window.lastErr || '') ? 'رقم الموبايل مسجّل بحساب كابتن ثاني.'
         : 'ما قدرنا نجهّز حسابك ككابتن، جرّب كمان مرة أو تواصل مع خدمة العملاء.', '#fff');
+      if (/drivers_phone_key/.test(window.lastErr || '')) {
+        var chp = document.createElement('button'); chp.className = 'p'; chp.textContent = 'غيّر الرقم';
+        chp.onclick = function () { becomeCaptain(u); };
+        $('lo').parentNode.insertBefore(chp, $('lo'));
+        var wab2 = _supportWa(); if (wab2) { var wb2 = document.createElement('a'); wb2.href = wab2; wb2.target = '_blank'; wb2.className = ''; wb2.style.cssText = 'display:block;text-align:center;text-decoration:none;margin:8px 0;color:#3DDC84'; wb2.textContent = '💬 تواصل مع الدعم'; $('lo').parentNode.insertBefore(wb2, $('lo')); }
+      }
       if (isRole) {
         var bc = document.createElement('button'); bc.className = 'p'; bc.textContent = 'سجّل ككابتن بهالحساب';
         bc.onclick = function () { becomeCaptain(u); };
@@ -321,15 +329,15 @@ window.normJoPhone = function (v) {
       return;
     }
     try { localStorage.setItem('rr_cap_driver', JSON.stringify(d && d.approval === 'approved' ? d : null)); } catch (e) {}
-    var _expLic = d.license_expires && new Date(d.license_expires) < new Date();
-    var _expPap = d.papers_expires && new Date(d.papers_expires) < new Date();
-    if (d.approval === 'approved' && (_expLic || _expPap)) {
-      var reasons = []; if (_expLic) reasons.push('رخصة القيادة منتهية'); if (_expPap) reasons.push('أوراق السيارة منتهية');
-      docsForm(u, '<p style="text-align:center;color:#f66">' + reasons.join(' و ') + '.<br>ارفع الأوراق الجديدة وانتظر موافقة الإدارة.</p>', true);
-    } else if (d.approval === 'approved') {
+    if (d.approval === 'approved') {
       startRide(d);
     } else if (d.approval === 'suspended') {
-      msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#f66');
+      var _suspExp = /انته.*صلاحية|expired|انتهت/i.test(d.reject_reason || '');
+      if (_suspExp) {
+        docsForm(u, '<p style="text-align:center;color:#f66">' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق الجديدة وانتظر موافقة الإدارة.</p>');
+      } else {
+        msgScreen('الحساب موقوف', 'تم إيقاف حسابك' + (d.reject_reason ? ': ' + String(d.reject_reason).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : '') + '. تواصل مع الإدارة.', '#f66');
+      }
     } else if (!d.id_url || !d.license_url || !d.vehicle_url) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
@@ -337,7 +345,11 @@ window.normJoPhone = function (v) {
     } else {
       msgScreen('طلبك قيد المراجعة ⏳', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#fff');
       var wab = _supportWa(); if (wab) { var wb = document.createElement('a'); wb.href = wab; wb.target = '_blank'; wb.className = 'p'; wb.style.cssText = 'display:block;text-align:center;text-decoration:none;margin:12px 0'; wb.textContent = '💬 تواصل مع الدعم عبر واتساب'; $('lo').parentNode.insertBefore(wb, $('lo')); }
-      clearInterval(S._waitPoll); S._waitPoll = setInterval(function () { home(); }, 15000);
+      clearInterval(S._waitPoll); S._waitPoll = setInterval(async function () {
+        try { var g = await Promise.race([sb.auth.getUser(), new Promise(function (r) { setTimeout(function () { r({ error: { message: 'timeout' } }); }, 8000); })]);
+          if (g.error) return; var dr = await sb.from('drivers').select('approval').eq('auth_id', g.data.user.id).maybeSingle();
+          if (dr.data && dr.data.approval !== 'pending') home();
+        } catch (e) {} }, 15000);
     }
   }
 

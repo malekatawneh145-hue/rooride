@@ -865,7 +865,7 @@ async function driverCard(d, st, pct, parent) {
   function action(label, value, cls) {
     h('button', label, 'sm ' + cls, box).onclick = async function () {
       if (value === 'approved' && _noDocs && !(await ylAsk('⚠️ هالكابتن ما رفع كل الوثائق. متأكد تبدك تقبله بدون وثائق؟'))) return;
-      if (value !== 'rejected' && !_noDocs && !(await ylAsk(label + '؟'))) return;
+      else if (value !== 'rejected' && !(await ylAsk(label + '؟'))) return;
       var patch = { approval: value };
       if (value === 'rejected') { var why = await ylPrompt('شو سبب الرفض؟ (بيوصل للكابتن)', 'الأوراق مش واضحة'); if (why == null) return; patch.reject_reason = why.trim().slice(0, 200); }
       var u = await sb.from('drivers').update(patch).eq('id', d.id).select();
@@ -874,7 +874,7 @@ async function driverCard(d, st, pct, parent) {
     };
   }
   var _noDocs = !d.id_url || !d.license_url || !d.vehicle_url;
-  if (d.approval !== 'approved') { if (_noDocs && d.approval === 'pending') { var dw = h('div', '⚠️ هالكابتن ما رفع كل الوثائق بعد — الموافقة بدون وثائق ممنوعة', null, box); dw.style.cssText = 'color:#ffb4b4;font-weight:800;padding:8px 0'; } action(d.approval === 'suspended' ? 'رجّعه' : 'موافقة', 'approved', 'ok'); }
+  if (d.approval !== 'approved') { if (_noDocs && d.approval === 'pending') { var dw = h('div', '⚠️ هالكابتن ما رفع كل الوثائق بعد', null, box); dw.style.cssText = 'color:#ffb4b4;font-weight:800;padding:8px 0'; } action(d.approval === 'suspended' ? 'رجّعه' : 'موافقة', 'approved', 'ok'); }
   if (d.approval === 'pending') action('رفض', 'rejected', 'no');
   if (d.approval === 'approved') action('إيقاف الكابتن', 'suspended', 'no');
   return box;
