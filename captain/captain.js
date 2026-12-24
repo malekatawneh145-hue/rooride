@@ -38,6 +38,10 @@ window.normJoPhone = function (v) {
     app.innerHTML = '<div class="w"><h2>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
   }
 
+  var _waNum = null;
+  (function () { try { sb.from('review_settings').select('value').eq('key', 'support_whatsapp').maybeSingle().then(function (r) { if (r.data && r.data.value) _waNum = r.data.value; }); } catch (e) {} })();
+  function _supportWa() { return _waNum ? 'https://wa.me/' + _waNum.replace(/\D/g, '') : null; }
+
   function login() {
     view('<span class="cap-logo">🚕</span>RooRide · كابتن<span class="cap-tag">اشتغل بوقتك، واربح من كل مشوار</span>',
       inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
@@ -76,14 +80,13 @@ window.normJoPhone = function (v) {
       if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
-      msg('جاري الإنشاء...', true);
+      var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الإنشاء…';
       var r = await sb.auth.signUp({
         email: em, password: a,
         options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
       });
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
-      if (r.error) return msg(r.error.message);
-      // ما منكشف إذا الإيميل مسجّل قبل (نفس الشاشة دايماً)
+      if (r.error) { go.disabled = false; go.textContent = t0; return msg(r.error.message); }
       if (r.data.session) return;
       sent(em);
     };
@@ -210,7 +213,7 @@ window.normJoPhone = function (v) {
     return path;
   }
 
-  function docsForm(u, note) {
+  function docsForm(u, note, reApprove) {
     view('وثّق حسابك',
       (note || '') +
       '<p style="text-align:center">ارفع صور واضحة للأوراق التالية</p>' +
@@ -232,9 +235,9 @@ window.normJoPhone = function (v) {
         var p1 = await uploadDoc(u.id, 'id', 'f1');
         var p2 = await uploadDoc(u.id, 'license', 'f2');
         var p3 = await uploadDoc(u.id, 'vehicle', 'f3');
-        var up = await sb.from('drivers').update({
-          id_url: p1, license_url: p2, vehicle_url: p3
-        }).eq('auth_id', u.id);
+        var patch = { id_url: p1, license_url: p2, vehicle_url: p3 };
+        if (reApprove) patch.approval = 'pending';
+        var up = await sb.from('drivers').update(patch).eq('auth_id', u.id);
         if (up.error) throw up.error;
         home();
       } catch (e) {
@@ -251,8 +254,10 @@ window.normJoPhone = function (v) {
       '<button id="okc">تأكيد</button></div>' +
       '<p id="otpmsg" style="text-align:center"></p>' +
       '<button id="again">إرسال الرابط من جديد</button>' +
+      '<button id="chg">الإيميل غلط؟ غيّره</button>' +
       '<button id="back">رجوع لتسجيل الدخول</button>');
     $('otpem').textContent = em;
+    $('chg').onclick = function () { signup(); };
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
       var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
@@ -286,6 +291,7 @@ window.normJoPhone = function (v) {
     return false;
   }
   async function home() {
+    clearInterval(S._waitPoll);
     var gu = await Promise.race([sb.auth.getUser(), new Promise(function (ok) { setTimeout(function () { ok({ data: {}, error: { message: 'timeout' } }); }, 10000); })]);
     var u = gu.data && gu.data.user;
     if (!u && gu.error && (!navigator.onLine || /fetch|network|load failed|timeout/i.test(gu.error.message || '')) && await offlineStart()) return;
@@ -315,7 +321,12 @@ window.normJoPhone = function (v) {
       return;
     }
     try { localStorage.setItem('rr_cap_driver', JSON.stringify(d && d.approval === 'approved' ? d : null)); } catch (e) {}
-    if (d.approval === 'approved') {
+    var _expLic = d.license_expires && new Date(d.license_expires) < new Date();
+    var _expPap = d.papers_expires && new Date(d.papers_expires) < new Date();
+    if (d.approval === 'approved' && (_expLic || _expPap)) {
+      var reasons = []; if (_expLic) reasons.push('رخصة القيادة منتهية'); if (_expPap) reasons.push('أوراق السيارة منتهية');
+      docsForm(u, '<p style="text-align:center;color:#f66">' + reasons.join(' و ') + '.<br>ارفع الأوراق الجديدة وانتظر موافقة الإدارة.</p>', true);
+    } else if (d.approval === 'approved') {
       startRide(d);
     } else if (d.approval === 'suspended') {
       msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#f66');
@@ -325,6 +336,8 @@ window.normJoPhone = function (v) {
       docsForm(u, '<p style="text-align:center;color:#f66">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
     } else {
       msgScreen('طلبك قيد المراجعة ⏳', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#fff');
+      var wab = _supportWa(); if (wab) { var wb = document.createElement('a'); wb.href = wab; wb.target = '_blank'; wb.className = 'p'; wb.style.cssText = 'display:block;text-align:center;text-decoration:none;margin:12px 0'; wb.textContent = '💬 تواصل مع الدعم عبر واتساب'; $('lo').parentNode.insertBefore(wb, $('lo')); }
+      clearInterval(S._waitPoll); S._waitPoll = setInterval(function () { home(); }, 15000);
     }
   }
 
