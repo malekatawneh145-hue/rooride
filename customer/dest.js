@@ -211,7 +211,7 @@
       var cur=dpick.value.trim();
       if(cur&&cur!=='موقعي الحالي'){ b.classList.remove('spin'); return; }
       var ll=[p.coords.latitude,p.coords.longitude];
-      if(window.setPick)window.setPick(ll);
+      if(window.setPick)window.setPick(ll);window._pickGps={at:Date.now()};
       if(window.map){if(window.map.flyTo)window.map.flyTo(ll,16,{duration:.8});else window.map.setView(ll,16);}
       dpick.value='موقعي الحالي'; if(mainPick)mainPick.value='موقعي الحالي';
       done(true);
