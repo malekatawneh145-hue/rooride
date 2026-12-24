@@ -3,6 +3,10 @@
   var id = null, d = null, last = 0, sent = 0, hid0 = 0;
   function ua(r) { var m = r.exec(navigator.userAgent); return m ? m[1] : null; }
   function gap(n) { if (d && last) { var g = Math.round((n - last) / 1000); if (g > d.gap) { d.gap = g; d.gap_hidden = d._h; } } }
+  // التطبيق تسكّر بنص المشوار وانفتح: منكمّل على نفس الأرقام، ووقت التسكير بينحسب سكوت
+  function keep() { if (d) try { localStorage.setItem('rr_diag', JSON.stringify({ i: id, l: last, d: d })); } catch (e) {} }
+  function old(i) { try { var o = JSON.parse(localStorage.getItem('rr_diag') || 'null'); return o && o.i === i && o.d && o.d._t ? o : null; } catch (e) { return null; } }
+  setInterval(keep, 5000);
   function send() {
     var n = Date.now(), x = {}; gap(n); for (var k in d) if (k[0] !== '_') x[k] = d[k];
     x.sec = Math.round((n - d._t) / 1000); x.acc = d._n ? Math.round(d._a / d._n) : null; x.hidden = Math.round((d._hs + (hid0 ? n - hid0 : 0)) / 1000);
@@ -21,9 +25,11 @@
     trip: function (i) {
       i = i || null;
       if (i !== id) {
-        if (d) send(); id = i; if (!i) { d = null; return; }
+        if (d) send(); id = i; if (!i) { d = null; try { localStorage.removeItem('rr_diag'); } catch (e) {} return; }
         var n = Date.now(); last = n; if (hid0) hid0 = n; sent = n - 105000; // أول إرسال بعد 15 ثانية
-        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: 85, android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
+        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: 86, android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, opens: 1, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
+        var o = old(i); if (o) { for (var k in o.d) if (['app', 'bgapk', 'build', 'android', '_h'].indexOf(k) < 0) d[k] = o.d[k]; d.opens++; last = o.l; d._h = true; gap(n); last = n; d._h = document.hidden; }
+        keep();
       } else if (d && Date.now() - sent > 120000) send();
     }
   };

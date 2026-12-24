@@ -114,7 +114,7 @@
       '<div class="scrim"></div>' +
       '<aside class="drawer"><button type="button" class="head" data-go="profile"><span class="avatar"></span><span><span class="name"></span><span class="sub" style="display:block">الملف الشخصي</span></span>' + CHEV + '</button>' +
       '<button type="button" class="wcard" data-go="wallet"><span class="t"><span>رصيد المحفظة</span>' + CHEV + '</span><span class="v bal"></span></button>' +
-      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#63635F);padding:6px 0 2px">نسخة 85</div></aside>' +
+      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#63635F);padding:6px 0 2px">نسخة 86</div></aside>' +
       '<div class="pn"><div class="bar"><button type="button" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div><div class="pb"></div></div>' +
       '<div class="sheet"><h2>خدمة العملاء</h2>' +
       '<div class="mut">منرد عليك بأقرب وقت.</div><a class="act wa" target="_blank" rel="noopener"></a><a class="act call"></a></div>' +
