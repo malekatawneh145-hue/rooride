@@ -198,6 +198,11 @@ window.normJoPhone = function (v) {
 
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { recovering = true; newpass(); return; }
+    if (ev === 'SIGNED_OUT' && !recovering) {
+      recovering = false; window.activeRide = false; document.body.classList.remove('ride-on');
+      ['rr_saved','rr_saved_names','rr_recent','rr_pn','rr_ride'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
+      box.style.display = ''; login(); return;
+    }
     if (session && !recovering) box.style.display = 'none';
   });
 

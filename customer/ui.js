@@ -228,7 +228,7 @@
       var moved=cur&&mine&&(Math.abs((cur.lat!=null?cur.lat:cur[0])-mine[0])>1e-6||Math.abs((cur.lng!=null?cur.lng:cur[1])-mine[1])>1e-6);
       if(moved){stop();return}
       if(a>=best)return;best=a;
-      var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);
+      var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);window._pickGps={at:Date.now()};
       if(me){me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(a)}
       if(window.map)window.map.setView(ll,window.map.getZoom());
       if($('msg'))$('msg').textContent=a>100?'موقعك تقريبي (± '+Math.round(a)+' متر). اسحب الخريطة لتحط الدبوس بمكانك بالزبط':'تم تحديد موقعك بدقة ✅';
@@ -247,7 +247,7 @@
         // مكانه بنص الجزء اللي مبيّن من الخريطة، مش تحت لوحة "وين رايح؟"
         var hm=document.getElementById('ylHome'),hh=hm?hm.getBoundingClientRect().height:0,mm=window.map,ct=hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
         if(!locateMe.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateMe.done=1;}
-      window.setPick(ll);
+      window.setPick(ll);window._pickGps={at:Date.now()};
       var pickEl=$('pickupInput');
       if(pickEl&&!pickEl.value){
         pickEl.value='موقعي الحالي';
@@ -301,7 +301,7 @@
           var ll=[+r.lat,+r.lon];
           if(activeInput){activeInput.value=parts[0];}
           if(activeInput===window._pickInput||activeInput.id==='dpick'){
-            window.setPick(ll);
+            window.setPick(ll);window._pickGps=null;
             if(window._pickInput)window._pickInput.value=parts[0];
             if(window.map)window.map.setView(ll,16);
             if(inDest&&$('dq'))$('dq').focus();
@@ -372,7 +372,7 @@
     var e = window.ylEditMode, m = e.which === 'pick' ? window._ylPickM : window._ylDestM;
     if (m) {
       var p = m.getLatLng();
-      if (e.which === 'pick') { window.pickupLatLng = [p.lat, p.lng]; window.fillPlaceName && window.fillPlaceName([$('pickupInput'), $('dpick')].filter(Boolean), p.lat, p.lng); }
+      if (e.which === 'pick') { window.pickupLatLng = [p.lat, p.lng]; window._pickGps = null; window.fillPlaceName && window.fillPlaceName([$('pickupInput'), $('dpick')].filter(Boolean), p.lat, p.lng); }
       else { window.destLatLng = [p.lat, p.lng]; window.fillPlaceName && window.fillPlaceName([$('q'), $('dq')].filter(Boolean), p.lat, p.lng); }
       updatePriceUI();
     }
@@ -416,7 +416,7 @@
     else pickM=L.marker([lat,lng],{draggable:false,title:'مكان الانطلاق',icon:window.createPickupIcon()}).addTo(window.map);
     pickM.off('dragend').on('dragend',function(){
       var p=pickM.getLatLng();
-      window.pickupLatLng=[p.lat,p.lng];
+      window.pickupLatLng=[p.lat,p.lng];window._pickGps=null;
       window.fillPlaceName([pick,$('dpick')],p.lat,p.lng);
       updatePriceUI();
     });

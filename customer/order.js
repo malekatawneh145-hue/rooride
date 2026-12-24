@@ -61,7 +61,9 @@
   btn.disabled=true; // من أول كبسة (حتى وقت تحديد الموقع)
   if(window.ylAskNotify)ylAskNotify();
   var nod=window.noDestination===true,b=window.destLatLng;
-  var a=window.pickupLatLng||await here();
+  var a=window.pickupLatLng;
+  if(a&&window._pickGps&&Date.now()-window._pickGps.at>120000){var fresh=await here();if(fresh){a=fresh;window.setPick(a);window._pickGps={at:Date.now()};var pe=document.getElementById('pickupInput');if(pe)pe.value='موقعي الحالي';}}
+  if(!a)a=await here();
   if(!a){btn.disabled=false;return say('حدد موقعك أول')}
   if(!nod&&!b){btn.disabled=false;return say('حدد وجهتك أو اختار بدون وجهة')}
   var q0=document.getElementById('q'),p0=q0&&[].slice.call(q0.parentNode.querySelectorAll('input')).find(function(i){return i!==q0});
