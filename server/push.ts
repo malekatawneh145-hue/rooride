@@ -97,7 +97,9 @@ async function rpc(fn: string, args: unknown, headers: Record<string, string>) {
 }
 
 export async function handle(req: Request): Promise<Response> {
-  const cors = { 'access-control-allow-origin': 'https://malekatawneh145-hue.github.io', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST', vary: 'origin' };
+  const allowed = new Set(['https://malekatawneh145-hue.github.io', 'https://app.rooridejo.com', 'https://captain.rooridejo.com', 'https://admin.rooridejo.com']);
+  const origin = req.headers.get('origin') || '';
+  const cors = { 'access-control-allow-origin': allowed.has(origin) ? origin : 'https://app.rooridejo.com', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST', vary: 'origin' };
   const out = (d: unknown, status = 200) => new Response(JSON.stringify(d), { status, headers: { ...cors, 'content-type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
   if (req.method !== 'POST') return out({ error: 'method' }, 405);
