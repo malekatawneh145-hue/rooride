@@ -114,7 +114,7 @@
       '<div class="scrim"></div>' +
       '<aside class="drawer"><button type="button" class="head" data-go="profile"><span class="avatar"></span><span><span class="name"></span><span class="sub" style="display:block">الملف الشخصي</span></span>' + CHEV + '</button>' +
       '<button type="button" class="wcard" data-go="wallet"><span class="t"><span>رصيد المحفظة</span>' + CHEV + '</span><span class="v bal"></span></button>' +
-      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#63635F);padding:6px 0 2px">نسخة 80 تجربة</div></aside>' +
+      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#63635F);padding:6px 0 2px">نسخة 87 تجربة</div></aside>' +
       '<div class="pn"><div class="bar"><button type="button" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div><div class="pb"></div></div>' +
       '<div class="sheet"><h2>خدمة العملاء</h2>' +
       '<div class="mut">منرد عليك بأقرب وقت.</div><a class="act wa" target="_blank" rel="noopener"></a><a class="act call"></a></div>' +
@@ -404,6 +404,9 @@
           var r = await sb().rpc('my_earnings_full', { p_period: period });
           if (r.error) { pb.innerHTML = '<div class="mut">ما قدرنا نجيب الأرباح: ' + esc(r.error.message) + '</div>'; return; }
           var e = r.data || {}, orders = e.orders || {}, inc = e.income || {}, wal = e.wallet || {}, chart = e.chart7 || [];
+          // كل رحلة كمّلها أو انلغت أكيد وصلته وقبلها. إذا السجل أقل منها (قبل التصليح) فالنسبة مش معروفة
+          var oDone = (+orders.completed || 0) + (+orders.cancelled || 0), oSh = +orders.shown || 0, oFull = oSh > 0 && oSh >= oDone;
+          var oShown = Math.max(oSh, oDone), oAcc = Math.max(+orders.accepted || 0, oDone);
           function pct(n, d) { d = +d || 0; if (!d) return '0%'; return Math.round(100 * (+n || 0) / d) + '%'; }
           function fmtHrs(s) { s = +s || 0; var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return window.ylLang === 'en' ? (h ? h + ' h ' : '') + m + ' min' : h ? (h + ' س ' + m + ' د') : (m + ' د'); }
           var mx = Math.max.apply(null, chart.map(function (d) { return +d.net || 0; }).concat([1]));
@@ -430,10 +433,10 @@
 
             + '<div class="card"><b>الإحصائيات</b>'
             + '<div class="row"><span>الوقت أونلاين</span><b>' + fmtHrs(e.online_seconds) + '</b></div>'
-            + '<div class="row"><span>الطلبات اللي وصلتك</span><b>' + (+orders.shown || 0) + '</b></div>'
-            + '<div class="row"><span>قبلتها</span><b>' + (+orders.accepted || 0) + ' <span class="mut">(' + pct(orders.accepted, orders.shown) + ')</span></b></div>'
+            + '<div class="row"><span>الطلبات اللي وصلتك</span><b>' + oShown + '</b></div>'
+            + '<div class="row"><span>قبلتها</span><b>' + oAcc + ' <span class="mut">(' + (oFull ? pct(oAcc, oShown) : '—') + ')</span></b></div>'
             + '<div class="row"><span>كمّلتها</span><b>' + (+orders.completed || 0) + '</b></div>'
-            + '<div class="row"><span>تجاهلتها / ما ردّيت</span><b>' + (+orders.ignored || 0) + '</b></div>'
+            + '<div class="row"><span>ما قبلتها</span><b>' + (oFull ? oShown - oAcc : '—') + '</b></div>'
             + '<div class="row"><span>انلغت</span><b>' + (+orders.cancelled || 0) + '</b></div></div>'
 
             + '<div class="card"><b>دخل الرحلات</b>'
