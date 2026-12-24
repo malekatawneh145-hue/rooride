@@ -148,7 +148,8 @@ async function sendReset(email, isCaptain, btn) {
   if (!email) return alert('ما في إيميل لهالحساب');
   if (!(await ylAsk('نبعت رابط تغيير كلمة السر على ' + email + '؟'))) return;
   btn.disabled = true;
-  var to = isCaptain ? new URL('index.html', location.href).href : location.origin + '/rooride/customer/index.html';
+  var base = /rooridejo\.com/.test(location.host) ? 'https://rooridejo.com' : location.origin + '/rooride';
+  var to = isCaptain ? base + '/captain/index.html' : base + '/customer/index.html';
   var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: to, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
   btn.disabled = false;
   alert(r.error ? (/rate|seconds|limit/i.test(r.error.message) ? 'انبعت كتير مؤخراً، جرّب بعد شوي (Supabase بيحدّد عدد الإيميلات)' : 'ما انبعت: ' + r.error.message) : 'انبعت ✅ الشخص بيوصله إيميل فيه رابط ليغيّر كلمة السر');
@@ -234,7 +235,7 @@ var PAGES = {
       var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : typeof v === 'string' && /^[=+\-@\t]/.test(v) ? "'" + v : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Amman' }) + '.csv'; a.click();
     };
-    h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = '../customer/';
+    h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = /rooridejo\.com/.test(location.host) ? 'https://rooridejo.com/customer/' : '../customer/';
     h('p', 'افتح تطبيق الزبون بحساب الإدارة، حدد المكان، واكبس "ملاحظة للكابتن أو طلب لشخص ثاني"، واختار "الطلب لشخص تاني" واكتب اسمه ورقمه.', 'mut');
     h('h3', 'شغّال هلأ (' + d.live.length + ')');
     if (!d.live.length) h('p', 'ما في طلبات شغّالة', 'mut');

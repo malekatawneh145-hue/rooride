@@ -32,7 +32,9 @@ case "$SITE" in
     cp captain/admin-192.png "$OUT/admin-192.png"
     cp captain/admin-512.png "$OUT/admin-512.png"
     cp captain/admin-maskable.png "$OUT/admin-maskable.png"
-    cp captain/admin-manifest.json "$OUT/manifest.json"
+    cp captain/admin-manifest.json "$OUT/admin-manifest.json"
+    cp captain/sw.js "$OUT/sw.js"
+    cp captain/icon-192.png "$OUT/icon-192.png"
     # topup at /topup/
     mkdir -p "$OUT/topup"
     cp -r topup/* "$OUT/topup/"
@@ -54,7 +56,7 @@ for f in ['$OUT/customer/manifest.json', '$OUT/captain/manifest.json']:
         m['scope'] = './'
         json.dump(m, open(f, 'w'), ensure_ascii=False)
         patches.append(f'{f}: id={m[\"id\"]}')
-f = '$OUT/manifest.json'
+f = '$OUT/admin-manifest.json'
 if os.path.exists(f):
     m = json.load(open(f))
     m['id'] = m.get('id', '').replace('/rooride', '')
@@ -77,6 +79,8 @@ import os, sys, filecmp
 site = '$SITE'
 out = '$OUT'
 src_map = {}
+errors = []
+skip = {'manifest.json', 'admin-manifest.json'}
 if site == 'main':
     for d in ['customer', 'captain']:
         for root, dirs, files in os.walk(os.path.join(out, d)):
@@ -89,10 +93,31 @@ if site == 'main':
     if os.path.exists(os.path.join(out, 'robots.txt')):
         src_map[os.path.join(out, 'robots.txt')] = 'robots.txt'
 elif site == 'admin':
-    pass  # admin restructures files, skip byte-compare
+    admin_map = {
+        'index.html': 'captain/admin.html',
+        'admin.js': 'captain/admin.js',
+        'admin-192.png': 'captain/admin-192.png',
+        'admin-512.png': 'captain/admin-512.png',
+        'admin-maskable.png': 'captain/admin-maskable.png',
+        'sw.js': 'captain/sw.js',
+        'icon-192.png': 'captain/icon-192.png',
+        'rr.js': 'captain/rr.js',
+        'supabase.js': 'captain/supabase.js',
+        'dialog.js': 'captain/dialog.js',
+        'errlog.js': 'captain/errlog.js',
+        'captcha.js': 'captain/captcha.js',
+        'noframe.js': 'captain/noframe.js',
+        'routemap.js': 'captain/routemap.js',
+        'alert.js': 'captain/alert.js',
+    }
+    for dst_name, src_path in admin_map.items():
+        dst = os.path.join(out, dst_name)
+        if not os.path.exists(dst):
+            errors.append(f'missing in build: {dst_name}')
+        elif dst_name != 'index.html' and os.path.basename(dst_name) not in skip:
+            if not filecmp.cmp(dst, src_path, shallow=False):
+                errors.append(f'CHANGED: {dst_name} vs {src_path}')
 
-skip = {'manifest.json', 'admin-manifest.json'}
-errors = []
 for dst, rel in src_map.items():
     if os.path.basename(rel) in skip: continue
     src = rel
@@ -105,6 +130,11 @@ if errors:
     sys.exit(1)
 print(f'  verify: all non-manifest files match source ✅')
 "
+
+# 404 page
+cat > "$OUT/404.html" << 'NOTFOUND'
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>404 - RooRide</title><style>body{font-family:Cairo,system-ui;background:#101111;color:#f5f5f3;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;text-align:center}a{color:#CE1126}</style></head><body><div><h1>404</h1><p>الصفحة مش موجودة</p><a href="/">الرئيسية</a></div></body></html>
+NOTFOUND
 
 # _headers for security
 cat > "$OUT/_headers" << 'EOF'

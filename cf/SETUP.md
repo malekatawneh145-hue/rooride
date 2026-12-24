@@ -2,14 +2,21 @@
 
 **مهم**: GitHub Pages يضل شغّال جنبه. ما في تحويل. الناس بتنتقل مع APK جديد.
 
-## الخطوة 1: ربط GitHub بـ Cloudflare
+## الخطوة 1: صوّر سجلات DNS الحالية (قبل أي شي)
+
+1. افتح https://dash.cloudflare.com ← اختار حساب rooridejo.com
+2. روح على **DNS** ← **Records**
+3. صوّر كل السجلات (screenshot) — خصوصاً MX وTXT
+4. احفظ الصور عندك — إذا صار مشكلة بنرجع منها
+
+## الخطوة 2: ربط GitHub بـ Cloudflare
 
 1. افتح https://dash.cloudflare.com ← اختار حساب rooridejo.com
 2. من الجانب: **Workers & Pages** ← **Create** ← **Pages** ← **Connect to Git**
 3. اختار **GitHub** ← سجّل دخول
 4. **مهم جداً**: اضغط **Only select repositories** ← اختار **rooride** بس ← **Install & Authorize**
 
-## الخطوة 2: المشروع الأول — الموقع الرئيسي (rooridejo.com)
+## الخطوة 3: المشروع الأول — الموقع الرئيسي (rooridejo.com)
 
 - **Project name**: `rooride`
 - **Production branch**: `main`
@@ -27,10 +34,11 @@
 1. بـ Cloudflare ← **Rules** ← **Redirect Rules** ← أضف قاعدة:
    - **When**: Hostname equals `www.rooridejo.com`
    - **Then**: Dynamic redirect → `https://rooridejo.com${http.request.uri.path}`
+   - **Preserve query string**: ✅ (مهم لروابط المشاركة و?promo=)
    - Status: 301
 2. بـ **DNS**: أضف سجل AAAA على `www` بقيمة `100::` (Proxied) — لازم يكون في سجل حتى القاعدة تشتغل
 
-## الخطوة 3: المشروع الثاني — الإدارة والشحن (admin.rooridejo.com)
+## الخطوة 4: المشروع الثاني — الإدارة والشحن (admin.rooridejo.com)
 
 - **Project name**: `rooride-admin`
 - **Production branch**: `main`
@@ -39,14 +47,11 @@
 - **Preview deployments**: **None**
 - **Custom domains** ← أضف: `admin.rooridejo.com`
 
-## الخطوة 4: سجلات DNS
+## الخطوة 5: سجلات DNS
 
 **السجلات بتتعدّل بـ Cloudflare (مش Porkbun)** — الـ nameservers عند Cloudflare.
 
-**قبل أي تعديل:**
-1. روح على Cloudflare ← **DNS** ← **Records**
-2. صوّر كل السجلات الموجودة (screenshot) — خصوصاً MX وTXT
-3. **ما تحذف** سجلات MX (للإيميل) أو TXT (للتحقق) بدون ما تتأكد إنها مش مستعملة
+**ما تحذف** سجلات MX (للإيميل) أو TXT (للتحقق) بدون ما تتأكد إنها مش مستعملة (الصور من الخطوة 1 مرجعك).
 
 **سجلات بتتعارض مع Custom domain** (احذفها إذا موجودة):
 - أي سجل A أو AAAA على `@` (الجذر) — بيتعارض مع CF Pages
@@ -54,7 +59,7 @@
 
 Cloudflare Pages بيضيف السجلات الصح تلقائياً لما تربط Custom domain.
 
-## الخطوة 5: Supabase — إضافة روابط
+## الخطوة 6: Supabase — إضافة روابط
 
 1. افتح https://supabase.com ← مشروع RooRide ← Authentication ← URL Configuration
 2. بـ **Redirect URLs** ← **أضف** (ما تشيل القديم):
