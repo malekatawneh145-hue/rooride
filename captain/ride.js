@@ -57,6 +57,7 @@ window.rideHome = async function (sb, driver) {
   document.body.appendChild(root);
   var q = function (id) { return document.getElementById(id); };
   q('rname').textContent = 'أهلاً ' + (driver.first_name || driver.name || '') + ' 🚕';
+  try { sessionStorage.removeItem('rr_stopped'); } catch(e){}
 
   // تحديث فوري: لما كابتن يقبل طلب أو زبون يطلب/يلغي، الكل بيحدّث قائمته بنفس اللحظة
   // (الرسالة بس بتقول "حدّث"، والقائمة نفسها دايماً بتيجي من السيرفر)
@@ -865,6 +866,12 @@ window.rideHome = async function (sb, driver) {
         return;
       }
       shown = null;
+      var em = e && (e.message || '');
+      if (em.indexOf('driver_not_approved') > -1 && !sessionStorage.getItem('rr_stopped')) {
+        sessionStorage.setItem('rr_stopped', '1');
+        try { localStorage.removeItem('rr_cap_driver'); } catch(e2){}
+        alive = false; clearInterval(timer); location.reload(); return;
+      }
       q('rpanel').textContent = window.ylErr ? ylErr(e) : 'صار خطأ، جرّب كمان مرة';
     } finally {
       busy = false;
