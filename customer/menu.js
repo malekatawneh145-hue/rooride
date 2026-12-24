@@ -386,7 +386,7 @@
       y.disabled = true;
       var r = await sb.rpc('request_account_deletion', { p_app: 'passenger', p_reason: null });
       if (r.error) { y.disabled = false; if (window.toast) toast('ما زبط، جرّب كمان مرة'); return; }
-      s.close(); try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){} try { await sb.auth.signOut(); } catch(e){ try { await sb.auth.signOut({scope:'local'}); } catch(e2){} } try { localStorage.removeItem('rr-passenger-auth'); } catch(e){} wipeLocal(); await ylMsg('انحذف حسابك. شكراً إنك جرّبت RooRide.'); location.reload();
+      s.close(); try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){} var so; try { so = await sb.auth.signOut(); } catch(e){ so={error:e}; } if(so&&so.error) try { await sb.auth.signOut({scope:'local'}); } catch(e2){} try { localStorage.removeItem('rr-passenger-auth'); } catch(e){} wipeLocal(); await ylMsg('انحذف حسابك. شكراً إنك جرّبت RooRide.'); location.reload();
     };
     s.c.append(t, y, n);
   };
@@ -445,7 +445,8 @@
   function wipeLocal() { ['rr_saved', 'rr_saved_names', 'rr_recent', 'rr_pn', 'rr_ride'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
   p.querySelector('#lo').onclick = async function () {
     try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
-    try { await sb.auth.signOut(); } catch(e){ try { await sb.auth.signOut({scope:'local'}); } catch(e2){} }
+    var so; try { so = await sb.auth.signOut(); } catch(e){ so = {error:e}; }
+    if (so && so.error) try { await sb.auth.signOut({scope:'local'}); } catch(e2){}
     try { localStorage.removeItem('rr-passenger-auth'); } catch(e){}
     wipeLocal(); closeMenu(); location.reload();
   };
