@@ -63,6 +63,8 @@
     } catch (e) {}
   }
   function head() { return { 'Content-Type': 'application/json', apikey: cred.key, Authorization: 'Bearer ' + cred.token }; }
+  // شغّال فعلاً هلأ؟ موافقة + مراقب بدون خطأ + موقع وصل آخر 45 ثانية
+  window.capBgOn = function () { return want && !ended && ok() === '1' && id != null && !bad && last > since && Date.now() - last < 45000; };
   // من ride.js كل ثانية: برحلة ولا لأ
   window.capBgTrip = function (on) {
     on = !!on;

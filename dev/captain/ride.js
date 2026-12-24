@@ -76,7 +76,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.79' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.80' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -178,7 +178,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.79' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.80' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -534,6 +534,7 @@ window.rideHome = async function (sb, driver) {
       nav.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
       nav.target = '_blank';
       nav.addEventListener('click', function (ev) {
+        if (window.capBgOn && capBgOn()) return; // التتبع بالخلفية شغّال: موقعه بيوصل وهو بالخرائط، فما في داعي للتنبيه
         try { if (sessionStorage.getItem('rr_cap_navtip')) return; sessionStorage.setItem('rr_cap_navtip', '1'); } catch (e) {}
         // أول مرة: منبيّن التنبيه قبل ما تنفتح الخرائط (وبعد "تمام" منفتحها)
         if (!window.ylMsg) return;
