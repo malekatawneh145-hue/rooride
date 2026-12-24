@@ -23,7 +23,7 @@
     // المسافة وتاريخ الرحلة من "رحلاتي". إذا ما وصلوا، العمود بيختفي
     if (!x.demo) try {
       var r = await Promise.race([sb.rpc('my_customer_trips'), new Promise(function (k) { setTimeout(k, 4000, {}); })]);
-      var t = (r.data || []).filter(function (q) { return q.trip_id === x.trip; })[0]; if (t) { x.km = t.km; x.at = t.at; x.bill = t.bill; }
+      var t = (r.data || []).filter(function (q) { return q.trip_id === x.trip; })[0]; if (t) { x.km = t.km; x.at = t.at; if (t.bill && t.bill.mode === 'all') x.min = Math.round(t.bill.mins); x.bill = t.bill; }
     } catch (e) {}
     var w = document.createElement('div'); w.id = 'rrInv'; w.dir = EN ? 'ltr' : 'rtl'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'rrInvT');
     if (x.demo) w.style.zIndex = 2147483646;

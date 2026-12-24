@@ -76,7 +76,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.87' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.88' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -183,7 +183,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.87' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.88' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -449,7 +449,7 @@ window.rideHome = async function (sb, driver) {
     var r = t && t.rates;
     if (r) {
       var mn = t.started_at ? Math.min(240, Math.max(0, (Date.parse(capNow()) - Date.parse(t.started_at)) / 60000)) : 0;
-      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km + Math.max(0, (r.mode === 'wait' ? Math.min(mn, (window.rrWait || 0) / 60) : mn) - r.wfree) * r.wmin));
+      var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km + Math.max(0, (r.mode === 'wait' ? Math.min(mn, (window.rrWait || 0) / 60) : r.mode === 'all' ? Math.round(window.rrTime ? (rrTime.s + Math.min(180, (Date.now() - rrTime.at) / 1000)) / 60 : mn) : mn) - r.wfree) * r.wmin));
       return g; // الكيلومترات اللي انمشت، بدون سقف
     }
     var f = window.meterFare ? meterFare(k) : 0;
@@ -513,7 +513,7 @@ window.rideHome = async function (sb, driver) {
       var paint = function () {
         var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = f == null ? '...' : rrMoney(f);
-        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
+        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + (t.rates.mode === 'all' && t.rates.wmin > 0 ? 'حسب المسافة والوقت' : 'حسب الكيلومترات') + ' · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
@@ -844,6 +844,7 @@ window.rideHome = async function (sb, driver) {
       // قائمة الطلبات: المسافة لحالها ما بتعيد رسم الكروت (كانت تنرسم تحت الإصبع كل ما يتحرك الكابتن)
       // الوقوف بيتغيّر كل شوي: ما بيعيد رسم الكرت
       if (data && !Array.isArray(data) && data.wait_s !== undefined) { window.rrWait = +data.wait_s || 0; delete data.wait_s; }
+      if (data && !Array.isArray(data) && data.time_s !== undefined) { window.rrTime = data.time_s == null ? null : { s: +data.time_s, at: Date.now() }; delete data.time_s; }
       var isList = render === showOrders;
       var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data && data.trip_id && data.status === 'started' ? Object.assign({}, data, { meter_km: 0 }) : data);
       if (sign !== shown) { shown = sign; render(data); map.resize(); }

@@ -28,7 +28,7 @@
       if (i !== id) {
         if (d) send(); id = i; if (!i) { d = null; try { localStorage.removeItem('rr_diag'); } catch (e) {} return; }
         var n = Date.now(); last = n; if (hid0) hid0 = n; sent = n - 105000; // أول إرسال بعد 15 ثانية
-        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: '87t', android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, opens: 1, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
+        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: '88t', android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, opens: 1, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
         var o = old(i); if (o) { for (var k in o.d) if (['app', 'bgapk', 'build', 'android', '_h'].indexOf(k) < 0) d[k] = o.d[k]; d.opens++; last = o.l; d._h = true; gap(n); last = n; d._h = document.hidden; }
         keep();
       } else if (d && Date.now() - sent > 120000) send();

@@ -65,7 +65,7 @@
     var km=Math.sqrt(dLat*dLat+dLng*dLng);
     var distFare=0;
     if(km>+F.free_km)distFare=(km-(+F.free_km))*(+F.per_km);
-    return Math.max(minFare, rr2(base+distFare+waitFare));
+    return Math.max(minFare, rr2(base+distFare+waitFare+(window.rrTimeFare?rrTimeFare(km*1.3):0)));
   }
 
   function updatePriceUI(){
@@ -104,7 +104,7 @@
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
-      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب الكيلومترات</small></div><div id="rrTf" style="display:none;margin:6px 4px 0;font:700 13px/1.6 Cairo,sans-serif;color:var(--muted,#63635F);text-align:center"></div>';
+      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب المسافة والوقت</small></div><div id="rrTf" style="display:none;margin:6px 4px 0;font:700 13px/1.6 Cairo,sans-serif;color:var(--muted,#63635F);text-align:center"></div>';
 
     if(goBtn&&goBtn.parentNode===quick){
       quick.insertBefore(wrap,goBtn);
@@ -431,7 +431,7 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.87').then(function(r){return r.json()}).then(function(d){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.88').then(function(r){return r.json()}).then(function(d){
       d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });
@@ -747,7 +747,7 @@ function getBaseJordanianFare(){
   var km = Math.sqrt(dLat * dLat + dLng * dLng);
   // نفس حساب السيرفر (fare_for_km على المسافة المباشرة) لحتى يطلع خلال ثواني حساب الطريق
   var distFare = Math.max(0, km - (+F.free_km)) * (+F.per_km);
-  return Math.max(minFare, rr2(base + distFare + waitFare));
+  return Math.max(minFare, rr2(base + distFare + waitFare + (window.rrTimeFare ? rrTimeFare(km * 1.3) : 0)));
 }
 
 function applyTierAndFare(tier){

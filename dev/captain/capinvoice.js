@@ -43,7 +43,7 @@
     function again(n) { if (!w.isConnected) return; if (n < 5) setTimeout(final, 1500 * n, n + 1); else set('km', ''); }
     function final(n) { sb.rpc('my_driver_trips').then(function (r) {
       var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill; if (!t) return again(n); if (!w.isConnected) return;
-      no.textContent = num(info.trip, t.at); if (!info.name) set('name', t.customer);
+      no.textContent = num(info.trip, t.at); if (!info.name) set('name', t.customer); if (b && b.mode === 'all') set('min', mins(Math.round(b.mins)));
       if (b && b.by === 'quoted') { set('km', ''); set('note', T('اللي شافه الزبون وقت الطلب', 'As shown to the customer when ordering')); }
       else set('km', kmTxt(b ? b.km : t.km));
       var cut = Number(t.price) - price; if (cut > .004) { dc.hidden = false; dc.textContent = T('الأجرة ', 'Fare ') + rrMoney(Number(t.price)) + T('، والخصم ', ', discount ') + rrMoney(cut) + T(' على التطبيق', ' paid by the app'); }
