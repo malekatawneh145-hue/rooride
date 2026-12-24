@@ -885,7 +885,7 @@ function walletPend() { try { return JSON.parse(localStorage.getItem('rr_adm_top
 async function walletOp(x, v) {
   var q = walletPend(), K = 'rr_adm_topup';
   var pendName = q ? null : (x.name || 'الكابتن');
-  if (q && q.c !== x.captain_id) { var dr = await sb.from('drivers').select('name,first_name,phone').eq('auth_id', q.c).maybeSingle().catch(function(){return {}}); pendName = dr && dr.data ? (dr.data.first_name || dr.data.name || ('كابتن ' + String(dr.data.phone || q.c).slice(0,4) + '…')) : (q.n || 'كابتن غير معروف'); }
+  if (q && q.c !== x.captain_id) { var dr; try { dr = await Promise.race([sb.from('drivers').select('name,first_name,phone').eq('auth_id', q.c).maybeSingle(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e3){ dr = null; } pendName = dr && dr.data ? (dr.data.first_name || dr.data.name || ('كابتن ' + String(dr.data.phone || q.c).slice(0,4) + '…')) : (q.n || 'كابتن غير معروف'); }
   else if (q) pendName = x.name || 'الكابتن';
   if (q && !(q.c === x.captain_id && q.v === v) && !(await ylAsk('في عملية قبلها ما وصلنا ردها: ' + rrMoney(q.v) + ' لـ ' + pendName + '. لازم نتأكد منها أول، وما رح تنحسب مرتين. نتأكد هلأ؟'))) return;
   if (!q) { q = { op: crypto.randomUUID(), c: x.captain_id, v: v, n: pendName }; localStorage.setItem(K, JSON.stringify(q)); }

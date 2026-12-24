@@ -804,9 +804,9 @@ window.rideHome = async function (sb, driver) {
       if (!(await flush())) throw { message: 'offline' };
       var r = await withTimeout(sb.rpc('current_ride'), 15000);
       if (r.error) throw r.error;
-      try { sessionStorage.removeItem('rr_stopped'); } catch(e2){}
       net(true);
       var data = r.data, render = showRide;
+      if (data) try { sessionStorage.removeItem('rr_stopped'); } catch(e2){}
       if (data && adoptOld(data.trip_id)) { setTimeout(refresh, 0); return; }
       lsSet('rr_cap_ride', data || null);
       window.capOnTrip = !!data;
@@ -827,6 +827,7 @@ window.rideHome = async function (sb, driver) {
         gpsHelp = false;
         var o = await withTimeout(sb.rpc('available_orders', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }), 15000);
         if (o.error) throw o.error;
+        try { sessionStorage.removeItem('rr_stopped'); } catch(e2){}
         data = o.data || [];
         render = showOrders;
         // ما في طلبات: يمكن لأنو رصيده خلص (السيرفر ما بيبعتله). منسأل كل 20 ثانية مش كل مرة
