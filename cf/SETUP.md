@@ -19,7 +19,7 @@
 ## الخطوة 3: المشروع الأول — الموقع الرئيسي (rooridejo.com)
 
 - **Project name**: `rooride`
-- **Production branch**: `main`
+- **Production branch**: `domain-cloudflare`
 - **Build command**: `bash cf/build.sh`
 - **Build output directory**: `cf/out`
 - **قبل ما تكبس Save**: إذا في خيار Preview deployments ← اختار **None**
@@ -32,16 +32,17 @@
 
 ### www → تحويل للجذر:
 1. بـ Cloudflare ← **Rules** ← **Redirect Rules** ← أضف قاعدة:
-   - **When**: Hostname equals `www.rooridejo.com`
-   - **Then**: Dynamic redirect → `https://rooridejo.com${http.request.uri.path}`
+   - Rule name: `www to root`
+   - **When**: Field = Hostname, Operator = equals, Value = `www.rooridejo.com`
+   - **Then**: Type = Dynamic, Expression = `https://rooridejo.com${http.request.uri.path}`
    - **Preserve query string**: ✅ (مهم لروابط المشاركة و?promo=)
    - Status: 301
-2. بـ **DNS**: أضف سجل AAAA على `www` بقيمة `100::` (Proxied) — لازم يكون في سجل حتى القاعدة تشتغل
+2. بـ **DNS**: أضف سجل — Type: `AAAA`, Name: `www`, Content: `100::`, Proxy status: **Proxied**
 
 ## الخطوة 4: المشروع الثاني — الإدارة والشحن (admin.rooridejo.com)
 
 - **Project name**: `rooride-admin`
-- **Production branch**: `main`
+- **Production branch**: `domain-cloudflare`
 - **Build command**: `CF_SITE=admin bash cf/build.sh`
 - **Build output directory**: `cf/out`
 - **Preview deployments**: **None**
