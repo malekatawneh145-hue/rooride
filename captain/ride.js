@@ -84,19 +84,36 @@ window.rideHome = async function (sb, driver) {
   function queue() { return lsGet('rr_cap_q') || []; }
   function net(ok) { if (window.ylNet) ylNet(ok); }
   var flushing = false;
+  function qRemove(trip, status, at) {
+    var qq = queue(), out = [], found = false;
+    for (var i = 0; i < qq.length; i++) {
+      if (!found && qq[i].trip === trip && qq[i].status === status && qq[i].at === at) { found = true; continue; }
+      out.push(qq[i]);
+    }
+    if (!found) return null;
+    lsSet('rr_cap_q', out.length ? out : null);
+    return out;
+  }
+  function qRemoveTrip(trip) {
+    var qq = queue(), out = qq.filter(function (a) { return a.trip !== trip; });
+    lsSet('rr_cap_q', out.length ? out : null);
+    var ride = lsGet('rr_cap_ride');
+    if (ride && ride.trip_id === trip) lsSet('rr_cap_ride', null);
+    return out;
+  }
   async function flush() {
     if (flushing) return !queue().length;
     flushing = true;
     try {
-      var qq = queue();
-      while (qq.length) {
-        var a = qq[0];
+      var a;
+      while ((a = queue()[0])) {
         var r = await withTimeout(sb.rpc('set_trip_status', { p_trip: a.trip, p_status: a.status, p_wait_seconds: 0, p_km: a.km, p_at: a.at }), 15000);
         if (r.error && isNet(r.error)) { net(false); return false; }
-        qq.shift(); lsSet('rr_cap_q', qq.length ? qq : null);
+        var rest = qRemove(a.trip, a.status, a.at);
+        if (rest == null) break;
         if (r.error) {
           if (window.logErr) logErr('queued set_trip_status ' + a.status + ': ' + r.error.message);
-          if (/trip_not_found/.test(r.error.message)) { qq = []; lsSet('rr_cap_q', null); lsSet('rr_cap_ride', null); showBill('الرحلة كانت انلغت أو انتهت قبل ما يرجع النت'); }
+          if (/trip_not_found/.test(r.error.message)) { qRemoveTrip(a.trip); showBill('الرحلة كانت انلغت أو انتهت قبل ما يرجع النت'); }
           continue;
         }
         ping('ride');
