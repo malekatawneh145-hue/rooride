@@ -17,7 +17,7 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { hid0 = Date.now(); if (d) { d._h = true; d.hides++; } } else if (hid0) { if (d) d._hs += Date.now() - hid0; hid0 = 0; }
   });
-  setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; }, 1000); // اشتغل بأي لحظة بالمشوار
+  setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; var h = d && window.capBgHealth && capBgHealth(); if (h && h.saver) d.saver_sec = (d.saver_sec || 0) + 1; }, 1000); // اشتغل بأي لحظة بالمشوار
   window.rrDiag = {
     got: function (p) {
       if (!d) return; var n = Date.now(), a = p.coords.accuracy || 0; gap(n); last = n; d._h = document.hidden;

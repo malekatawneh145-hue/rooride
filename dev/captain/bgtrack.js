@@ -78,7 +78,7 @@
     on = !!on;
     if (on && id != null && Date.now() - last > 45000) warn(true);
     if (on === want) return;
-    want = on; ended = false; empty = 0; warned = false; if (on) health = null; if (!on) warn(false);
+    want = on; ended = false; empty = 0; warned = false; if (on) health = null; if (!on) { warn(false); saverBar(); }
     if (on && window.capBgFresh) capBgFresh(); // دخول جديد لساعة كاملة، مشان ما يخلص والشاشة مطفية
     sync();
   };
@@ -99,7 +99,17 @@
   }
   // أرقام من الموبايل نفسه: كم موقع بعت، وحالة الخدمة والبطارية. الـAPK القديم ما فيه هالسؤال
   function ask2() { return BG.health ? Promise.race([Promise.resolve().then(function () { return BG.health(); }), new Promise(function (r) { setTimeout(r, 3000, null); })]).then(function (h) { return health = h || null; }, function () { return null; }) : Promise.resolve(null); }
-  setInterval(function () { if (want && !ended && id != null) ask2(); }, 5000);
+  setInterval(function () { if (want && !ended && id != null) ask2().then(saverBar); }, 5000);
+  // توفير الطاقة شغّال بنص المشوار: شريط صغير، بيختفي لحاله. الأحمر (الموقع ما عم يوصل) أهم منه
+  function saverBar() {
+    var b = document.getElementById('rrBgSv'), y = want && !ended && health && health.saver && !document.getElementById('rrBgWarn');
+    if (!y) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button'); b.id = 'rrBgSv'; b.type = 'button'; b.textContent = tr('توفير الطاقة شغّال، وممكن ينقّص الكيلومترات. اضغط هون لتطفيه.');
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147480999;border:0;background:#FFF4DB;color:#5c4000;font:700 14px/1.5 Cairo,sans-serif;text-align:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px';
+    b.onclick = function () { if (BG.openSaver) BG.openSaver(); };
+    document.body.appendChild(b);
+  }
   window.capBgHealth = function () { return health; };
   // البطارية المقيّدة ممكن توقّف الموقع والشاشة مطفية. مرة وحدة، ومش بنص المشوار
   async function battery(force) {
