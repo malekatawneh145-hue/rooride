@@ -453,7 +453,7 @@ window.rideHome = async function (sb, driver) {
   function liveFare(est, k, t) {
     var r = t && t.rates;
     if (r) {
-      var mn = t.started_at ? Math.min(240, Math.max(0, (Date.parse(capNow()) - Date.parse(t.started_at)) / 60000)) : 0;
+      var mn = t.time_s != null ? Math.round((t.time_s + Math.min(180, Math.max(0, (Date.now() - (window._lastRideTs || Date.now())) / 1000))) / 60) : (t.started_at ? Math.min(240, Math.max(0, (Date.parse(capNow()) - Date.parse(t.started_at)) / 60000)) : 0);
       var g = rr2(Math.max(+r.min, +r.open + Math.max(0, k - r.free) * r.km + Math.max(0, (r.mode === 'wait' ? Math.min(mn, (window.rrWait || 0) / 60) : mn) - r.wfree) * r.wmin));
       return g; // الكيلومترات اللي انمشت، بدون سقف
     }
@@ -518,7 +518,7 @@ window.rideHome = async function (sb, driver) {
       var paint = function () {
         var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = f == null ? '...' : rrMoney(f);
-        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
+        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 ' + T('تعرفة ليلية') + ' · ' : '') + T('حسب العداد') + ' · ' + T('السعر اللي شافه الزبون') + ' ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · ' + T('وقوف') + ' ' + (window.rrWait / 60).toFixed(1) + ' ' + T('د') : ''); }
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
@@ -849,9 +849,9 @@ window.rideHome = async function (sb, driver) {
       }
       // قائمة الطلبات: المسافة لحالها ما بتعيد رسم الكروت (كانت تنرسم تحت الإصبع كل ما يتحرك الكابتن)
       var isList = render === showOrders;
-      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data && data.trip_id && data.status === 'started' ? Object.assign({}, data, { meter_km: 0 }) : data);
-      if (sign !== shown) { shown = sign; render(data); map.resize(); }
-      else if (q('rpanel')._t && data && data.trip_id === q('rpanel')._t.trip_id) q('rpanel')._t.meter_km = data.meter_km;
+      var sign = isList ? 'L' + JSON.stringify(data.map(function (o) { var c = Object.assign({}, o); delete c.km; return c; })) : JSON.stringify(data && data.trip_id && data.status === 'started' ? (function(d){var c=Object.assign({},d);delete c.meter_km;delete c.time_s;delete c.wait_s;return c})(data) : data);
+      if (sign !== shown) { shown = sign; if (data && data.time_s != null) window._lastRideTs = Date.now(); render(data); map.resize(); }
+      else if (q('rpanel')._t && data && data.trip_id === q('rpanel')._t.trip_id) { q('rpanel')._t.meter_km = data.meter_km; if (data.time_s != null) { q('rpanel')._t.time_s = data.time_s; window._lastRideTs = Date.now(); } if (data.wait_s != null) q('rpanel')._t.wait_s = data.wait_s; }
       else if (isList) data.forEach(function (o) {
         var e = o.km != null && document.querySelector('[data-oid="' + o.id + '"] .rdist');
         if (e) e.textContent = 'الزبون بعيد عنك ' + distTxt(o.km);
@@ -1119,7 +1119,7 @@ function finalBill(price, promo, info) {
   if (info.trip && info.km != null) sb.rpc('my_driver_trips').then(function (r) {
     var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill;
     if (!b || !dist.isConnected) return;
-    if (b.by === 'quoted') { dist.firstChild.textContent = 'الموقع انقطع'; dist.lastChild.textContent = 'السعر اللي شافه الزبون وقت الطلب'; }
+    if (b.by === 'quoted') { dist.firstChild.textContent = T('الموقع انقطع'); dist.lastChild.textContent = T('السعر اللي شافه الزبون وقت الطلب'); }
     else dist.lastChild.textContent = (+b.km).toFixed(2) + ' كم';
   }, function () {});
   row('الوقت', info.min != null ? (window.fmtMin ? fmtMin(info.min) : info.min + ' دقيقة') : null);
