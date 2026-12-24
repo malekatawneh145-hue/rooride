@@ -822,11 +822,11 @@ setInterval(function(){
   if(document.hidden)return; // التطبيق بالخلفية: ما في داعي
   document.querySelectorAll('#ylFareVal').forEach(function(el){
     var p=el.parentElement;
-    if(window.noDestination===true&&el.textContent.trim()!=='حسب العداد')el.textContent='حسب العداد';
-    // السعر مع وجهة تقريبي
+    var mt=el.textContent.trim(),isMeter=mt==='حسب العداد'||mt==='By meter';
+    if(window.noDestination===true&&!isMeter)el.textContent='حسب العداد';
     el.classList.toggle('approx',window.noDestination!==true&&/\d/.test(el.textContent));
     if(!el.dataset.obs){el.dataset.obs=1;
-      new MutationObserver(function(){if(window.noDestination===true&&el.textContent.trim()!=='حسب العداد')el.textContent='حسب العداد';}).observe(el,{childList:true,characterData:true,subtree:true});}
+      new MutationObserver(function(){var t=el.textContent.trim();if(window.noDestination===true&&t!=='حسب العداد'&&t!=='By meter')el.textContent='حسب العداد';}).observe(el,{childList:true,characterData:true,subtree:true});}
   });
 },300);
 

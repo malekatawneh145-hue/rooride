@@ -500,7 +500,7 @@
           if (!(await ylAsk('أكيد بدك تحذف حسابك؟ حسابك بيتوقف هلأ ومنمسح معلوماتك خلال 30 يوم.'))) return;
           var x = await sb().rpc('request_account_deletion', { p_app: 'captain', p_reason: null });
           if (x.error) return say('ما زبط، جرّب كمان مرة');
-          await sb().auth.signOut(); await ylMsg('انحذف حسابك.'); location.reload();
+          try{await sb().auth.signOut()}catch(e){try{await sb().auth.signOut({scope:'local'})}catch(e2){}} try{localStorage.removeItem('rr-captain-auth')}catch(e){} await ylMsg('انحذف حسابك.'); location.reload();
         };
       }
     };
@@ -517,7 +517,7 @@
     $('.logout').onclick = function () {
       setOpen(false);
       var old = Array.prototype.find.call(document.querySelectorAll('button'), function (b) { return !root.contains(b) && b.textContent.indexOf('تسجيل الخروج') > -1; });
-      if (old) old.click(); else sb().auth.signOut().then(function () { location.reload(); });
+      if (old) old.click(); else { sb().auth.signOut().catch(function(){try{sb().auth.signOut({scope:'local'})}catch(e){}}).finally(function(){try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload()}); }
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 

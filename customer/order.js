@@ -63,6 +63,7 @@
   var nod=window.noDestination===true,b=window.destLatLng;
   var a=window.pickupLatLng;
   if(a&&window._pickGps&&Date.now()-window._pickGps.at>120000){var fresh=await here();if(fresh&&window.pickupLatLng===a){a=fresh;window.setPick(a);window._pickGps={at:Date.now()};var pe=document.getElementById('pickupInput');if(pe)pe.value='موقعي الحالي';}}
+  a=window.pickupLatLng||a;
   if(!a)a=await here();
   if(!a){btn.disabled=false;return say('حدد موقعك أول')}
   if(!nod&&!b){btn.disabled=false;return say('حدد وجهتك أو اختار بدون وجهة')}

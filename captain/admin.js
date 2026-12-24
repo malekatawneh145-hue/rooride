@@ -49,7 +49,7 @@ async function mfaGate() {
       if (r.error) { m.textContent = 'الرمز غلط أو انتهى، جرّب الرمز الجديد'; return; }
       done(true);
     };
-    h('button', 'خروج', 'sm').onclick = async function () { await sb.auth.signOut(); login(); };
+    h('button', 'خروج', 'sm').onclick = async function () { try{await sb.auth.signOut()}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(e2){}} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   });
 }
 
@@ -91,12 +91,12 @@ async function mfaSetup() {
 async function start() {
   if (!(await mfaGate())) return;
   var a = await sb.rpc('is_admin');
-  if (a.error || !a.data) { await sb.auth.signOut(); return login(a.error ? a.error.message : 'هاد الحساب مش أدمن'); }
+  if (a.error || !a.data) { try{await sb.auth.signOut()}catch(e){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} return login(a.error ? a.error.message : 'هاد الحساب مش أدمن'); }
   app.innerHTML = '';
   var hd = h('header', null, null, app);
   h('b', '🚕 لوحة الإدارة', null, hd);
   var out = h('button', 'خروج', 'sm', hd); out.style.width = 'auto';
-  out.onclick = async function () { await sb.auth.signOut(); login(); };
+  out.onclick = async function () { try{await sb.auth.signOut()}catch(e){try{await sb.auth.signOut({scope:'local'})}catch(e2){}} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   var nav = h('nav', null, null, app);
   [['home', 'الرئيسية'], ['orders', 'الطلبات'], ['drivers', 'الكباتن'], ['customers', 'الزبائن'], ['ratings', 'التقييمات'], ['cancels', 'أسباب الإلغاء'], ['settings', 'الأسعار والإعدادات'], ['map', 'الخريطة'], ['wallets', 'المحافظ'], ['promos', 'أكواد الخصم'], ['push', 'إشعارات الموبايل'], ['sos', 'الطوارئ'], ['complaints', 'الشكاوي'], ['news', 'الإعلانات'], ['deletions', 'طلبات حذف'], ['audit', 'السجل'], ['mfa', 'الأمان'], ['errors', 'الأخطاء']].forEach(function (t) {
     var b = h('button', t[1], t[0] === tab ? 'on' : '', nav); b.dataset.t = t[0];

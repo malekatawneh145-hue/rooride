@@ -386,7 +386,7 @@
       y.disabled = true;
       var r = await sb.rpc('request_account_deletion', { p_app: 'passenger', p_reason: null });
       if (r.error) { y.disabled = false; if (window.toast) toast('ما زبط، جرّب كمان مرة'); return; }
-      s.close(); if (window.ylPushOff) await ylPushOff(); await sb.auth.signOut(); wipeLocal(); await ylMsg('انحذف حسابك. شكراً إنك جرّبت RooRide.'); location.reload();
+      s.close(); try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){} try { await sb.auth.signOut(); } catch(e){ try { await sb.auth.signOut({scope:'local'}); } catch(e2){} } try { localStorage.removeItem('rr-passenger-auth'); } catch(e){} wipeLocal(); await ylMsg('انحذف حسابك. شكراً إنك جرّبت RooRide.'); location.reload();
     };
     s.c.append(t, y, n);
   };
@@ -444,10 +444,10 @@
   // خروج أو حذف حساب: منمسح الأماكن المحفوظة من الموبايل (ما تروح لحساب تاني يفوت بعدين)
   function wipeLocal() { ['rr_saved', 'rr_saved_names', 'rr_recent', 'rr_pn', 'rr_ride'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
   p.querySelector('#lo').onclick = async function () {
-    if (window.ylPushOff) await ylPushOff();
-    await sb.auth.signOut(); wipeLocal();
-    closeMenu();
-    location.reload();
+    try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
+    try { await sb.auth.signOut(); } catch(e){ try { await sb.auth.signOut({scope:'local'}); } catch(e2){} }
+    try { localStorage.removeItem('rr-passenger-auth'); } catch(e){}
+    wipeLocal(); closeMenu(); location.reload();
   };
 
   function show(session) {
