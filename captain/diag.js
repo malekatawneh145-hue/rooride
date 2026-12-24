@@ -1,0 +1,30 @@
+// تشخيص المشوار: أي نسخة، وكم مرة وصل الموقع، وأطول سكوت. أرقام بس، بدون أماكن. rideId من ride.js كل ثانية
+(function () {
+  var id = null, d = null, last = 0, sent = 0, hid0 = 0;
+  function ua(r) { var m = r.exec(navigator.userAgent); return m ? m[1] : null; }
+  function gap(n) { if (d && last) { var g = Math.round((n - last) / 1000); if (g > d.gap) { d.gap = g; d.gap_hidden = d._h; } } }
+  function send() {
+    var n = Date.now(), x = {}; gap(n); for (var k in d) if (k[0] !== '_') x[k] = d[k];
+    x.sec = Math.round((n - d._t) / 1000); x.acc = d._n ? Math.round(d._a / d._n) : null; x.hidden = Math.round((d._hs + (hid0 ? n - hid0 : 0)) / 1000);
+    x.bg = window.capBgOn ? (d._on ? 'on' : capBgNeed() ? 'no_consent' : 'off') : 'none'; x.gps = window.capGpsState ? capGpsState() : null;
+    sent = n; sb.rpc('trip_diag_save', { p_trip: id, p_data: x }).then(function () {}, function () {});
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hid0 = Date.now(); if (d) { d._h = true; d.hides++; } } else if (hid0) { if (d) d._hs += Date.now() - hid0; hid0 = 0; }
+  });
+  setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; }, 1000); // اشتغل بأي لحظة بالمشوار
+  window.rrDiag = {
+    got: function (p) {
+      if (!d) return; var n = Date.now(), a = p.coords.accuracy || 0; gap(n); last = n; d._h = document.hidden;
+      d[p.bg ? 'fix_bg' : 'fix_web']++; d._n++; d._a += a; if (a > 50) d.weak++;
+    },
+    trip: function (i) {
+      i = i || null;
+      if (i !== id) {
+        if (d) send(); id = i; if (!i) { d = null; return; }
+        var n = Date.now(); last = n; if (hid0) hid0 = n; sent = n - 105000; // أول إرسال بعد 15 ثانية
+        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: 85, android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
+      } else if (d && Date.now() - sent > 120000) send();
+    }
+  };
+})();
