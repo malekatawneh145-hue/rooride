@@ -8,12 +8,12 @@
       bar = document.createElement('div');
       bar.id = 'ylNetBar';
       bar.setAttribute('role', 'status');
-      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483640;background:#3a3a3a;color:#fff;font:600 14px Cairo,sans-serif;' +
-        'text-align:center;padding:9px 12px calc(9px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s;direction:rtl;pointer-events:none';
+      bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483640;background:#3a3a3a;color:#fff;font:600 14px Cairo,sans-serif;' +
+        'text-align:center;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;transform:translateY(-110%);transition:transform .25s;direction:rtl;pointer-events:none';
       document.body.appendChild(bar);
     }
     bar.textContent = MSG;
-    bar.style.transform = bad ? 'translateY(0)' : 'translateY(110%)';
+    bar.style.transform = bad ? 'translateY(0)' : 'translateY(-110%)';
   }
   window.ylNet = function (ok) {
     if (!ok && !bad) { bad = true; since = Date.now(); paint(); }

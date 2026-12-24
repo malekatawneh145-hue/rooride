@@ -48,7 +48,7 @@
         line = L.geoJSON(r.geometry, { style: { color: '#CE1126', weight: 5 } }).addTo(map);
         line._coords = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
       })
-      .catch(function () { clearTimeout(tm); });
+      .catch(function () { clearTimeout(tm); fetchKey = ''; });
   }
 
   function ensureRecenter() {
