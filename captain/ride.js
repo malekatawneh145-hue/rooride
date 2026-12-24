@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.77' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.81' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -160,7 +160,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.77' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.81' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -803,7 +803,13 @@ window.rideHome = async function (sb, driver) {
         }
         if (wal) { data = wal; render = walletLow; }
         // تسجيل العرض (للإحصائيات) بدون انتظار
-        if (data.length) try { sb.rpc('mark_offers_shown', { p_order_ids: data.map(function (x) { return x.id; }) }); } catch (e) {}
+        // بس لما يبيّن فعلاً على الشاشة، ومرة لكل طلب. ما وصل للسيرفر: بينعاد
+        var offSent = window._offSent || (window._offSent = {}), offNew = document.hidden ? [] : data.map(function (x) { return x.id; }).filter(function (i) { return !offSent[i]; });
+        if (offNew.length) {
+          var offFail = function () { offNew.forEach(function (i) { delete offSent[i]; }); };
+          offNew.forEach(function (i) { offSent[i] = 1; });
+          sb.rpc('mark_offers_shown', { p_order_ids: offNew }).then(function (r) { if (r.error) offFail(); }, offFail);
+        }
       }
       // قائمة الطلبات: المسافة لحالها ما بتعيد رسم الكروت (كانت تنرسم تحت الإصبع كل ما يتحرك الكابتن)
       var isList = render === showOrders;
