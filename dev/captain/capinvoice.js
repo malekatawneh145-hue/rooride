@@ -35,20 +35,18 @@
     var bd = el(k, 'div', 'bd'), pts = [[T('من', 'From'), info.from], [T('إلى', 'To'), info.to || T('بدون وجهة', 'No destination')]].filter(function (p) { return p[1]; });
     var rt = el(bd, 'div', 'rt' + (pts.length > 1 ? ' two' : '')); pts.forEach(function (p) { var q = el(rt, 'p'); el(q, 'span', '', p[0]); q.appendChild(document.createTextNode(p[1])); });
     var ls = el(bd, 'div', 'ls'), rows = {};
-    [['km', T('المسافة', 'Distance'), info.trip ? '…' : kmTxt(info.km)], ['note', T('السعر', 'Price'), ''], ['min', T('الوقت', 'Time'), info.min != null ? mins(info.min) : ''], ['name', T('الزبون', 'Customer'), info.name]].forEach(function (p) {
+    [['km', T('المسافة', 'Distance'), kmTxt(info.km)], ['note', T('السعر', 'Price'), ''], ['min', T('الوقت', 'Time'), info.min != null ? mins(info.min) : ''], ['name', T('الزبون', 'Customer'), info.name]].forEach(function (p) {
       var l = el(ls, 'div', 'ln'); el(l, 'span', '', p[1]); el(l, 'span'); rows[p[0]] = l; set(p[0], p[2]);
     });
     function set(r, v) { rows[r].lastChild.textContent = v || ''; rows[r].style.display = v ? '' : 'none'; }
     // المسافة اللي انحسبت عليها الأجرة من السيرفر، نفس فاتورة الزبون
-    function again(n) { if (!w.isConnected) return; if (n < 5) setTimeout(final, 1500 * n, n + 1); else set('km', ''); }
-    function final(n) { sb.rpc('my_driver_trips').then(function (r) {
-      var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill; if (!t) return again(n); if (!w.isConnected) return;
-      no.textContent = num(info.trip, t.at); if (!info.name) set('name', t.customer); if (b && b.mode === 'all') set('min', mins(Math.round(b.mins)));
+    if (info.trip) sb.rpc('my_driver_trips').then(function (r) {
+      var t = (r.data || []).filter(function (x) { return x.id === info.trip; })[0], b = t && t.bill; if (!t || !w.isConnected) return;
+      no.textContent = num(info.trip, t.at); if (!info.name) set('name', t.customer);
       if (b && b.by === 'quoted') { set('km', ''); set('note', T('اللي شافه الزبون وقت الطلب', 'As shown to the customer when ordering')); }
       else set('km', kmTxt(b ? b.km : t.km));
       var cut = Number(t.price) - price; if (cut > .004) { dc.hidden = false; dc.textContent = T('الأجرة ', 'Fare ') + rrMoney(Number(t.price)) + T('، والخصم ', ', discount ') + rrMoney(cut) + T(' على التطبيق', ' paid by the app'); }
-    }, function () { again(n); }); }
-    if (info.trip) final(1);
+    }, function () {});
     el(c, 'div', 'sp'); var ok = el(c, 'button', 'go', T('استلمت المبلغ', 'I got the money')); ok.type = 'button';
     ok.onclick = function () { w.remove(); var f = window._afterBill; window._afterBill = null; if (f) f(); };
     document.body.appendChild(w); w.tabIndex = -1; w.style.outline = 'none'; w.focus({ preventScroll: true });

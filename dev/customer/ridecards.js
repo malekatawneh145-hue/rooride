@@ -83,7 +83,7 @@
 
  // تغيير الوجهة: بنفتح شاشة الوجهة العادية، ولما يختار مكان بنبعته للسيرفر
  async function changeDest(x){
-  if(window.ylAsk&&!(await ylAsk(x&&x.price==null?'بتتغيّر الوجهة، والسعر بيضل حسب العداد. نكمّل؟':window.FARE&&FARE.mode==='all'&&FARE.wmin>0?'الأجرة بتنحسب على المسافة والوقت الفعليين، أبعد أو أقرب. نكمّل؟':'الأجرة بتنحسب على الكيلومترات اللي بينمشوا فعلاً، أبعد أو أقرب. نكمّل؟','اختار الوجهة','رجوع')))return;
+  if(window.ylAsk&&!(await ylAsk(x&&x.price==null?'بتتغيّر الوجهة، والسعر بيضل حسب العداد. نكمّل؟':'الأجرة بتنحسب على الكيلومترات اللي بينمشوا فعلاً، أبعد أو أقرب. نكمّل؟','اختار الوجهة','رجوع')))return;
   if(typeof window.openDest!=='function'&&!document.getElementById('dest')){if(window.toast)toast('ما زبط، جرّب كمان مرة');return}
   window.ylChangingDest=true;
   if(window.toast)toast('اختار الوجهة الجديدة');
