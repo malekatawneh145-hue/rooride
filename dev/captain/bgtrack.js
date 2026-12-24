@@ -115,7 +115,7 @@
   var saverOpen = false;
   async function battery(force) {
     var h = await ask2(); if (!h || h.free || !window.ylAsk || !force && (want || document.hidden || localStorage.getItem('rr_bg_bat'))) return false;
-    if (saverOpen) return false; saverOpen = true; // نافذة وحدة بكل مرة
+    if (saverOpen) { if (!force) setTimeout(battery, 3000); return false; } saverOpen = true; // نافذة وحدة بكل مرة
     try { localStorage.setItem('rr_bg_bat', '1'); } catch (e) {}
     try { var y = await ylAsk(tr(h.samsung ? 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. اختار "البطارية"\n3. اختار "غير مقيّدة"' : 'حتى ما يوقف الموبايل الموقع وقت المشوار\n\n1. اضغط "افتح الإعدادات"\n2. ادخل على البطارية\n3. اسمح للتطبيق يشتغل بدون قيود'), tr('افتح الإعدادات'), tr('بعدين'));
     if (y) BG.openSettings(); } finally { saverOpen = false; }

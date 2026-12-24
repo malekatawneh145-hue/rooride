@@ -104,7 +104,7 @@
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
-      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب المسافة والوقت</small></div><div id="rrTf" style="display:none;margin:6px 4px 0;font:700 13px/1.6 Cairo,sans-serif;color:var(--muted,#63635F);text-align:center"></div>';
+      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب الكيلومترات</small></div><div id="rrTf" style="display:none;margin:6px 4px 0;font:700 13px/1.6 Cairo,sans-serif;color:var(--muted,#63635F);text-align:center"></div>';
 
     if(goBtn&&goBtn.parentNode===quick){
       quick.insertBefore(wrap,goBtn);
