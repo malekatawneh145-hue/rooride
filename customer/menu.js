@@ -435,7 +435,7 @@
   // عن التطبيق
   var ab = page('about', 'عن RooRide');
   ab.body.innerHTML = '<div style="text-align:center;margin:10px 0 18px"><img class="yl-logo" src="icon-192.png" alt="" style="object-fit:cover"><b style="font-size:20px">RooRide</b><div style="color:var(--muted)">مشوارك أسهل، بسعر واضح</div></div>'
-    + '<div class="yl-cd"><b>كيف بينحسب السعر؟</b><br>بتشوف سعر تقريبي قبل ما تطلب، والسعر النهائي حسب الكيلومترات اللي مشيتوها. الدفع كاش للكابتن مباشرة.</div>'
+    + '<div class="yl-cd"><b>كيف بينحسب السعر؟</b><br>بتشوف سعر تقريبي قبل ما تطلب، والسعر النهائي حسب العداد. الدفع كاش للكابتن مباشرة.</div>'
     + '<div class="yl-cd"><b>الأمان</b><br>بتشوف اسم الكابتن ونوع سيارته، وبتقدر تتصل فيه أو تحكيه واتساب من شاشة الرحلة.</div>'
     + '<div style="text-align:center;color:var(--muted);font-size:12px;margin:0 0 10px">الخرائط وأسماء الأماكن: © مساهمو OpenStreetMap</div>'
     + '<a class="yl-bt g" href="terms.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">شروط الاستخدام والخصوصية</a>';

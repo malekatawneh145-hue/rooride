@@ -1,12 +1,13 @@
 (function(){
-window.FARE=null;var FARE=null; function calcFare(km){if(!FARE)return null;var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;return rr2(Math.max(x,FARE.min_fare));} 
+window.FARE=null;var FARE=null; function estMin(km){km=Math.max(km,0);return Math.min(km,6)*3+Math.max(0,km-6)*1.5;} function calcFare(km,min){if(!FARE)return null;var x=FARE.opening_fee+Math.max(0,km-FARE.free_km)*FARE.per_km;if(FARE.time_mode==='all'&&FARE.wait_per_minute>0){var m=Math.round(Math.max(estMin(km),min!=null?min*1.3:0));x+=m*FARE.wait_per_minute;}return rr2(Math.max(x,FARE.min_fare));} 
  // أسعار اللوحة: محاولة ورا محاولة لحد ما توصل، وبعدها تحديث كل 5 دقايق. أي تغيير بيعيد حساب السعر
  var fareSig='';
  function gotFare(d){var g=JSON.stringify(d);if(g===fareSig)return;fareSig=g;window.FARE=FARE=d;last='';if(!line&&window.updatePriceUI)updatePriceUI()}
  (function load(n){
   var done=false,next=function(ok){if(done)return;done=true;clearTimeout(tm);setTimeout(function(){load(ok?0:n+1)},ok?300000:Math.min(1500*(n+1),10000))},tm=setTimeout(function(){next(false)},8000);
   if(typeof sb==='undefined')return next(false);
-  sb.from('fare_settings').select('*').eq('id',1).maybeSingle().then(function(r){var d=r.data;if(d&&d.per_km!=null&&d.opening_fee!=null&&d.min_fare!=null)gotFare(d),next(true);else next(false)},function(){next(false)});
+  function fallFS(){sb.from('fare_settings').select('*').eq('id',1).maybeSingle().then(function(r){var d=r.data;if(d&&d.per_km!=null&&d.opening_fee!=null&&d.min_fare!=null)gotFare(d),next(true);else next(false)},function(){next(false)});}
+  try{sb.rpc('fare_now').then(function(r2){if(r2.data&&r2.data.km!=null&&!r2.error){var d2=r2.data;gotFare({opening_fee:+d2.open,min_fare:+d2.min,free_km:+d2.free,per_km:+d2.km,wait_free_minutes:+d2.wfree,wait_per_minute:+d2.wmin,time_mode:d2.mode,night_on:!!d2.night});next(true)}else{fallFS()}},function(){fallFS()});}catch(e){fallFS()}
  })(0);
  window.rrFareReady=function(ms){return new Promise(function(ok){var t=Date.now();(function w(){if(window.FARE)return ok(true);if(Date.now()-t>ms)return ok(false);setTimeout(w,200)})()})};
  var info=document.createElement('div');
@@ -32,7 +33,7 @@ window.FARE=null;var FARE=null; function calcFare(km){if(!FARE)return null;var x
    show(km,km/25*60+3,L.polyline([A,B],{color:'#CE1126',weight:4,dashArray:'8 8'}),true);
   });
   function show(km,min,ln,approx){
-   var fare=calcFare(km);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
+   var fare=calcFare(km,approx?null:min);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
    line=ln.addTo(map);
    // الطريق كله فوق اللوحة، مش تحتها
    document.body.classList.add('has-dest');var sh=document.getElementById('sheet').offsetHeight||380,top=document.getElementById('top').offsetHeight||56;

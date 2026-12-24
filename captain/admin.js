@@ -708,9 +708,10 @@ var PAGES = {
     var ex = h('p', '', 'mut');
     function example() {
       var km = 5, mins = 20, v = function (k) { return Number(F[k].value) || 0; };
-      var base = Math.max(v('min_fare'), v('opening_fee') + Math.max(0, km - v('free_km')) * v('per_km'));
-      var wait = Math.max(0, mins - v('wait_free_minutes')) * v('wait_per_minute');
-      ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(base + wait) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
+      var base = v('opening_fee') + Math.max(0, km - v('free_km')) * v('per_km');
+      var timeAll = fs.time_mode === 'all';
+      var wait = timeAll ? mins * v('wait_per_minute') : Math.max(0, mins - v('wait_free_minutes')) * v('wait_per_minute');
+      ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(Math.max(v('min_fare'), base + wait)) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
     }
     Object.keys(F).forEach(function (k) { F[k].oninput = example; }); example();
     h('h3', 'العمولة والدعم');
