@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.82' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.83' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -139,9 +139,14 @@ window.rideHome = async function (sb, driver) {
     if (!curTrip || capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
   });
   keepAwake();
-  q('ronline').onclick = function () {
+  var bgGate = false;
+  q('ronline').onclick = async function () {
     if (online && srvOn === false) { goOnline(); sendLoc(0); shown = null; refresh(); return; } // إعادة محاولة
-    online = !online;
+    if (!online && window.capBgNeed && capBgNeed()) { if (await capBgAsk()) setOnline(true); return; }
+    setOnline(!online);
+  };
+  function setOnline(y) {
+    online = y;
     if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
     else if (lock) { lock.release(); lock = null; }
     localStorage.setItem('rr_cap_online', online ? '1' : '0');
@@ -160,7 +165,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.82' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.83' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -347,6 +352,11 @@ window.rideHome = async function (sb, driver) {
       if (onRoad && sentPt && kmTo(sentPt, me) * 1000 < Math.max(15, Math.min(meAcc * 1.5, 60))) pt = sentPt; else sentPt = pt = me.slice();
     } else sentPt = null;
     lastSent = Date.now();
+    if (document.hidden && curTrip && window.capBgSend) {
+      var bgSend = function (r) { var ss = r && r.data && r.data.session; return ss ? capBgSend(SUPABASE_URL, SUPABASE_KEY, ss.access_token, { p_lat: pt[0], p_lng: pt[1] }) : false; };
+      return sb.auth.getSession().then(bgSend).then(function (ok) { return ok === 401 ? sb.auth.refreshSession().then(bgSend) : ok; }).catch(function () { return false; })
+        .then(function (ok) { if (ok !== true) return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }); }).then(function () {}, function () {});
+    }
     return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () {}, function () {});
   }
 
@@ -511,6 +521,7 @@ window.rideHome = async function (sb, driver) {
       nav.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
       nav.target = '_blank';
       nav.addEventListener('click', function (ev) {
+        if (window.capBgOn && capBgOn()) return; // التتبع بالخلفية شغّال: موقعه بيوصل وهو بالخرائط، فما في داعي للتنبيه
         try { if (sessionStorage.getItem('rr_cap_navtip')) return; sessionStorage.setItem('rr_cap_navtip', '1'); } catch (e) {}
         // أول مرة: منبيّن التنبيه قبل ما تنفتح الخرائط (وبعد "تمام" منفتحها)
         if (!window.ylMsg) return;
@@ -842,6 +853,12 @@ window.rideHome = async function (sb, driver) {
   refresh();
   // الشاشة ظاهرة: كل 5 ثواني. بالخلفية: كل 15 ثانية (أوفر للنت والبطارية)
   var lastRef = 0;
+  setInterval(function () {
+    if (!window.capBgTrip) return;
+    capBgTrip(!!curTrip);
+    // بدون موافقة الموقع ما في استقبال طلبات. shown: أول جواب من السيرفر وصل، يعني أكيد ما في رحلة
+    if (online && alive && shown && !curTrip && !document.hidden && !bgGate && capBgNeed()) { bgGate = true; capBgAsk().then(function (y) { bgGate = false; if (!y && online && !curTrip) setOnline(false); }, function () { bgGate = false; }); }
+  }, 1000);
   timer = setInterval(function () { if (!document.hidden || Date.now() - lastRef >= 15000) { lastRef = Date.now(); refresh(); } sendLoc(30000); }, 5000);
 };
 
@@ -960,6 +977,9 @@ window.rideHome = async function (sb, driver) {
     posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
+  window.capGot = gotPos;
+  window.capBgEnded = function () { refresh(); };
+  window.capBgFresh = function () { sb.auth.getSession().then(function (r) { var ss = r.data && r.data.session; if (ss && ss.expires_at * 1000 - Date.now() < 50 * 60000) return sb.auth.refreshSession(); }).catch(function () {}); };
   // قديش عمر آخر موقع بالملّي ثانية: من وقت وصوله أو من وقت قياسه، الأكبر
   window.capPosAge = function () {
     if (!lastPos) return Infinity;
