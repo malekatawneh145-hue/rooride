@@ -709,10 +709,14 @@ var PAGES = {
     function example() {
       var km = 5, mins = 20, v = function (k) { return Number(F[k].value) || 0; };
       var base = Math.max(v('min_fare'), v('opening_fee') + Math.max(0, km - v('free_km')) * v('per_km'));
-      var wait = Math.max(0, mins - v('wait_free_minutes')) * v('wait_per_minute');
-      ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(base + wait) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
+      var timeAll = fs.time_mode === 'all';
+      var wait = timeAll ? mins * v('wait_per_minute') : Math.max(0, mins - v('wait_free_minutes')) * v('wait_per_minute');
+      ex.textContent = 'مثال: رحلة 5 كم خلال 20 دقيقة = ' + money(Math.max(v('min_fare'), base + wait)) + (wait ? ' (منها ' + money(wait) + ' أجرة وقت)' : ' (ما في أجرة على الوقت)');
     }
     Object.keys(F).forEach(function (k) { F[k].oninput = example; }); example();
+    var tmInfo = h('p', '', 'mut');
+    tmInfo.textContent = 'نوع حساب الوقت: ' + (fs.time_mode === 'all' ? 'كل دقايق الرحلة' : 'الوقوف بس') + (fs.night_on ? ' · التسعيرة الليلية: شغّالة' : ' · التسعيرة الليلية: مطفية');
+    tmInfo.style.cssText = 'padding:8px 12px;background:var(--surface,#F3F3F0);border-radius:10px;font-size:13px';
     h('h3', 'العمولة والدعم');
     h('label', 'عمولة التطبيق من كل رحلة (%) — بتنسجل على محفظة الكابتن لحالها آخر كل رحلة', 'f');
     var pct = h('input'); pct.type = 'number'; pct.min = 0; pct.max = 50; pct.value = c.commission_percent || 0;

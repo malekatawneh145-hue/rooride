@@ -104,7 +104,7 @@
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
-      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب الكيلومترات</small></div>';
+      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب العداد</small></div>';
 
     if(goBtn&&goBtn.parentNode===quick){
       quick.insertBefore(wrap,goBtn);
@@ -737,18 +737,21 @@ function getBaseJordanianFare(){
   if (!stopSec && window.stoppedMinutes) {
     stopSec = Number(window.stoppedMinutes) * 60;
   }
-  var waitFare = 0; // ما في أجرة على الوقت
   if (window.noDestination || !window.pickupLatLng || !window.destLatLng) {
-    return Math.max(minFare, base + waitFare);
+    return Math.max(minFare, base);
   }
   var p1 = window.pickupLatLng, p2 = window.destLatLng;
   var a1 = Array.isArray(p1) ? +p1[0] : +p1.lat, o1 = Array.isArray(p1) ? +p1[1] : +p1.lng;
   var a2 = Array.isArray(p2) ? +p2[0] : +p2.lat, o2 = Array.isArray(p2) ? +p2[1] : +p2.lng;
   var dLat = (a2 - a1) * 111, dLng = (o2 - o1) * 111 * Math.cos(a1 * Math.PI / 180);
   var km = Math.sqrt(dLat * dLat + dLng * dLng);
-  // نفس حساب السيرفر (fare_for_km على المسافة المباشرة) لحتى يطلع خلال ثواني حساب الطريق
   var distFare = Math.max(0, km - (+F.free_km)) * (+F.per_km);
-  return Math.max(minFare, rr2(base + distFare + waitFare));
+  var timeFare = 0;
+  if (F.time_mode === 'all' && +F.wait_per_minute > 0) {
+    var estMin = Math.min(Math.max(km, 0), 6) * 3 + Math.max(0, km - 6) * 1.5;
+    timeFare = estMin * (+F.wait_per_minute);
+  }
+  return Math.max(minFare, rr2(base + distFare + timeFare));
 }
 
 function applyTierAndFare(tier){

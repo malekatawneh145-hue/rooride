@@ -518,7 +518,7 @@ window.rideHome = async function (sb, driver) {
       var paint = function () {
         var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
         big.textContent = f == null ? '...' : rrMoney(f);
-        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب الكيلومترات · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
+        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب العداد · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
         else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
         else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
         var rk = q('rkm'), rm = q('rmin');
