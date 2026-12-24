@@ -57,7 +57,6 @@ window.rideHome = async function (sb, driver) {
   document.body.appendChild(root);
   var q = function (id) { return document.getElementById(id); };
   q('rname').textContent = 'أهلاً ' + (driver.first_name || driver.name || '') + ' 🚕';
-  try { sessionStorage.removeItem('rr_stopped'); } catch(e){}
 
   // تحديث فوري: لما كابتن يقبل طلب أو زبون يطلب/يلغي، الكل بيحدّث قائمته بنفس اللحظة
   // (الرسالة بس بتقول "حدّث"، والقائمة نفسها دايماً بتيجي من السيرفر)
@@ -805,6 +804,7 @@ window.rideHome = async function (sb, driver) {
       if (!(await flush())) throw { message: 'offline' };
       var r = await withTimeout(sb.rpc('current_ride'), 15000);
       if (r.error) throw r.error;
+      try { sessionStorage.removeItem('rr_stopped'); } catch(e2){}
       net(true);
       var data = r.data, render = showRide;
       if (data && adoptOld(data.trip_id)) { setTimeout(refresh, 0); return; }
