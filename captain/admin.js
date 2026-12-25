@@ -422,7 +422,9 @@ var PAGES = {
     r.data.forEach(function (x) {
       var c = h('div', null, 'card'), top = h('div', null, 'row', c);
       h('b', x.app === 'captain' ? 'كابتن' : 'زبون', null, top); h('span', x.done ? 'تم' : 'بانتظار', 'tag ' + (x.done ? 't-finished' : 't-pending'), top);
-      h('div', when(x.at) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
+      var days = Math.floor((Date.now() - new Date(x.at).getTime()) / 86400000);
+      var left = 30 - days;
+      h('div', when(x.at) + (x.done ? '' : ' · ' + (left <= 0 ? '⚠️ فات الوقت!' : 'ضايل ' + left + ' يوم')) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
       if (!x.done) h('button', 'امسح بياناته', 'sm ok', c).onclick = async function () {
         if (!(await ylAsk('أكيد؟ معلومات هالحساب وصوره وأوراقه بتنمسح وما بترجع.'))) return;
         var u = await sb.rpc('admin_purge_account', { p_request: x.id });
