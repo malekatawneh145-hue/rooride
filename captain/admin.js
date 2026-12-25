@@ -427,9 +427,21 @@ var PAGES = {
       h('div', when(x.at) + (x.done ? '' : ' · ' + (left <= 0 ? '⚠️ فات الوقت!' : 'ضايل ' + left + ' يوم')) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
       if (!x.done) h('button', 'امسح بياناته', 'sm ok', c).onclick = async function () {
         if (!(await ylAsk('أكيد؟ معلومات هالحساب وصوره وأوراقه بتنمسح وما بترجع.'))) return;
+        var uid_r = await sb.rpc('admin_deletion_user', { p_request: x.id });
+        if (uid_r.error) return alert('ما لقيت الحساب: ' + uid_r.error.message);
+        var uid = uid_r.data;
         var u = await sb.rpc('admin_purge_account', { p_request: x.id });
         if (u.error) return alert(/has_balance/.test(u.error.message) ? 'عنده رصيد بالمحفظة — تواصل معه أول' : /active_trip/.test(u.error.message) ? 'عنده رحلة شغّالة — لازم تخلص أول' : /owner_only/.test(u.error.message) ? 'هاي بس لصاحب التطبيق' : 'ما زبط: ' + u.error.message);
-        try { await purgeFiles(x.id); } catch (e) { alert('البيانات انمسحت بس الصور ما انمسحت: ' + (e.message || e)); }
+        for (var b of ['captain-docs', 'documents', 'avatars']) {
+          for (var k = 0; k < 20; k++) {
+            var l = await sb.storage.from(b).list(uid, { limit: 100 });
+            if (l.error) break;
+            var names = (l.data || []).filter(function (f) { return f.id; }).map(function (f) { return uid + '/' + f.name; });
+            if (!names.length) break;
+            var d = await sb.storage.from(b).remove(names);
+            if (d.error) break;
+          }
+        }
         show();
       };
     });
