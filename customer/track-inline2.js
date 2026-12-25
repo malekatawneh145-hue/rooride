@@ -22,9 +22,9 @@
   g('wk').style.display=+x.seen_s>90?'block':'none';
   // قديش صرلو موقع السيارة
   var ss=x.seen_s==null?null:+x.seen_s;
-  g('upd').textContent=ss==null?'':ss<20?'موقع السيارة مباشر 🟢':ss<60?'آخر تحديث لموقع السيارة قبل '+ss+' ثانية':ss<3600?'آخر تحديث لموقع السيارة قبل '+Math.round(ss/60)+' دقيقة':'';
-  if(x.pickup_lat!=null&&!pk)pk=L.marker([x.pickup_lat,x.pickup_lng],{icon:dot('#007A3D')}).addTo(map);
-  if(x.dest_lat!=null){if(ds)ds.setLatLng([x.dest_lat,x.dest_lng]);else ds=L.marker([x.dest_lat,x.dest_lng],{icon:dot('#CE1126')}).addTo(map)}
+  g('upd').textContent=ss==null?'':ss<20?'موقع السيارة مباشر':ss<60?'آخر تحديث لموقع السيارة قبل '+ss+' ثانية':ss<3600?'آخر تحديث لموقع السيارة قبل '+Math.round(ss/60)+' دقيقة':'';
+  if(x.pickup_lat!=null&&!pk)pk=L.marker([x.pickup_lat,x.pickup_lng],{icon:dot('#087443')}).addTo(map);
+  if(x.dest_lat!=null){if(ds)ds.setLatLng([x.dest_lat,x.dest_lng]);else ds=L.marker([x.dest_lat,x.dest_lng],{icon:dot('#E50920')}).addTo(map)}
   if(x.drv_lat!=null){
    var ll=[x.drv_lat,x.drv_lng];
    if(car){ylCarTurn(car,ll);car.setLatLng(ll)}else car=L.marker(ll,{icon:L.divIcon({className:'',iconSize:[64,64],iconAnchor:[32,32],html:ylCarTop})}).addTo(map);

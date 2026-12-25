@@ -3,7 +3,7 @@
  var open=false;
  var css=document.createElement('style');
  css.textContent=''
-  +'#ylRate{position:fixed;inset:0;z-index:100000;background:var(--ivory,#F7F7F5);overflow:auto;direction:rtl;font-family:Cairo,sans-serif;color:var(--ink)}'
+  +'#ylRate{position:fixed;inset:0;z-index:100000;background:var(--ivory,#F4F5F7);overflow:auto;direction:rtl;font-family:Cairo,sans-serif;color:var(--ink)}'
   +'#ylRate .in{max-width:460px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom))}'
   +'#ylRate .ok1{text-align:center;font-size:52px;line-height:1}'
   +'#ylRate h2{text-align:center;margin:6px 0 2px;font:800 22px Cairo,sans-serif}'
@@ -34,7 +34,7 @@
   if(window.rrInvoice&&!x.seen){open=true;x.seen=1;rrInvoice(x,function(){show(x)});return}
   open=true;
   var w=el('div');w.id='ylRate';var c=el('div','in',null,w);
-  el('div','ok1','✅',c);
+  var ok1=el('div','ok1',null,c);ok1.innerHTML=ylIco('check',48);
   el('h2',null,'وصلت بالسلامة',c);
   el('div','sub',(x.pickup_name||'')+(x.dest_name?' ← '+x.dest_name:'')+(x.min!=null?' · '+(window.fmtMin?fmtMin(x.min):x.min+' دقيقة'):''),c);
 
@@ -84,7 +84,7 @@
    send.disabled=true;send.textContent='عم نبعت...';
    var r=await sb.rpc('rate_trip',{p_trip:x.trip,p_stars:stars,p_note:noteText(),p_block:cb.checked});
    if(r.error){send.disabled=false;send.textContent='إرسال التقييم';if(window.toast)toast('ما انبعت، جرّب كمان مرة');return;}
-   close();if(window.toast)toast(cb.checked?'شكراً! ما رح يجيك هالكابتن مرة ثانية':'شكراً على تقييمك 🌟');
+   close();if(window.toast)toast(cb.checked?'شكراً! ما رح يجيك هالكابتن مرة ثانية':'شكراً على تقييمك');
    // رحلة حلوة: منقترح يشارك التطبيق مع أصحابه (مرة كل أسبوعين بالكثير)
    try{var last=+localStorage.getItem('rr_share_ask')||0;
     if(stars===5&&Date.now()-last>14*864e5&&window.ylSheet){localStorage.setItem('rr_share_ask',Date.now());

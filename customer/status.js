@@ -18,7 +18,7 @@
   +'.yl-trip{margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--ivory)}'
   +'.yl-trip .r{display:flex;align-items:center;gap:10px;padding:4px 0;font:700 15px Cairo,sans-serif;color:var(--ink)}'
   +'.yl-trip .r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-  +'.yl-trip .d{width:10px;height:10px;border-radius:50%;background:#007A3D;flex:none}'
+  +'.yl-trip .d{width:10px;height:10px;border-radius:50%;background:#087443;flex:none}'
   +'.yl-trip .s{width:10px;height:10px;border-radius:3px;background:var(--red);flex:none}'
   +'.yl-trip .pr{font:800 16px Cairo,sans-serif;color:var(--brand)}'
   +'.yl-trip .pm{font:600 12px Cairo,sans-serif;color:var(--muted)}'
@@ -86,7 +86,7 @@
   if(x.name){
    var dc=el('div','yl-dc'),n=el('div','n');
    var nm=el('b',null,x.name);
-   if(x.rating!=null){var rt=el('small',null,' ⭐ '+x.rating);rt.style.cssText='color:#C98F00;font-weight:800';nm.appendChild(rt);}
+   if(x.rating!=null){var rt=el('small');rt.style.cssText='color:#C98F00;font-weight:800';rt.innerHTML=' '+ylIco('star',14)+' '+x.rating;nm.appendChild(rt);}
    n.append(nm,el('span',null,(x.car||'').replace(/[\s-]+$/,'').trim()||'-'),el('span',null,SUB[x.status]||''));
    var av=el('div','yl-av');av.innerHTML=ylIco('user',28);dc.append(av,n);card.appendChild(dc);
    var ph=String(x.phone||'').replace(/\D/g,'');
@@ -155,7 +155,7 @@
  function info(icon,title,text,again){
   cx.innerHTML='';
   var bx=el('div','bx');bx.style.textAlign='center';
-  var i=el('div',null,icon);i.style.fontSize='46px';
+  var i=el('div');i.style.fontSize='46px';i.innerHTML=icon;
   var t=el('div','sb',text);t.style.whiteSpace='pre-line';t.style.fontSize='15px';
   var ok=el('button','ok',again?'جرّب كمان مرة':'تمام');ok.type='button';
   ok.onclick=again?function(){closeCx();setTimeout(function(){var g=document.getElementById('go');if(g&&!g.disabled)g.click()},300)}:closeCx;
@@ -216,7 +216,7 @@
    // نت الكابتن ضعيف: آخر موقع منه أقدم من 75 ثانية، الرحلة مكمّلة عادي
    var wk=document.getElementById('ylWeak');
    var weak=!done&&(s==='coming'||s==='arrived'||s==='started')&&+x.drv_seen_s>75;
-   if(weak&&!wk){wk=document.createElement('div');wk.id='ylWeak';wk.setAttribute('role','status');wk.style.cssText='margin:6px auto 0;padding:6px 10px;border-radius:10px;background:#FFF4DB;color:#7a5200;font-size:13px;font-weight:600;text-align:center;max-width:340px';wk.textContent='📶 نت الكابتن ضعيف هلأ، الرحلة مكمّلة عادي';var m=document.getElementById('msg');m.parentNode.insertBefore(wk,m.nextSibling);}
+   if(weak&&!wk){wk=document.createElement('div');wk.id='ylWeak';wk.setAttribute('role','status');wk.style.cssText='margin:6px auto 0;padding:6px 10px;border-radius:10px;background:#FFF4DB;color:#7a5200;font-size:13px;font-weight:600;text-align:center;max-width:340px';wk.innerHTML=ylIco('signal',16)+' نت الكابتن ضعيف هلأ، الرحلة مكمّلة عادي';var m=document.getElementById('msg');m.parentNode.insertBefore(wk,m.nextSibling);}
    if(wk)wk.style.display=weak?'block':'none';
    // الكابتن اختفى بنص الرحلة (ما في موقع منه 20 دقيقة): الزبون بيقدر يسكّر الرحلة بالسعر المقدّر
    var stl=document.getElementById('ylStale'),stale=!done&&s==='started'&&+x.drv_seen_s>2700;
@@ -226,7 +226,7 @@
      if(!(await (window.ylAsk?ylAsk('إذا وصلت ونت الكابتن مقطوع، فيك تسكّر الرحلة هلأ بالسعر المقدّر. الإدارة رح تراجعها.','سكّر الرحلة','رجوع'):Promise.resolve(confirm('سكّر الرحلة؟')))))return;
      stl.disabled=true;var r=await sb.rpc('customer_close_stale_trip');stl.disabled=false;
      if(r.error){if(window.toast)toast(/trip_not_stale/.test(r.error.message)?'الكابتن رجع ظهر، الرحلة لسا شغّالة':'ما زبط، جرّب كمان مرة');return}
-     if(window.toast)toast('انسكّرت الرحلة ✅ المبلغ: '+rrMoney(+r.data||0));if(window.ylTick)ylTick();
+     if(window.toast)toast('انسكّرت الرحلة — المبلغ: '+rrMoney(+r.data||0));if(window.ylTick)ylTick();
     };
     var anc=document.getElementById('ylWeak');if(anc&&anc.parentNode)anc.parentNode.insertBefore(stl,anc.nextSibling);else stl=null;}
    if(stl)stl.style.display=stale?'block':'none';
@@ -239,14 +239,14 @@
    } // البحث ما بنعيد رسمه كل مرة مشان ما يرجع العداد والحركة
    if(s==='cancelled'&&!selfCancel&&lastStatus&&lastStatus!=='cancelled'){
     var why=x.cancel_reason||'';
-    if(why.indexOf('انتهت المهلة')===0)info('😔','ما لقينا كابتن قريب','كل الكباتن مشغولين هلأ. جرّب تطلب كمان مرة.',true);
-    else if(why.indexOf('الكابتن:')===0)info('❌','الكابتن لغى الرحلة','السبب: '+why.replace('الكابتن:','').trim()+'\nفيك تطلب سيارة ثانية هلأ.');
-    else info('❌','انلغت الرحلة','فيك تطلب سيارة ثانية هلأ.');
+    if(why.indexOf('انتهت المهلة')===0)info(ylIco('clock',46),'ما لقينا كابتن قريب','كل الكباتن مشغولين هلأ. جرّب تطلب كمان مرة.',true);
+    else if(why.indexOf('الكابتن:')===0)info(ylIco('x',46),'الكابتن لغى الرحلة','السبب: '+why.replace('الكابتن:','').trim()+'\nفيك تطلب سيارة ثانية هلأ.');
+    else info(ylIco('x',46),'انلغت الرحلة','فيك تطلب سيارة ثانية هلأ.');
     if(window.ylAlert)ylAlert({title:'انلغت الرحلة',tones:[660,440],tag:'ride'});
    }
    if(!done&&lastStatus&&s!==lastStatus&&window.ylAlert){
-    if(s==='coming')ylAlert({title:'لقينالك كابتن 🚕',body:(x.name||'')+' جاي عليك',tag:'ride'});
-    else if(s==='arrived')ylAlert({title:'الكابتن وصل 📍',body:'الكابتن ناطرك بمكانك',tag:'ride'});
+    if(s==='coming')ylAlert({title:'لقينالك كابتن',body:(x.name||'')+' جاي عليك',tag:'ride'});
+    else if(s==='arrived')ylAlert({title:'الكابتن وصل',body:'الكابتن ناطرك بمكانك',tag:'ride'});
    }
    if(window.ylRideStep)try{ylRideStep(x,lastStatus)}catch(e){}
    if(done)selfCancel=false;

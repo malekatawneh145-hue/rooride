@@ -85,7 +85,7 @@
     add('b', 'فعّل الإشعارات', 'display:block;font-size:16px');
     add('div', APP === 'captain' ? 'بيوصلك الطلب الجديد حتى لو الشاشة مطفية.' : 'بتعرف لما الكابتن يوصل، وبتوصلك الخصومات، حتى لو التطبيق مسكّر.', 'font-size:14px;color:#50504C;margin:2px 0 10px');
     var r = add('div', '', 'display:flex;gap:8px'), B = 'min-height:44px;border:0;border-radius:12px;font:800 15px Cairo,sans-serif;cursor:pointer;';
-    add('button', 'فعّلها', B + 'flex:1;background:#CE1126;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); ylAskNotify(); };
+    add('button', 'فعّلها', B + 'flex:1;background:#E50920;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); ylAskNotify(); };
     add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#1B1C1B', r).onclick = function () { set('rr_push_later', Date.now()); w.remove(); };
     document.body.appendChild(w);
   }

@@ -14,11 +14,11 @@ window.showRouteMap=function(box,tripId,sb){
   var pts=(d.path||[]).filter(function(p){return p&&p.length===2});
   var ends=[d.pickup,d.dest].filter(function(p){return p&&p[0]!=null});
   var line;
-  if(pts.length>1)line=L.polyline(pts,{color:'#CE1126',weight:5,opacity:.9}).addTo(m);
-  else if(ends.length===2)line=L.polyline(ends,{color:'#CE1126',weight:4,opacity:.7,dashArray:'8 8'}).addTo(m);
+  if(pts.length>1)line=L.polyline(pts,{color:'#1565F5',weight:6,opacity:.9}).addTo(m);
+  else if(ends.length===2)line=L.polyline(ends,{color:'#1565F5',weight:5,opacity:.7,dashArray:'8 8'}).addTo(m);
   var dot=function(p,c){return L.circleMarker(p,{radius:7,color:'#fff',weight:3,fillColor:c,fillOpacity:1}).addTo(m)};
   var a0=pts.length>1?pts[0]:d.pickup,a1=pts.length>1?pts[pts.length-1]:d.dest;
-  if(a0&&a0[0]!=null)dot(a0,'#161716');if(a1&&a1[0]!=null)dot(a1,'#CE1126');
+  if(a0&&a0[0]!=null)dot(a0,'#171717');if(a1&&a1[0]!=null)dot(a1,'#1565F5');
   if(line)m.fitBounds(line.getBounds(),{padding:[22,22]});else if(a0&&a0[0]!=null)m.setView(a0,15);else{box.remove();return;}
   if(pts.length<2){var n=document.createElement('div');n.textContent='خط تقريبي';n.style.cssText='position:absolute;top:8px;right:8px;z-index:500;background:rgba(255,255,255,.9);color:#333;border-radius:8px;padding:2px 8px;font:700 12px Cairo,sans-serif';box.appendChild(n);}
   setTimeout(function(){m.invalidateSize()},250);

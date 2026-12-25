@@ -10,5 +10,6 @@ map.attributionControl.setPrefix(false);
   if(window.calmMap)calmMap(lay.getMaplibreMap());
  }else{
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  document.documentElement.classList.add('yl-raster');
  }
 })();

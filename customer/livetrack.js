@@ -46,7 +46,7 @@
         var r = d && d.routes && d.routes[0];
         if (!r) return;
         clearLine();
-        line = L.geoJSON(r.geometry, { style: { color: '#CE1126', weight: 5 } }).addTo(map);
+        line = L.geoJSON(r.geometry, { style: { color: '#1565F5', weight: 6 } }).addTo(map);
         line._coords = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
       })
       .catch(function () { clearTimeout(tm); fetchKey = ''; });
@@ -57,8 +57,8 @@
     recenterBtn = document.createElement('button');
     recenterBtn.type = 'button';
     recenterBtn.setAttribute('aria-label', 'تتبع السيارة');
-    recenterBtn.style.cssText = 'display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:1001;border:0;border-radius:999px;background:#fff;color:var(--brand,#CE1126);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer';
-    recenterBtn.textContent = '📍 تتبع السيارة';
+    recenterBtn.style.cssText = 'display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:1001;border:0;border-radius:999px;background:#fff;color:var(--brand,#E50920);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer';
+    recenterBtn.innerHTML = ylIco('pin',16) + ' تتبع السيارة';
     recenterBtn.onclick = function () { following = true; recenterBtn.style.display = 'none'; };
     document.body.appendChild(recenterBtn);
   }

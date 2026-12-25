@@ -11,14 +11,23 @@
     ticket:'<path d="M3 9V7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a3 3 0 0 0 0 6v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a3 3 0 0 0 0-6z"/><path d="M14 6v12" stroke-dasharray="2 2.500"/>',
     note:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
-    search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/>'
+    search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    signal:'<path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 20V4"/>',
+    check:'<path d="M20 6L9 17l-5-5"/>',
+    x:'<path d="M18 6L6 18M6 6l12 12"/>',
+    car:'<path d="M7 17h0M17 17h0M5 11l1.500-4.500A2 2 0 0 1 8.400 5h7.200a2 2 0 0 1 1.900 1.500L19 11M3 11h18v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+    gift:'<rect x="3" y="10" width="18" height="11" rx="1"/><path d="M12 6v15M3 14h18"/><path d="M7.500 6C6 6 5 5 5 3.500S6 2 7.500 2C9 2 12 6 12 6 12 6 15 2 16.500 2S19 2 19 3.500 18 6 16.500 6"/>',
+    pin:'<path d="M12 2C8.100 2 5 5.100 5 9c0 5.200 7 13 7 13s7-7.800 7-13c0-3.900-3.100-7-7-7z"/><circle cx="12" cy="9" r="2.500"/>',
+    edit:'<path d="M17 3l4 4L7 21H3v-4z"/>'
   };
   for(var k in P)P[k]=P[k].replace(/(\.\d)00/g,'$1');
   window.ylIco=function(n,s){s=s||22;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'};
   // سيارة من الجنب (كرت السعر وانتظار الكابتن)
   window.ylCarSide=function(w,c){return '<svg width="'+w+'" height="'+Math.round(w*.54)+'" viewBox="0 0 48 26" aria-hidden="true"><path d="M3 19v-4c0-1.900 1.100-3.100 3-3.500l5.200-1.100L16.500 5c1.100-1.100 2.500-1.700 4-1.700h9c1.700 0 3.200.7 4.300 2l4.200 5 4.300.9c1.700.4 2.700 1.700 2.700 3.400V19c0 1-.8 1.800-1.800 1.800H4.800C3.800 20.800 3 20 3 19z" fill="'+(c||'currentColor')+'"/><path d="M14.300 10.200l3.800-3.700c.6-.6 1.400-.9 2.200-.9H23.500v4.600zM25.500 5.600h4.200c1 0 1.900.4 2.500 1.200l2.800 3.400h-9.500z" fill="#E6E6E2"/><g fill="#1B1C1B" stroke="#fff" stroke-width="1.500"><circle cx="13" cy="20.500" r="4"/><circle cx="36" cy="20.500" r="4"/></g></svg>'.replace(/(\.\d)00/g,'$1')};
   // سيارة الكابتن من فوق: نفس رسمة تطبيق الكابتن
-  window.ylCarTop='<div class="yl-ct" style="width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(206,17,38,.13)"><svg width="24" height="42" viewBox="0 0 24 42" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));transition:transform .6s"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.600q2-1.800 4-1.900M18 5.600q-2-1.800-4-1.900" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.500 13C6 9 18 9 18.500 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.500" y="19.500" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.500 30h11l.7 4C18 36 6 36 5.800 34z" fill="#E6E6E2"/></svg></div>'.replace(/(\.\d)00/g,'$1');
+  window.ylCarTop='<div class="yl-ct" style="width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(206,17,38,.13)"><svg width="24" height="42" viewBox="0 0 24 42" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));transition:transform .6s"><rect x="3" y="2" width="18" height="38" rx="7" fill="#E50920" stroke="#fff" stroke-width="2"/><path d="M6 5.600q2-1.800 4-1.900M18 5.600q-2-1.800-4-1.900" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.500 13C6 9 18 9 18.500 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.500" y="19.500" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.500 30h11l.7 4C18 36 6 36 5.800 34z" fill="#E6E6E2"/></svg></div>'.replace(/(\.\d)00/g,'$1');
   // بيلفّ السيارة لجهة المشي (من آخر مكان للمكان الجديد). الحركة الصغيرة رجفة GPS، منتجاهلها
   window.ylCarTurn=function(marker,to){
     var el=marker.getElement&&marker.getElement(),s=el&&el.querySelector('.yl-ct svg');if(!s)return;

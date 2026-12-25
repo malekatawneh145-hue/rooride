@@ -22,7 +22,7 @@
     }
     var r = add('div', '', 'display:flex;gap:8px'), B = 'min-height:44px;border:0;border-radius:12px;font:800 15px Cairo,sans-serif;cursor:pointer;';
     // رابط برّا الموقع: الـ APK بيفتحه بالمتصفح وبينزل من هناك. الكرت بيضل حتى يشوف باقي الخطوات
-    var a = add('a', 'اكبس للتحديث', B + 'flex:1;background:#CE1126;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none', r); a.href = url;
+    var a = add('a', 'اكبس للتحديث', B + 'flex:1;background:#E50920;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none', r); a.href = url;
     add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#1B1C1B', r).onclick = function () { try { localStorage.setItem('rr_apk_later', Date.now()); } catch (e) {} w.remove(); };
     document.body.appendChild(w);
   }
