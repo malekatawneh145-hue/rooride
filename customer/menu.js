@@ -45,7 +45,7 @@
     + '.yl-er{color:#b91c1c;font-size:14px;min-height:20px;margin-bottom:6px}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  function row(id, icon, text) { return '<button type="button" class="it" id="' + id + '"><span class="i">' + icon + '</span><span class="t">' + text + '</span><span class="ch">‹</span></button>'; }
+  function row(id, icon, text) { return '<button type="button" class="it" id="' + id + '"><span class="i">' + icon + '</span><span class="t">' + text + '</span><span class="ch">›</span></button>'; }
 
   var b = document.createElement('button'); b.id = 'mb'; b.textContent = '☰'; b.setAttribute('aria-label', 'القائمة');
   var p = document.createElement('div'); p.id = 'mp';

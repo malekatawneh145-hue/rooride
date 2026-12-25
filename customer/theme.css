@@ -90,9 +90,9 @@ html.yl-big #sheet,html.yl-big .ylSh .c,html.yl-big .yl-pg,html.yl-big #ylCx .bx
 html.yl-raster .leaflet-tile{filter:grayscale(1) contrast(.9) brightness(1.05)}
 html.yl-dark.yl-raster .leaflet-tile{filter:invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)}
 /* حقوق الخريطة: صغيرة وباهتة بالزاوية */
-.leaflet-control-attribution{background:none!important;box-shadow:none!important;font:9px/1.2 sans-serif!important;color:rgba(0,0,0,.38)!important;padding:0 4px!important;margin:0!important}
+.leaflet-control-attribution{background:none!important;box-shadow:none!important;font:11px/1.2 sans-serif!important;color:var(--muted)!important;padding:0 4px!important;margin:0!important}
 .leaflet-control-attribution a{color:inherit!important;text-decoration:none!important}
-html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.35)!important}
+html.yl-dark .leaflet-control-attribution{color:var(--muted)!important}
 
 /* شريط بألوان الأردن تحت الشاشة */
 #ylFlag{position:fixed;left:0;right:0;bottom:0;z-index:999;height:calc(18px + env(safe-area-inset-bottom));pointer-events:none;
@@ -121,4 +121,4 @@ html.yl-dark #ab button{background:transparent!important}html.yl-dark #ab button
 /* نمرة السيارة ما بتنقص، وخانة الوجهة بدون مربع أغمق، وحقوق الخريطة مقروءة */
 .yl-plate{white-space:nowrap;flex:none;max-width:none!important;overflow:visible!important}.yl-car{flex-wrap:wrap}
 html.yl-dark #q,html.yl-dark #dq,html.yl-dark #dest .row input{background:transparent!important}
-html.yl-dark .leaflet-control-attribution{color:#C9C9C4!important;background:rgba(16,17,17,.6)!important}
+html.yl-dark .leaflet-control-attribution{color:var(--muted)!important;background:rgba(16,17,17,.6)!important}
