@@ -25,20 +25,20 @@ window.FARE=null;var FARE=null; function estMin(km){km=Math.max(km,0);return Mat
   fetch('https://router.project-osrm.org/route/v1/driving/'+p(a)+';'+p(b)+'?overview=full&geometries=geojson',ctl?{signal:ctl.signal}:{}).then(function(r){return r.json()}).then(function(d){
    clearTimeout(tm);if(key!==last)return;
    var r=d&&d.routes&&d.routes[0];if(!r)throw new Error('no route');
-   show(r.distance/1000,r.duration/60,L.geoJSON(r.geometry,{style:{color:'#1565F5',weight:6}}),false);
+   show(r.distance/1000,r.duration/60,L.geoJSON(r.geometry,{style:{color:'#CE1126',weight:5}}),false);
   }).catch(function(){
    clearTimeout(tm);if(key!==last)return;
    var A=Array.isArray(a)?a:[a.lat,a.lng],B=Array.isArray(b)?b:[b.lat,b.lng];
    var km=map.distance(A,B)/1000*1.3;
-   show(km,km/25*60+3,L.polyline([A,B],{color:'#1565F5',weight:5,dashArray:'8 8'}),true);
+   show(km,km/25*60+3,L.polyline([A,B],{color:'#CE1126',weight:4,dashArray:'8 8'}),true);
   });
   function show(km,min,ln,approx){
-   var fare=calcFare(km,approx?null:min);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare)+(window.ylLang==='en'?' JOD':' دينار'):'عم نحسب السعر';
+   var fare=calcFare(km,approx?null:min);window.routeFare={key:key,price:fare};window.tripPrice=fare;window.tripKey=key;var fv=document.getElementById('ylFareVal');if(fv&&window.noDestination!==true)fv.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
    line=ln.addTo(map);
    // الطريق كله فوق اللوحة، مش تحتها
    document.body.classList.add('has-dest');var sh=document.getElementById('sheet').offsetHeight||380,top=document.getElementById('top').offsetHeight||56;
-   map.fitBounds(line.getBounds(),{paddingTopLeft:[44,top+56],paddingBottomRight:[44,Math.min(sh+40,innerHeight-top-130)],maxZoom:16});
-   info.textContent=(approx?'حوالي ':'')+km.toFixed(1)+' كم · '+(window.fmtMin?fmtMin(min):Math.round(min)+' دقيقة');var eta=document.getElementById('ylEta');if(eta)eta.textContent='سيارة لـ 4 ركاب';
+   map.fitBounds(line.getBounds(),{paddingTopLeft:[44,top+56],paddingBottomRight:[44,Math.min(sh+18,innerHeight-top-190)],maxZoom:16});
+   info.textContent=(approx?'حوالي ':'')+km.toFixed(1)+' كم · '+(window.fmtMin?fmtMin(min):Math.round(min)+' دقيقة');var eta=document.getElementById('ylEta');if(eta)eta.textContent='سيارة لـ 4 ركاب · '+(window.fmtMin?fmtMin(min,1):Math.round(min)+' د');
   }
  },1000);
 })();

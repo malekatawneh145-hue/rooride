@@ -1,8 +1,8 @@
 // شبكة أولاً، ولو النت مقطوع منرجع آخر نسخة محفوظة من ملفات التطبيق
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
-var C='rr-v16';
+var C='rr-v17';
 self.addEventListener('install',function(){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('rr-v')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C&&x.indexOf('rr-v17')===0}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});
 function save(r,res){if(res&&res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res}
 function cacheFirst(r){return caches.match(r).then(function(hit){return hit||fetch(r).then(function(res){return save(r,res)})})}
 function netFirst(r){

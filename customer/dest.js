@@ -1,18 +1,18 @@
 (function(){
   var css=document.createElement('style');
-  css.textContent='#dest{display:none;position:fixed;inset:0;z-index:99999;background:var(--ivory,#F4F5F7);direction:rtl;font-family:Cairo,sans-serif;overflow:auto}'+
+  css.textContent='#dest{display:none;position:fixed;inset:0;z-index:99999;background:var(--ivory,#F7F7F5);direction:rtl;font-family:Cairo,sans-serif;overflow:auto}'+
     '#dest .h{display:flex;align-items:center;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 16px 6px;font:800 21px Cairo;color:var(--ink)}'+
     '#dest .h #dback{font-size:24px;cursor:pointer}'+
     '#dest .box{position:relative;margin:10px 14px 6px;padding:6px 14px;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,.12)}'+
     '#dest .row{display:flex;align-items:center;gap:12px;padding:8px 0}'+
     '#dest .row input{flex:1;border:0;background:transparent;outline:0;font:700 17px Cairo;color:var(--ink);min-width:0;padding:6px 0}'+
     '#dest .row input::placeholder{color:#A69C96;font-weight:600}'+
-    '#dest .dot{width:12px;height:12px;border-radius:50%;background:#087443;box-shadow:0 0 0 4px #E3F4EB;flex:none;margin:0 4px}'+
+    '#dest .dot{width:12px;height:12px;border-radius:50%;background:#007A3D;box-shadow:0 0 0 4px #E3F4EB;flex:none;margin:0 4px}'+
     '#dest .sq{width:12px;height:12px;border-radius:3px;background:var(--red);box-shadow:0 0 0 4px var(--red-soft);flex:none;margin:0 4px}'+
     '#dest .ln{position:absolute;right:23px;top:44px;bottom:44px;border-right:2px dotted #CFC5BF}'+
     '#dest .sep{height:1px;background:var(--line,#eee);margin-right:32px}'+
     '#dest .clr{border:0;background:#EEF2EF;color:#7A706A;width:28px;height:28px;border-radius:50%;font:700 14px Cairo;cursor:pointer;flex:none;display:none}'+
-    '#dest .pin{border:0;background:#E50920;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:none;display:grid;place-items:center;font:700 14px Cairo;transition:transform .15s}'+
+    '#dest .pin{border:0;background:#CE1126;color:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:none;display:grid;place-items:center;font:700 14px Cairo;transition:transform .15s}'+
     '#dest .pin:active{transform:scale(.92)}'+
     '#dest .pin.spin svg{animation:yl-pin-spin 1s linear infinite}'+
     '@keyframes yl-pin-spin{to{transform:rotate(360deg)}}'+
@@ -32,7 +32,7 @@
     '#dest.typing #dhome{display:none}'+
     '#mapPickerBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100000;background:#fff;padding:12px;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.22);direction:rtl;font-family:Cairo,sans-serif}'+
     '#mapPickerPin{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:100000;pointer-events:none}'+
-    '#confirmMapPinBtn{width:100%;height:50px;border:0;border-radius:14px;background:#E50920;color:#fff;font:700 17px Cairo;cursor:pointer}';
+    '#confirmMapPinBtn{width:100%;height:50px;border:0;border-radius:14px;background:#CE1126;color:#fff;font:700 17px Cairo;cursor:pointer}';
   document.head.appendChild(css);
 
   function opt(id,icon,title,sub){return '<div class="opt" id="'+id+'"><span class="i">'+icon+'</span><span class="t"><b>'+title+'</b><small>'+sub+'</small></span></div>';}
@@ -56,7 +56,7 @@
 
   var pinEl=document.createElement('div');
   pinEl.id='mapPickerPin';
-  pinEl.innerHTML='<svg width="34" height="44" viewBox="0 0 28 38" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#171717" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>';
+  pinEl.innerHTML='<svg width="34" height="44" viewBox="0 0 28 38" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#161716" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>';
   document.body.appendChild(pinEl);
 
   var barEl=document.createElement('div');
@@ -163,8 +163,8 @@
       if(window.setSavedPlace)window.setSavedPlace(sk,ll);
       else try{var sv=readSaved();sv[sk]=ll;localStorage.setItem('rr_saved',JSON.stringify(sv))}catch(e){}
       drawSaved();if(window.ylHomeDraw)ylHomeDraw();
-      if(window.toast)toast('انحفظ مكان '+placeName(sk));
-      if(document.getElementById('msg'))document.getElementById('msg').textContent='انحفظ مكان '+placeName(sk);
+      if(window.toast)toast('انحفظ مكان '+placeName(sk)+' ✅');
+      if(document.getElementById('msg'))document.getElementById('msg').textContent='انحفظ مكان '+placeName(sk)+' ✅';
     }else if(pickerMode==='pickup'){
       if(typeof window.setPick==='function')window.setPick(ll);
       if(mainPick){mainPick.style.display='block';mainPick.value=txt;}
@@ -204,7 +204,7 @@
     if(b.classList.contains('spin'))return;
     b.classList.add('spin');
     // تحديث الموقع: الزبون كبس الدبوس
-    function done(ok){ b.classList.remove('spin'); if(ok&&window.toast)toast('تم تحديث موقعك'); else if(!ok&&window.toast)toast('ما قدرنا نجيب موقعك. تأكد من تفعيل GPS'); }
+    function done(ok){ b.classList.remove('spin'); if(ok&&window.toast)toast('تم تحديث موقعك 📍'); else if(!ok&&window.toast)toast('ما قدرنا نجيب موقعك. تأكد من تفعيل GPS'); }
     if(!navigator.geolocation){done(false);return;}
     navigator.geolocation.getCurrentPosition(function(p){
       // الزبون خلال الـ15 ثانية ممكن يكون كتب عنوان تاني أو اختار اقتراح. ما نلمس الإحداثيات ولا الدبوس ولا نطلّع رسالة
@@ -275,8 +275,8 @@
     ['home','work'].forEach(function(k){
       var row=document.getElementById(k==='home'?'dsHome':'dsWork'),b=row.querySelector('.ed');
       if(!b){
-        b=document.createElement('button');b.type='button';b.className='ed';b.innerHTML=ylIco('edit',14)+' تعديل';
-        b.style.cssText='margin-inline-start:auto;flex:none;border:1.5px solid var(--line,#DEDEDA);background:#fff;color:#E50920;border-radius:12px;padding:6px 12px;font:700 13px Cairo,sans-serif;cursor:pointer';
+        b=document.createElement('button');b.type='button';b.className='ed';b.textContent='✎ تعديل';
+        b.style.cssText='margin-inline-start:auto;flex:none;border:1.5px solid var(--line,#DEDEDA);background:#fff;color:#CE1126;border-radius:12px;padding:6px 12px;font:700 13px Cairo,sans-serif;cursor:pointer';
         b.onclick=function(e){e.stopPropagation();window.savePlaceOnMap(k);};
         row.appendChild(b);
       }

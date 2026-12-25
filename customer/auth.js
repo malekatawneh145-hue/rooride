@@ -7,7 +7,7 @@ window.normJoPhone = function (v) {
 };
 
 (function () {
-  var O = '#E50920';
+  var O = '#CE1126';
   var css = '#ab{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:flex-start;justify-content:center;direction:rtl;font-family:sans-serif;overflow:auto}#ab>*{margin-top:auto;margin-bottom:auto}'
     + '#ab .w{width:100%;max-width:420px;padding:24px}'
     + '#ab h2{text-align:center;margin:0 0 20px}'
@@ -67,7 +67,7 @@ window.normJoPhone = function (v) {
       inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + inp('ph', 'رقم الموبايل (07XXXXXXXX)', 'tel') + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
-      + '<div style="text-align:center;font-size:13px;color:#5B606A;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#E50920">شروط الاستخدام والخصوصية</a></div>');
+      + '<div style="text-align:center;font-size:13px;color:#63635F;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#CE1126">شروط الاستخدام والخصوصية</a></div>');
     $('back').onclick = login;
     $('go').onclick = async function () {
       var fn = $('fn').value.trim(), ln = $('ln').value.trim(), em = $('e').value.trim();
@@ -94,7 +94,7 @@ window.normJoPhone = function (v) {
 
 
   function sent(em) {
-    view('افتح إيميلك ' + ylIco('mail',20),
+    view('افتح إيميلك 📩',
       '<p style="text-align:center;line-height:1.8">بعتنا رابط التأكيد على<br><b>' + String(em).replace(/[<>&"]/g, '') + '</b><br>اضغط الرابط وبيتفعّل حسابك، وبعدين سجّل دخول.<br><small>إذا ما وصل شوف مجلد Spam. وإذا عندك حساب بهالإيميل من قبل ما رح يوصلك رابط: ارجع وادخل أو استعمل "نسيت كلمة السر"</small></p>'
       + '<div hidden>' + inp('otp', 'الرمز', 'text')
       + '<button class="p" id="go">تأكيد</button></div>'
@@ -138,7 +138,7 @@ window.normJoPhone = function (v) {
   }
 
   function resetOtp(em) {
-    view('افتح إيميلك ' + ylIco('mail',20),
+    view('افتح إيميلك 📩',
       '<p style="text-align:center">بعتنا رابط على<br><b id="rem"></b><br><small>افتحه وحط كلمة سر جديدة، وبعدين ارجع لهون وسجّل دخول. إذا ما وصل شوف مجلد Spam</small></p>'
       + '<div hidden><input id="rotp" inputmode="numeric" autocomplete="one-time-code" placeholder="الصق الرمز هون">'
       + '<button class="p" id="rok">تأكيد الرمز</button></div>'
@@ -182,7 +182,7 @@ window.normJoPhone = function (v) {
       }
       if (r.error) return msg(r.error.message);
       recovering = false;
-      if (window.rrRecovery) { window.rrRecovery = false; if (window.ylMsg) await ylMsg('تغيّرت كلمة السر — استعمل الجديدة من هلأ.'); location.replace(location.pathname); return; }
+      if (window.rrRecovery) { window.rrRecovery = false; if (window.ylMsg) await ylMsg('تغيّرت كلمة السر ✅ استعمل الجديدة من هلأ.'); location.replace(location.pathname); return; }
       box.style.display = 'none';
     };
   }
@@ -190,7 +190,7 @@ window.normJoPhone = function (v) {
   var recovering = !!window.rrRecovery;
 
   function sentOld(em) {
-    view('تأكد من إيميلك ' + ylIco('mail',20),
+    view('تأكد من إيميلك 📧',
       '<p style="text-align:center;line-height:1.8">بعتنا رابط تأكيد على<br><b>' + em + '</b><br>اضغط الرابط وراح يرجعك للموقع وتدخل تلقائي.<br><small>إذا ما وصل شوف مجلد Spam</small></p>'
       + '<button id="back">رجوع لتسجيل الدخول</button>');
     $('back').onclick = login;
