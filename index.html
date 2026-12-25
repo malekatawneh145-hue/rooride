@@ -3,35 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RooRide Jo — قريباً</title>
+<title>RooRide Jo — تطبيق لطلب المشاوير داخل إربد</title>
 <link rel="icon" href="customer/favicon.png">
-<meta name="description" content="RooRide Jo — تطبيق لطلب المشاوير في الأردن، قريباً.">
+<meta name="description" content="RooRide Jo — تطبيق لطلب المشاوير داخل إربد، الأردن. اطلب سيارة، شوف السعر التقريبي، وادفع كاش.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{min-height:100vh;background:#0E0F0F;color:#fff;font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center}
-img{width:120px;margin-bottom:16px}
-h1{font-size:28px;font-weight:800;margin-bottom:4px}
-.soon{font-size:40px;font-weight:800;color:#CE1126;margin:12px 0 8px;letter-spacing:2px}
-.sub{color:#9CA3AF;font-size:15px;max-width:360px;line-height:1.7;margin-bottom:24px}
-.contact{color:#9CA3AF;font-size:14px;margin-top:8px}
+body{min-height:100vh;background:#0E0F0F;color:#fff;font-family:Cairo,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:48px 20px;text-align:center}
+img.logo{width:100px;margin-bottom:12px}
+h1{font-size:26px;font-weight:800;margin-bottom:4px}
+.tagline{color:#CE1126;font-size:18px;font-weight:700;margin:8px 0 24px}
+.features{max-width:360px;text-align:right;margin:0 auto 28px}
+.features li{color:#D1D5DB;font-size:15px;line-height:1.8;list-style:none;padding:4px 0}
+.features li::before{content:"•";color:#CE1126;font-weight:bold;margin-left:8px}
+.buttons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+.buttons a{display:inline-block;padding:12px 28px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none}
+.btn-main{background:#CE1126;color:#fff}
+.btn-sec{background:transparent;color:#CE1126;border:1.5px solid #CE1126}
+.phase{color:#9CA3AF;font-size:13px;margin-bottom:24px;max-width:360px;line-height:1.6}
+hr{border:none;border-top:1px solid #222;width:100%;max-width:360px;margin:16px 0}
+.en{color:#9CA3AF;font-size:13px;max-width:360px;line-height:1.7;text-align:left;direction:ltr;margin-bottom:16px}
+.contact{color:#9CA3AF;font-size:14px;margin:8px 0}
 .contact a{color:#CE1126;text-decoration:none}
-.links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:16px}
 .links a{color:#9CA3AF;font-size:13px;text-decoration:none;border-bottom:1px solid #333;padding-bottom:2px}
 .links a:hover{color:#fff}
-.loc{color:#666;font-size:13px;margin-top:20px}
+.loc{color:#666;font-size:13px;margin-top:16px}
 </style>
 </head>
 <body>
-<img src="customer/logo.webp" alt="RooRide">
+
+<img class="logo" src="customer/logo.webp" alt="RooRide">
 <h1>RooRide Jo</h1>
-<div class="soon">قريباً</div>
-<p class="sub">تطبيق لطلب المشاوير، قريباً</p>
+<div class="tagline">تطبيق لطلب المشاوير داخل إربد</div>
+
+<ul class="features">
+<li>اطلب سيارة وكابتن قريب بيوصلك</li>
+<li>شوف السعر التقريبي قبل الرحلة، والنهائي حسب العداد</li>
+<li>ادفع كاش للكابتن</li>
+<li>احفظ أماكنك وتابع رحلتك على الخريطة</li>
+</ul>
+
+<div class="buttons">
+<a class="btn-main" href="customer/">افتح التطبيق</a>
+<a class="btn-sec" href="captain/">للكباتن</a>
+</div>
+
+<p class="phase">التطبيق بمرحلة التجربة حالياً داخل إربد والمناطق القريبة.</p>
+
+<hr>
+
+<p class="en">
+RooRide Jo is a ride-hailing app in Irbid, Jordan.<br>
+Request a ride, see an approximate fare upfront, and pay cash.<br>
+Currently in trial phase in Irbid and nearby areas.
+</p>
+
 <p class="contact">تواصل معنا: <a href="mailto:rooridejo@gmail.com">rooridejo@gmail.com</a></p>
+
 <div class="links">
 <a href="privacy/">سياسة الخصوصية</a>
 <a href="customer/terms.html">شروط الاستخدام</a>
 <a href="delete-account/">حذف الحساب</a>
 </div>
+
 <p class="loc">إربد، الأردن</p>
+
 </body>
 </html>
