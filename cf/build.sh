@@ -16,6 +16,8 @@ case "$SITE" in
     cp -r captain "$OUT/captain"
     cp index.html "$OUT/"
     cp robots.txt "$OUT/" 2>/dev/null || true
+    cp -r privacy "$OUT/privacy" 2>/dev/null || true
+    cp -r delete-account "$OUT/delete-account" 2>/dev/null || true
     # admin.html stays in captain/ for GitHub Pages compat but shouldn't be accessible here
     rm -f "$OUT"/captain/admin.html "$OUT"/captain/admin.js \
           "$OUT"/captain/admin-*.png "$OUT"/captain/admin-manifest.json "$OUT"/captain/admin-maskable.png

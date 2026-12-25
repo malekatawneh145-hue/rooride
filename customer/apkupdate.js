@@ -2,6 +2,7 @@
 // apk.json: v = رقم آخر نسخة منشورة (رقم البناء). 0 = ما بيطلع شي. منغيّره بعد ما نجرّب النسخة الجديدة
 (function () {
   if (!window.androidBridge && !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform())) return;
+  if (/RooPlay/.test(navigator.userAgent)) return;
   var APP = (document.currentScript && document.currentScript.getAttribute('data-app')) || 'passenger';
   var mine = +(/RooApp\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0; // 0 = قديم بتوقيع متغيّر: لازم ينحذف أول
   function T(t) { return window.ylT ? ylT(t) : t; }

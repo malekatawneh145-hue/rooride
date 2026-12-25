@@ -11,8 +11,8 @@
   var STEPS = [
     ['pin', 'فعّل الموقع', cap ? 'لتوصلك الطلبات القريبة. بدونه ما بيوصلك ولا طلب.' : 'ليعرف الكابتن وين يجيك.', P.Geolocation, 'location', function () { return P.Geolocation.requestPermissions({ permissions: ['location', 'coarseLocation'] }); }],
     ['bell', 'فعّل الإشعارات', cap ? 'بيرن الموبايل لما يجي طلب، حتى والتطبيق مسكّر.' : 'لتعرف لما الكابتن يقبل ويوصل، حتى والتطبيق مسكّر.', P.PushNotifications, 'receive', function () { return window.ylAskNotify ? ylAskNotify() : P.PushNotifications.requestPermissions(); }],
-    ['cam', 'فعّل الكاميرا', cap ? 'لتصوّر وثائقك وصورتك.' : 'لتصوّر صورة لحسابك.', P.Camera, 'camera', function () { return P.Camera.requestPermissions({ permissions: ['camera'] }); }],
-    ['pic', 'فعّل الاستديو والملفات', cap ? 'لتختار صور وثائقك من موبايلك.' : 'لتختار صورة حسابك من موبايلك.', P.Camera, 'photos', function () { return P.Camera.requestPermissions({ permissions: ['photos'] }); }]
+    ['cam', 'فعّل الكاميرا', 'لتصوّر وثائقك وصورتك.', cap && P.Camera, 'camera', function () { return P.Camera.requestPermissions({ permissions: ['camera'] }); }],
+    ['pic', 'فعّل الاستديو والملفات', 'لتختار صور وثائقك من موبايلك.', cap && P.Camera, 'photos', function () { return P.Camera.requestPermissions({ permissions: ['photos'] }); }]
   ].filter(function (x) { return x[3]; });
   async function on(x) { try { return (await x[3].checkPermissions())[x[4]] === 'granted'; } catch (e) { return false; } }
   function show() {

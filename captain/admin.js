@@ -182,10 +182,7 @@ async function sosCheck() {
 }
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
-async function purgeFiles(reqId) {
-  var u = await sb.rpc('admin_deletion_user', { p_request: reqId });
-  if (u.error) throw u.error;
-  var uid = u.data;
+async function purgeFiles(uid) {
   for (var b of ['captain-docs', 'documents', 'avatars']) {
     for (var k = 0; k < 20; k++) {
       var l = await sb.storage.from(b).list(uid, { limit: 100 });
@@ -423,12 +420,18 @@ var PAGES = {
     r.data.forEach(function (x) {
       var c = h('div', null, 'card'), top = h('div', null, 'row', c);
       h('b', x.app === 'captain' ? 'كابتن' : 'زبون', null, top); h('span', x.done ? 'تم' : 'بانتظار', 'tag ' + (x.done ? 't-finished' : 't-pending'), top);
-      h('div', when(x.at) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
+      var days = Math.floor((Date.now() - new Date(x.at).getTime()) / 86400000);
+      var left = 30 - days;
+      h('div', when(x.at) + (x.done ? '' : ' · ' + (left <= 0 ? '⚠️ فات الوقت!' : 'ضايل ' + left + ' يوم')) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
       if (!x.done) h('button', 'امسح بياناته', 'sm ok', c).onclick = async function () {
         if (!(await ylAsk('أكيد؟ معلومات هالحساب وصوره وأوراقه بتنمسح وما بترجع.'))) return;
-        try { await purgeFiles(x.id); } catch (e) { return alert(/owner_only/.test(e.message || '') ? 'هاي بس لصاحب التطبيق' : 'ما انمسحت الملفات، ما كمّلنا: ' + (e.message || e)); }
         var u = await sb.rpc('admin_purge_account', { p_request: x.id });
-        if (u.error) return alert(/owner_only/.test(u.error.message) ? 'هاي بس لصاحب التطبيق' : 'ما زبط: ' + u.error.message); show();
+        if (u.error) return alert(/has_balance/.test(u.error.message) ? 'عنده رصيد بالمحفظة — تواصل معه أول' : /active_trip/.test(u.error.message) ? 'عنده رحلة شغّالة — لازم تخلص أول' : /owner_only/.test(u.error.message) ? 'هاي بس لصاحب التطبيق' : 'ما زبط: ' + u.error.message);
+        try { await purgeFiles(x.user_id); } catch (e) { alert('البيانات انمسحت بس الصور ما انمسحت: ' + (e.message || e)); }
+        show();
+      };
+      if (x.done) h('button', 'امسح الصور', 'sm', c).onclick = async function () {
+        try { await purgeFiles(x.user_id); alert('انمسحت'); } catch (e) { alert('ما زبطت: ' + (e.message || e)); }
       };
     });
   },
