@@ -18,13 +18,13 @@ mk('nH','','<button class="loc" data-a="loc" aria-label="موقعي">'+I('loc',2
 
 mk('nBar','',[['me','حسابي','user'],['trips','الرحلات','clock'],['home','الرئيسية','home'],['wal','المحفظة','wallet'],['menu','المزيد','more']].map(function(x){return '<button data-a="t-'+x[0]+'">'+I(x[2],24,x[0]=='home')+''+x[1]+'</button>'}).join(''));
 
-mk('nA','full','<div style="display:flex;align-items:center;gap:14px"><button data-a="gear" aria-label="الإعدادات" style="width:44px;height:44px;display:grid;place-items:center">'+I('gear')+'</button><div style="flex:1"><b class="nm" style="font-size:19px"></b><div class="ph" style="direction:ltr;text-align:right;font-weight:600;font-size:15px"></div></div><div class="av">'+I('user',44,1)+'</div></div><div class="wal">'+I('wallet',34)+'<div style="flex:1"><span style="font-size:15px;font-weight:600">رصيد المحفظة</span><b class="bal">—</b></div></div><div class="li">'
+mk('nA','full','<div style="display:flex;align-items:center;gap:14px"><button data-a="gear" aria-label="الإعدادات" style="width:44px;height:44px;display:grid;place-items:center">'+I('gear')+'</button><div style="flex:1"><b class="nm" style="font-size:19px"></b><div class="ph" style="direction:ltr;text-align:start;font-weight:600;font-size:15px"></div></div><div class="av">'+I('user',44,1)+'</div></div><div class="wal">'+I('wallet',34)+'<div style="flex:1"><span style="font-size:15px;font-weight:600">رصيد المحفظة</span><b class="bal">—</b></div></div><div class="li">'
 +[['trips','رحلاتي السابقة','clock'],['places','عناويني المحفوظة','pin'],['paym','طرق الدفع','cash'],['help','الدعم والمساعدة','help'],['about','عن التطبيق','info']].map(function(x){return '<button data-a="'+x[0]+'">'+I(x[2],24)+'<span>'+x[1]+'</span>'+I('left',20)+'</button>'}).join('')
 +'</div><button class="out" data-a="logout" style="margin:16px 0 80px;flex:none">'+I('out',22)+'تسجيل الخروج</button>');
 
 mk('nP','full','<div class="hd"><button data-a="undo" aria-label="رجوع">'+I('back')+'</button>تفاصيل الرحلة</div>'
 +'<div class="cd" style="display:flex;align-items:center;margin-top:14px;padding:12px 14px"><div class="rt2" style="flex:1;padding:0;min-width:0"><div>'+G+'<span class="fr"></span></div><div>'+R+'<span class="to"></span></div></div></div>'
-+'<div class="cd" style="text-align:center;padding:16px 18px;margin-top:14px;font-weight:700"><div style="font-size:17px;font-weight:800;color:var(--brand)">اقتصادي · 4 ركاب</div><div style="font-size:16px;margin-top:4px">السعر التقريبي</div><div class="pr" style="font-size:42px;font-weight:800;line-height:1.3"></div><div style="font-size:14px;color:var(--muted)">السعر النهائي حسب العداد</div></div>'
++'<div class="cd" style="text-align:center;padding:16px 18px;margin-top:14px;font-weight:700"><div style="font-size:17px;font-weight:800;color:var(--brand)">اقتصادي · 4 ركاب</div><div class="plbl" style="font-size:16px;margin-top:4px">السعر التقريبي</div><div class="pr" style="font-size:42px;font-weight:800;line-height:1.3"></div><div class="plbl" style="font-size:14px;color:var(--muted)">السعر النهائي حسب العداد</div></div>'
 +'<b style="font-size:17px;margin-top:18px">طريقة الدفع</b><div class="pay">'+ck+'<span style="flex:1">كاش للكابتن</span>'+I('cash')+'</div>'
 +'<div class="slot"></div><div class="slot2"></div>'
 +'<div class="ms" style="text-align:center;min-height:24px;font-weight:700;font-size:14px;margin-top:8px;color:var(--brand)"></div>'
@@ -49,12 +49,19 @@ function fit(){
 function fill(){
   document.querySelectorAll('.fr').forEach(function(e){e.textContent=from()});
   document.querySelectorAll('.nw .to').forEach(function(e){e.textContent=to()});
-  var p=window.tripPrice;
-  document.querySelectorAll('.nw .pr').forEach(function(e){e.innerHTML=window.noDestination?'حسب العداد':p>0?mny(p):'عم نحسب السعر'});
+  var p=window.tripPrice,nd=window.noDestination;
+  document.querySelectorAll('.nw .pr').forEach(function(e){e.innerHTML=nd?'حسب العداد':p>0?'تقريباً '+mny(p):'عم نحسب السعر'});
+  document.querySelectorAll('.nw .plbl').forEach(function(e){e.style.display=nd?'none':''});
   var nav=document.querySelectorAll('#nBar button');
   for(var i=0;i<nav.length;i++)nav[i].classList.toggle('on',nav[i].dataset.a==(scr=='me'?'t-me':'t-home'));
   var m=$('#msg');var ms=$('#nP .ms');if(ms)ms.textContent=m?m.textContent:'';
 }
+
+var _ylrs=window.ylRideStep;
+window.ylRideStep=function(x,prev){
+  window.ylRideData=x;
+  if(_ylrs)_ylrs(x,prev);
+};
 
 setInterval(function(){
   var d=!!window.destLatLng||window.noDestination===true;
@@ -74,7 +81,7 @@ var act={
   menu:function(){click('mb')},
   't-menu':function(){click('mb')},
   't-home':function(){tab=''},
-  't-me':function(){tab='me';me()},
+  't-me':function(){tab='me';me();if(window.Back)Back.push(function(){tab='';set('home');fill()})},
   't-trips':function(){click('mTrips')},
   't-wal':function(){click('mWallet')},
   trips:function(){click('mTrips')},
