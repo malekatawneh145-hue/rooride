@@ -482,8 +482,9 @@ window.rideHome = async function (sb, driver) {
     var top = add(p, 'div', '', 'rrow');
     add(top, 'b', (t.name || 'زبون'), 'rh');
     var links = add(top, 'div', '', 'rrow');
+    var started = t.status === 'started';
     var phone = String(t.phone || '').replace(/\D/g, '');
-    if (phone) {
+    if (phone && !started) {
       [['واتساب', 'https://wa.me/' + phone.replace(/^00/, '').replace(/^0/, '962')],
        ['اتصال', 'tel:' + phone]].forEach(function (x) {
         var a = add(links, 'a', x[0], 'b');
@@ -491,7 +492,6 @@ window.rideHome = async function (sb, driver) {
         if (x[0] === 'واتساب') { a.target = '_blank'; a.classList.add('wa'); }
       });
     }
-    var started = t.status === 'started';
     waitTrip(started ? t.trip_id : null, t.price == null, t.meter_km);
     // كل معلومة بسطر لحالها (بدل سطر واحد مفصول بـ |)
     var info = add(p, 'div', '', 'rcard');
