@@ -73,7 +73,7 @@
     window.tripPrice=fare;
     window.paymentMethod='cash';
     var el=document.getElementById('ylFareVal');
-    if(el)el.textContent=fare>0?rrMoney(fare):'عم نحسب السعر';
+    if(el)el.textContent=fare>0?rrMoney(fare)+(window.ylLang==='en'?' JOD':' دينار'):'عم نحسب السعر';
   }
 
   window.selectedTier='economy';
@@ -103,7 +103,8 @@
       +'  <span class="yl-opt-tx"><b>اقتصادي</b><small id="ylEta">سيارة لـ 4 ركاب</small></span>'
       +'  <b class="yl-opt-pr" id="ylFareVal"></b>'
       +'</button>'
-      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب العداد</small></div>';
+      +'<div class="yl-pay">'+ylIco('cash')+'<b>كاش للكابتن</b><small>السعر تقريبي، والنهائي حسب العداد</small></div>'
+      +'<div style="text-align:center;font:8px/1 sans-serif;color:rgba(0,0,0,.3);margin-top:4px">\u00A9 <a href="https://www.openstreetmap.org/copyright" style="color:inherit" target="_blank">OpenStreetMap</a></div>';
 
     if(goBtn&&goBtn.parentNode===quick){
       quick.insertBefore(wrap,goBtn);
@@ -644,7 +645,7 @@ setTimeout(function(){
         +'    '+ylIco('cash',18)+'<span>نقداً</span>'
         +'  </div>'
         +'  <div style=\"display:flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;color:#E50920\">'
-        +'    '+ylIco('cash',18)+'<span id=\"ylFareVal\">'+(window.tripPrice?rrMoney(Number(window.tripPrice)):'...')+'</span>'
+        +'    '+ylIco('cash',18)+'<span id=\"ylFareVal\">'+(window.tripPrice?rrMoney(Number(window.tripPrice))+(window.ylLang==='en'?' JOD':' دينار'):'...')+'</span>'
         +'  </div>'
         +'</div>';
       if(goBtn&&goBtn.parentNode===quick)quick.insertBefore(wrap,goBtn);
@@ -662,7 +663,7 @@ setTimeout(function(){
         var fv=document.getElementById('ylFareVal');
         var p=(typeof window.tripPrice==='number'&&window.tripPrice>0)?window.tripPrice:getBaseJordanianFare();
         window.tripPrice=p;
-        if(fv)fv.textContent=p>0?rrMoney(p):'عم نحسب السعر';
+        if(fv)fv.textContent=p>0?rrMoney(p)+(window.ylLang==='en'?' JOD':' دينار'):'عم نحسب السعر';
       }
       if(bCar)bCar.onclick=function(){pickTier('standard');};
       if(bEco)bEco.onclick=function(){pickTier('economy');};
@@ -777,7 +778,7 @@ function applyTierAndFare(tier){
 
   var fv = document.getElementById('ylFareVal');
   if (fv) {
-    fv.textContent = rrMoney(finalFare);
+    fv.textContent = rrMoney(finalFare) + (window.ylLang === 'en' ? ' JOD' : ' دينار');
   }
   return finalFare;
 }
