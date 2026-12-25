@@ -148,8 +148,7 @@ async function sendReset(email, isCaptain, btn) {
   if (!email) return alert('ما في إيميل لهالحساب');
   if (!(await ylAsk('نبعت رابط تغيير كلمة السر على ' + email + '؟'))) return;
   btn.disabled = true;
-  var base = /rooridejo\.com/.test(location.host) ? 'https://rooridejo.com' : location.origin + '/rooride';
-  var to = isCaptain ? base + '/captain/index.html' : base + '/customer/index.html';
+  var to = isCaptain ? new URL('index.html', location.href).href : location.origin + '/rooride/customer/index.html';
   var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: to, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
   btn.disabled = false;
   alert(r.error ? (/rate|seconds|limit/i.test(r.error.message) ? 'انبعت كتير مؤخراً، جرّب بعد شوي (Supabase بيحدّد عدد الإيميلات)' : 'ما انبعت: ' + r.error.message) : 'انبعت ✅ الشخص بيوصله إيميل فيه رابط ليغيّر كلمة السر');
@@ -182,7 +181,10 @@ async function sosCheck() {
 }
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
-async function purgeFiles(uid) {
+async function purgeFiles(reqId) {
+  var u = await sb.rpc('admin_deletion_user', { p_request: reqId });
+  if (u.error) throw u.error;
+  var uid = u.data;
   for (var b of ['captain-docs', 'documents', 'avatars']) {
     for (var k = 0; k < 20; k++) {
       var l = await sb.storage.from(b).list(uid, { limit: 100 });
@@ -232,7 +234,7 @@ var PAGES = {
       var csv = '\ufeff' + rows.map(function (r) { return r.map(function (v) { v = v == null ? '' : typeof v === 'string' && /^[=+\-@\t]/.test(v) ? "'" + v : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'orders-' + new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Amman' }) + '.csv'; a.click();
     };
-    h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = /rooridejo\.com/.test(location.host) ? 'https://rooridejo.com/customer/' : '../customer/';
+    h('a', '📞 طلب لزبون بالتلفون', 'sm', body).href = '../customer/';
     h('p', 'افتح تطبيق الزبون بحساب الإدارة، حدد المكان، واكبس "ملاحظة للكابتن أو طلب لشخص ثاني"، واختار "الطلب لشخص تاني" واكتب اسمه ورقمه.', 'mut');
     h('h3', 'شغّال هلأ (' + d.live.length + ')');
     if (!d.live.length) h('p', 'ما في طلبات شغّالة', 'mut');
@@ -420,18 +422,12 @@ var PAGES = {
     r.data.forEach(function (x) {
       var c = h('div', null, 'card'), top = h('div', null, 'row', c);
       h('b', x.app === 'captain' ? 'كابتن' : 'زبون', null, top); h('span', x.done ? 'تم' : 'بانتظار', 'tag ' + (x.done ? 't-finished' : 't-pending'), top);
-      var days = Math.floor((Date.now() - new Date(x.at).getTime()) / 86400000);
-      var left = 30 - days;
-      h('div', when(x.at) + (x.done ? '' : ' · ' + (left <= 0 ? '⚠️ فات الوقت!' : 'ضايل ' + left + ' يوم')) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
+      h('div', when(x.at) + ' · user: ' + x.user_id + (x.reason ? ' · السبب: ' + x.reason : ''), 'mut', c);
       if (!x.done) h('button', 'امسح بياناته', 'sm ok', c).onclick = async function () {
         if (!(await ylAsk('أكيد؟ معلومات هالحساب وصوره وأوراقه بتنمسح وما بترجع.'))) return;
+        try { await purgeFiles(x.id); } catch (e) { return alert(/owner_only/.test(e.message || '') ? 'هاي بس لصاحب التطبيق' : 'ما انمسحت الملفات، ما كمّلنا: ' + (e.message || e)); }
         var u = await sb.rpc('admin_purge_account', { p_request: x.id });
-        if (u.error) return alert(/has_balance/.test(u.error.message) ? 'عنده رصيد بالمحفظة — تواصل معه أول' : /active_trip/.test(u.error.message) ? 'عنده رحلة شغّالة — لازم تخلص أول' : /owner_only/.test(u.error.message) ? 'هاي بس لصاحب التطبيق' : 'ما زبط: ' + u.error.message);
-        try { await purgeFiles(x.user_id); } catch (e) { alert('البيانات انمسحت بس الصور ما انمسحت: ' + (e.message || e)); }
-        show();
-      };
-      if (x.done) h('button', 'امسح الصور', 'sm', c).onclick = async function () {
-        try { await purgeFiles(x.user_id); alert('انمسحت'); } catch (e) { alert('ما زبطت: ' + (e.message || e)); }
+        if (u.error) return alert(/owner_only/.test(u.error.message) ? 'هاي بس لصاحب التطبيق' : 'ما زبط: ' + u.error.message); show();
       };
     });
   },
@@ -868,7 +864,8 @@ async function driverCard(d, st, pct, parent) {
   }
   function action(label, value, cls) {
     h('button', label, 'sm ' + cls, box).onclick = async function () {
-      if (value !== 'rejected' && !(await ylAsk(label + '؟'))) return;
+      if (value === 'approved' && _noDocs && !(await ylAsk('⚠️ هالكابتن ما رفع كل الوثائق. متأكد تبدك تقبله بدون وثائق؟'))) return;
+      else if (value !== 'rejected' && !(await ylAsk(label + '؟'))) return;
       var patch = { approval: value };
       if (value === 'rejected') { var why = await ylPrompt('شو سبب الرفض؟ (بيوصل للكابتن)', 'الأوراق مش واضحة'); if (why == null) return; patch.reject_reason = why.trim().slice(0, 200); }
       var u = await sb.from('drivers').update(patch).eq('id', d.id).select();
@@ -876,7 +873,8 @@ async function driverCard(d, st, pct, parent) {
       show();
     };
   }
-  if (d.approval !== 'approved') action(d.approval === 'suspended' ? 'رجّعه' : 'موافقة', 'approved', 'ok');
+  var _noDocs = !d.id_url || !d.license_url || !d.vehicle_url;
+  if (d.approval !== 'approved') { if (_noDocs && d.approval === 'pending') { var dw = h('div', '⚠️ هالكابتن ما رفع كل الوثائق بعد', null, box); dw.style.cssText = 'color:#ffb4b4;font-weight:800;padding:8px 0'; } action(d.approval === 'suspended' ? 'رجّعه' : 'موافقة', 'approved', 'ok'); }
   if (d.approval === 'pending') action('رفض', 'rejected', 'no');
   if (d.approval === 'approved') action('إيقاف الكابتن', 'suspended', 'no');
   return box;
