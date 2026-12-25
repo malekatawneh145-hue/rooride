@@ -45,7 +45,7 @@
     // تغيير الوجهة وهو بالرحلة
     if(window.ylChangingDest&&window.activeRide&&window.ylApplyNewDest){
       var nm=($('dq')&&$('dq').value)||($('q')&&$('q').value)||'';
-      setTimeout(function(){window.ylApplyNewDest(nm,[lat,lng])},1500);
+      setTimeout(function(){window.realPlaceName(nm,lat,lng).then(function(rn){window.ylApplyNewDest(rn,[lat,lng])})},1500);
     }
   };
 
