@@ -423,7 +423,7 @@ window.rideHome = async function (sb, driver) {
       pts = j.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
       km = j.routes[0].distance / 1000;
       min = Math.ceil(j.routes[0].duration / 60);
-    } catch (e) { routed = null; return; }
+    } catch (e) { setTimeout(function () { if (routed === key) routed = null; }, 25000); }
     if (routed !== key) return;
     map.remove(line);
     line = map.line(pts);

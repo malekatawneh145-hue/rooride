@@ -69,7 +69,7 @@
     ensureRecenter();
     if (recenterBtn) {
       var sh = document.getElementById('sheet');
-      recenterBtn.style.bottom = ((sh ? sh.offsetHeight : 200) + 16) + 'px';
+      recenterBtn.style.bottom = ((sh ? (innerHeight - sh.getBoundingClientRect().top) : 200) + 16) + 'px';
       recenterBtn.style.display = 'block';
     }
   }
@@ -126,10 +126,11 @@
     }
 
     if (following && map.project) {
-      var sh = document.getElementById('sheet'), shH = sh ? sh.offsetHeight : 200;
+      var sh = document.getElementById('sheet');
+      var shTop = sh ? sh.getBoundingClientRect().top : (innerHeight - 200);
       var topEl = document.getElementById('top'), topH = topEl ? topEl.offsetHeight : 56;
       var z = map.getZoom();
-      var centerY = topH + (innerHeight - topH - shH) / 2;
+      var centerY = topH + (shTop - topH) / 2;
       var carPt = map.project(carLL, z);
       carPt.y += (innerHeight / 2 - centerY);
       var viewLL = map.unproject(carPt, z);
