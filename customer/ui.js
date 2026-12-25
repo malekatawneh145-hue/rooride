@@ -828,6 +828,7 @@ setInterval(function(){
     var mt=el.textContent.trim(),isMeter=mt==='حسب العداد'||mt==='By meter';
     if(window.noDestination===true&&!isMeter)el.textContent='حسب العداد';
     el.classList.toggle('approx',window.noDestination!==true&&/\d/.test(el.textContent));
+    el.classList.toggle('txt',!/\d/.test(el.textContent));
     if(!el.dataset.obs){el.dataset.obs=1;
       new MutationObserver(function(){var t=el.textContent.trim();if(window.noDestination===true&&t!=='حسب العداد'&&t!=='By meter')el.textContent='حسب العداد';}).observe(el,{childList:true,characterData:true,subtree:true});}
   });
