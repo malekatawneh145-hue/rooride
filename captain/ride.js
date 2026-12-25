@@ -482,8 +482,9 @@ window.rideHome = async function (sb, driver) {
     var top = add(p, 'div', '', 'rrow');
     add(top, 'b', (t.name || 'زبون'), 'rh');
     var links = add(top, 'div', '', 'rrow');
+    var started = t.status === 'started';
     var phone = String(t.phone || '').replace(/\D/g, '');
-    if (phone) {
+    if (phone && !started) {
       [['واتساب', 'https://wa.me/' + phone.replace(/^00/, '').replace(/^0/, '962')],
        ['اتصال', 'tel:' + phone]].forEach(function (x) {
         var a = add(links, 'a', x[0], 'b');
@@ -491,14 +492,13 @@ window.rideHome = async function (sb, driver) {
         if (x[0] === 'واتساب') { a.target = '_blank'; a.classList.add('wa'); }
       });
     }
-    var started = t.status === 'started';
     waitTrip(started ? t.trip_id : null, t.price == null, t.meter_km);
     // كل معلومة بسطر لحالها (بدل سطر واحد مفصول بـ |)
     var info = add(p, 'div', '', 'rcard');
     add(info, 'div', started ? 'الوجهة: ' + (t.dest_name || '-') : 'مكان الزبون: ' + (t.pickup_name || '-')).style.fontWeight = '800';
-    if (!started) add(info, 'div', 'الأجرة: ' + (t.price == null ? 'بالعداد' : rrMoney(t.price))); // وقت الرحلة الأجرة بلوحة العداد تحت (ومشان زر الإنهاء يضل بالشاشة)
-    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم' + (+t.discount ? ': بيدفعلك ' + rrMoney(t.price - t.discount) + ' والباقي على التطبيق' : ' (بينحسب آخر الرحلة)'), 'rmut');
-    if (!started) addExtras(info, t); // وقت الرحلة منخفف الشاشة مشان يبيّن العداد وزر الإنهاء
+    // الأجرة بتطلع بالفاتورة بعد الإنهاء
+    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم (بينحسب بالفاتورة)', 'rmut');
+    addExtras(info, t);
     if (t.trip_id && !window.ylChat) { var cw = 0, ch = setInterval(function () { if (!links.isConnected || ++cw > 240) return clearInterval(ch); if (window.ylChat) { clearInterval(ch); chatBtn(); } }, 250); }
     if (window.ylChat && t.trip_id) chatBtn();
     function chatBtn() {
@@ -507,21 +507,13 @@ window.rideHome = async function (sb, driver) {
       cb.onclick = function () { ylChat.open('رسائل مع ' + (t.name || 'الزبون')); };
       ylChat.badge();
     }
-    // لوحة العداد وقت الرحلة: الأجرة لهلأ والمسافة والوقت والباقي
+    // العداد الداخلي شغّال بس الأجرة ما بتبيّن للكابتن — بتطلع بالفاتورة بعد الإنهاء
     if (started) {
-      var mp = add(p, 'div', '', 'rmeter');
-      add(mp, 'div', 'الأجرة لهلأ · بالدينار', 'rmut');
-      var big = add(mp, 'div', '', 'rfare');
-      var bar = add(add(mp, 'div', '', 'rbar'), 'i');
-      var lim = add(mp, 'div', '', 'rmut');
       var est = t.est_price != null ? +t.est_price : (t.price != null ? +t.price : null);
       var st0 = t.started_at ? new Date(t.started_at).getTime() : Date.now();
       var paint = function () {
-        var k = meterKm(t.trip_id) || +t.meter_km || 0, f = liveFare(est, k, t);
-        big.textContent = f == null ? '...' : rrMoney(f);
-        if (t.rates && t.quoted != null) { bar.parentNode.style.display = 'none'; lim.textContent = (t.rates.night ? '🌙 تعرفة ليلية · ' : '') + 'حسب العداد · السعر اللي شافه الزبون ' + rrMoney(t.quoted) + (t.rates.mode === 'wait' && window.rrWait >= 30 && t.rates.wmin > 0 ? ' · وقوف ' + (window.rrWait / 60).toFixed(1) + ' د' : ''); }
-        else if (est != null) { bar.style.width = Math.min(100, f / (est * 1.2) * 100) + '%'; lim.textContent = 'السعر المتوقع ' + rrMoney(est) + ' · الحد الأعلى ' + rrMoney(est * 1.2); }
-        else { bar.parentNode.style.display = 'none'; lim.textContent = 'رحلة بالعداد: ' + k.toFixed(1) + ' كم'; }
+        var k = meterKm(t.trip_id) || +t.meter_km || 0;
+        liveFare(est, k, t);
         var rk = q('rkm'), rm = q('rmin');
         if (rm) rm.textContent = clock(Math.max(0, (Date.parse(capNow()) - st0) / 1000));
         if (rk) rk.textContent = k.toFixed(1) + ' كم';
