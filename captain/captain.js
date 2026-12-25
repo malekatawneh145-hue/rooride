@@ -38,6 +38,10 @@ window.normJoPhone = function (v) {
     app.innerHTML = '<div class="w"><h2>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
   }
 
+  var _waNum = null;
+  (function () { try { sb.from('app_config').select('value').eq('key', 'support_phone').maybeSingle().then(function (r) { if (r.data && r.data.value) _waNum = r.data.value; }); } catch (e) {} })();
+  function _supportWa() { return _waNum ? 'https://wa.me/' + _waNum.replace(/\D/g, '') : null; }
+
   function login() {
     view('<span class="cap-logo">🚕</span>RooRide · كابتن<span class="cap-tag">اشتغل بوقتك، واربح من كل مشوار</span>',
       inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
@@ -68,6 +72,7 @@ window.normJoPhone = function (v) {
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
       + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#3DDC84">شروط الاستخدام والخصوصية</a></div>');
+    var sv = S._reg; if (sv) { $('fn').value = sv.first_name || ''; $('ln').value = sv.last_name || ''; $('ph').value = sv.phone || ''; $('ct').value = sv.car_type || ''; $('pl').value = sv.plate || ''; $('e').value = sv.email || ''; }
     $('back').onclick = login;
     $('go').onclick = async function () {
       var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
@@ -76,14 +81,15 @@ window.normJoPhone = function (v) {
       if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
-      msg('جاري الإنشاء...', true);
-      var r = await sb.auth.signUp({
+      var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الإنشاء…';
+      var r;
+      try { r = await sb.auth.signUp({
         email: em, password: a,
         options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
-      });
+      }); } catch (e) { r = { error: { message: 'network ' + (e && e.message || '') } }; }
+      S._reg = d; S._reg.email = em;
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
-      if (r.error) return msg(r.error.message);
-      // ما منكشف إذا الإيميل مسجّل قبل (نفس الشاشة دايماً)
+      if (r.error) { go.disabled = false; go.textContent = t0; return msg(r.error.message); }
       if (r.data.session) return;
       sent(em);
     };
@@ -232,9 +238,8 @@ window.normJoPhone = function (v) {
         var p1 = await uploadDoc(u.id, 'id', 'f1');
         var p2 = await uploadDoc(u.id, 'license', 'f2');
         var p3 = await uploadDoc(u.id, 'vehicle', 'f3');
-        var up = await sb.from('drivers').update({
-          id_url: p1, license_url: p2, vehicle_url: p3
-        }).eq('auth_id', u.id);
+        var patch = { id_url: p1, license_url: p2, vehicle_url: p3 };
+        var up = await sb.from('drivers').update(patch).eq('auth_id', u.id);
         if (up.error) throw up.error;
         home();
       } catch (e) {
@@ -251,8 +256,10 @@ window.normJoPhone = function (v) {
       '<button id="okc">تأكيد</button></div>' +
       '<p id="otpmsg" style="text-align:center"></p>' +
       '<button id="again">إرسال الرابط من جديد</button>' +
+      '<button id="chg">الإيميل غلط؟ غيّره</button>' +
       '<button id="back">رجوع لتسجيل الدخول</button>');
     $('otpem').textContent = em;
+    $('chg').onclick = function () { signup(); };
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
       var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
@@ -286,6 +293,7 @@ window.normJoPhone = function (v) {
     return false;
   }
   async function home() {
+    clearInterval(S._waitPoll);
     var gu = await Promise.race([sb.auth.getUser(), new Promise(function (ok) { setTimeout(function () { ok({ data: {}, error: { message: 'timeout' } }); }, 10000); })]);
     var u = gu.data && gu.data.user;
     if (!u && gu.error && (!navigator.onLine || /fetch|network|load failed|timeout/i.test(gu.error.message || '')) && await offlineStart()) return;
@@ -295,8 +303,14 @@ window.normJoPhone = function (v) {
     if (!ok) {
       var isRole = /^role=/.test(window.lastErr || '');
       msgScreen('هالحساب مش حساب كابتن', isRole ? 'إنت داخل بحساب زبون. فيك تسجّل ككابتن بنفس الحساب، أو تطلع وتدخل بحساب الكابتن.'
-        : /drivers_phone_key/.test(window.lastErr || '') ? 'رقم الموبايل مسجّل بحساب كابتن ثاني. إذا الرقم إلك، تواصل مع خدمة العملاء.'
+        : /drivers_phone_key/.test(window.lastErr || '') ? 'رقم الموبايل مسجّل بحساب كابتن ثاني.'
         : 'ما قدرنا نجهّز حسابك ككابتن، جرّب كمان مرة أو تواصل مع خدمة العملاء.', '#fff');
+      if (/drivers_phone_key/.test(window.lastErr || '')) {
+        var chp = document.createElement('button'); chp.className = 'p'; chp.textContent = 'غيّر الرقم';
+        chp.onclick = function () { becomeCaptain(u); };
+        $('lo').parentNode.insertBefore(chp, $('lo'));
+        var wab2 = _supportWa(); if (wab2) { var wb2 = document.createElement('a'); wb2.href = wab2; wb2.target = '_blank'; wb2.className = ''; wb2.style.cssText = 'display:block;text-align:center;text-decoration:none;margin:8px 0;color:#3DDC84'; wb2.textContent = '💬 تواصل مع الدعم'; $('lo').parentNode.insertBefore(wb2, $('lo')); }
+      }
       if (isRole) {
         var bc = document.createElement('button'); bc.className = 'p'; bc.textContent = 'سجّل ككابتن بهالحساب';
         bc.onclick = function () { becomeCaptain(u); };
@@ -318,13 +332,24 @@ window.normJoPhone = function (v) {
     if (d.approval === 'approved') {
       startRide(d);
     } else if (d.approval === 'suspended') {
-      msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#f66');
+      var _suspExp = /انته.*صلاحية|expired|انتهت/i.test(d.reject_reason || '');
+      if (_suspExp) {
+        docsForm(u, '<p style="text-align:center;color:#f66">' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق الجديدة وانتظر موافقة الإدارة.</p>');
+      } else {
+        msgScreen('الحساب موقوف', 'تم إيقاف حسابك' + (d.reject_reason ? ': ' + String(d.reject_reason).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) : '') + '. تواصل مع الإدارة.', '#f66');
+      }
     } else if (!d.id_url || !d.license_url || !d.vehicle_url) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
       docsForm(u, '<p style="text-align:center;color:#f66">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
     } else {
       msgScreen('طلبك قيد المراجعة ⏳', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#fff');
+      var wab = _supportWa(); if (wab) { var wb = document.createElement('a'); wb.href = wab; wb.target = '_blank'; wb.className = 'p'; wb.style.cssText = 'display:block;text-align:center;text-decoration:none;margin:12px 0'; wb.textContent = '💬 تواصل مع الدعم عبر واتساب'; $('lo').parentNode.insertBefore(wb, $('lo')); }
+      clearInterval(S._waitPoll); S._waitPoll = setInterval(async function () {
+        try { var g = await Promise.race([sb.auth.getUser(), new Promise(function (r) { setTimeout(function () { r({ error: { message: 'timeout' } }); }, 8000); })]);
+          if (g.error) return; var dr = await sb.from('drivers').select('approval').eq('auth_id', g.data.user.id).maybeSingle();
+          if (dr.data && dr.data.approval !== 'pending') home();
+        } catch (e) {} }, 15000);
     }
   }
 
