@@ -485,9 +485,9 @@ window.rideHome = async function (sb, driver) {
     sosBtn.style.cssText = 'min-width:44px;min-height:44px;background:transparent;border:1.5px solid #d92d20;color:#d92d20;border-radius:10px;font-size:14px;font-weight:700;margin-right:auto;margin-left:12px;cursor:pointer;font-family:Cairo,sans-serif';
     sosBtn.setAttribute('aria-label', 'طوارئ');
     sosBtn.onclick = async function () {
-      if (!(await ylAsk('بدك تتصل بالطوارئ (112) وتبعت تنبيه للإدارة مع موقعك؟'))) return;
+      if (!(await ylAsk('بدك تتصل بالطوارئ (911) وتبعت تنبيه للإدارة مع موقعك؟'))) return;
       sb.rpc('report_sos_captain', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }).then(function () {}, function () {});
-      location.href = 'tel:112';
+      location.href = 'tel:911';
     };
     var links = add(top, 'div', '', 'rrow');
     var started = t.status === 'started';

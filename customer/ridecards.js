@@ -68,7 +68,7 @@
  function sos(x){
   var s=sheet('الطوارئ');if(!s)return;
   var p=el('p',null,'إذا حاسس بخطر اتصل فورًا. منسجّل البلاغ عندنا ومنعطيك رابط تبعته لأهلك.');p.style.cssText='margin:0 0 12px;font:600 14px Cairo,sans-serif;color:var(--muted)';
-  var call=el('a',null,'اتصال بالطوارئ 112');call.href='tel:112';
+  var call=el('a',null,'اتصال بالطوارئ 911');call.href='tel:911';
   call.style.cssText='display:block;text-align:center;line-height:52px;border-radius:16px;background:var(--red);color:#fff;font:800 17px Cairo,sans-serif;text-decoration:none;margin-bottom:8px';
   var sh=el('button',null,'ابعت مكاني ورحلتي لحدا بثق فيه');sh.type='button';
   sh.style.cssText='width:100%;height:50px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:800 15px Cairo,sans-serif;cursor:pointer';
