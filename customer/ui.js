@@ -478,8 +478,9 @@
   // اسم حقيقي بدل "موقعي الحالي" (للطلب): بيستنى اسم الشارع ثانيتين بالكثير
   window.realPlaceName=function(v,lat,lng){
     v=(v||'').trim();
-    if(v&&!/^(موقعي الحالي|موقعك الحالي|مكان ع(لى)? الخريطة)$/.test(v))return Promise.resolve(v);
-    if(lat==null||lng==null)return Promise.resolve(v||'مكان على الخريطة');
+    var saved=false;try{var sn=JSON.parse(localStorage.getItem('rr_saved_names')||'{}');saved=/^(البيت|الشغل|المكان)$/.test(v)||Object.keys(sn).some(function(k){return sn[k]===v})}catch(e){}
+    if(v&&!saved&&!/^(موقعي الحالي|موقعك الحالي|مكان ع(لى)? الخريطة)$/.test(v))return Promise.resolve(v);
+    if(lat==null||lng==null)return Promise.resolve(saved?'مكان على الخريطة':v||'مكان على الخريطة');
     var q=window.nearHood(lat,lng);
     return Promise.race([window.placeName(lat,lng),new Promise(function(ok){setTimeout(function(){ok(q)},2500)})]).catch(function(){return q});
   };
