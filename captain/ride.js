@@ -497,7 +497,7 @@ window.rideHome = async function (sb, driver) {
     var info = add(p, 'div', '', 'rcard');
     add(info, 'div', started ? 'الوجهة: ' + (t.dest_name || '-') : 'مكان الزبون: ' + (t.pickup_name || '-')).style.fontWeight = '800';
     // الأجرة بتطلع بالفاتورة بعد الإنهاء
-    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم' + (+t.discount ? ': بيدفعلك ' + rrMoney(t.price - t.discount) + ' والباقي على التطبيق' : ' (بينحسب آخر الرحلة)'), 'rmut');
+    if (t.promo_code) add(info, 'div', 'الزبون معه كود خصم (بينحسب بالفاتورة)', 'rmut');
     addExtras(info, t);
     if (t.trip_id && !window.ylChat) { var cw = 0, ch = setInterval(function () { if (!links.isConnected || ++cw > 240) return clearInterval(ch); if (window.ylChat) { clearInterval(ch); chatBtn(); } }, 250); }
     if (window.ylChat && t.trip_id) chatBtn();
