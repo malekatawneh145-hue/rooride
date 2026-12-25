@@ -1,6 +1,6 @@
 (function(){
 var $=function(s,r){return(r||document).querySelector(s)},B=document.body;
-var P={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',work:'M3 8h18v12H3zM9 8V5h6v3M3 13h18',star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',wallet:'M3 7h17v13H3zM3 7l12-4v4M15 13h5',more:'M5 12h.01M12 12h.01M19 12h.01',car:'M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6M7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M4 11h16',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4',dest:'M12 22s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z',down:'M6 9l6 6 6-6',loc:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v3M12 19v3M2 12h3M19 12h3',nav:'M21 3L3 10.500l7.500 3L14 21z',pin:'M12 22s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12zM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',cash:'M2.500 6h19v12h-19zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',help:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17v.010',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8v.010',out:'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',gear:'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',left:'M15 6l-6 6 6 6',back:'M5 12h14M13 6l6 6-6 6'};
+var P={menu:'M4 6h16M4 12h16M4 18h16',home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',work:'M3 8h18v12H3zM9 8V5h6v3M3 13h18',star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',user:'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21c0-4 4-6 8-6s8 2 8 6z',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2',wallet:'M3 7h17v13H3zM3 7l12-4v4M15 13h5',more:'M5 12h.01M12 12h.01M19 12h.01',car:'M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6M7 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M17 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4M4 11h16',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4',dest:'M12 22s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12z',down:'M6 9l6 6 6-6',loc:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10M12 2v3M12 19v3M2 12h3M19 12h3',nav:'M21 3L3 10.500l7.500 3L14 21z',pin:'M12 22s7-6.200 7-12a7 7 0 0 0-14 0c0 5.800 7 12 7 12zM12 7.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',cash:'M2.500 6h19v12h-19zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5',help:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 .900-1 1.700M12 17v.010',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v5M12 8v.010',out:'M10 4H4v16h6M15 8l4 4-4 4M19 12H9',gear:'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6',left:'M15 6l-6 6 6 6',back:'M5 12h14M13 6l6 6-6 6',phone:'M22 16.920v3a2 2 0 0 1-2.180 2 19.790 19.790 0 0 1-8.630-3.070 19.500 19.500 0 0 1-6-6 19.790 19.790 0 0 1-3.070-8.670A2 2 0 0 1 4.110 2h3a2 2 0 0 1 2 1.720c.127.960.361 1.900.7 2.810a2 2 0 0 1-.45 2.110L8.090 9.910a16 16 0 0 0 6 6l1.270-1.270a2 2 0 0 1 2.110-.45c.907.339 1.850.573 2.810.7A2 2 0 0 1 22 16.920z',chat:'M21 11.500a8.380 8.380 0 0 1-.9 3.800 8.500 8.500 0 0 1-7.600 4.700 8.380 8.380 0 0 1-3.800-.9L3 21l1.900-5.700a8.380 8.380 0 0 1-.9-3.800 8.500 8.500 0 0 1 4.700-7.600 8.380 8.380 0 0 1 3.800-.9h.5a8.480 8.480 0 0 1 8 8v.5',share:'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13',sos:'M7.860 2h8.280L22 7.860v8.280L16.140 22H7.860L2 16.140V7.860zM12 8v4M12 16v.01'};
 var I=function(n,s,f,c){s=s||24;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+(f?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(n=='more'?3.2:2)+'" stroke-linecap="round" stroke-linejoin="round"'+(c?' style="color:'+c+'"':'')+'><path d="'+P[n]+'"/></svg>'};
 var pin=function(c){return '<svg width="22" height="28" viewBox="0 0 28 36"><path d="M14 1C7 1 2 6 2 13c0 9 12 22 12 22s12-13 12-22C26 6 21 1 14 1z" fill="'+c+'"/><circle cx="14" cy="13" r="5" fill="#fff"/></svg>'};
 var G=pin('#087443'),R=pin('#E50920');
@@ -10,7 +10,8 @@ var from=function(){var v=($('#pickupInput')||{}).value;return !v||/^موقع/.t
 var to=function(){return window.noDestination?'بدون وجهة':(($('#q')||{}).value||'الوجهة')};
 var mny=function(n){return rrMoney(+n)+' <small style="display:inline;font-size:.65em">د.أ</small>'};
 var ck='<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#087443"/><path d="M7.5 13.5l4 4 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-var scr='',tab='',step='pay';
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var scr='',tab='',step='pay',cur=null,seenDrv=null;
 
 mk('nTop','','<div><button data-a="menu" aria-label="القائمة">'+I('menu')+'</button><button class="cty" data-a="city">'+I('dest',20,1,'#E50920')+'<span>إربد</span>'+I('down',16)+'</button><img src="icon-192.png" alt="RooRide" width="46" height="46" style="border-radius:13px;box-shadow:0 2px 10px rgba(23,23,23,.14)"></div>');
 
@@ -36,15 +37,24 @@ mk('nS','full','<div class="bgp"></div><div class="hd" style="position:relative"
 +'<div class="cd rt2" style="margin-top:auto;position:relative"><div>'+G+'<span>من: <span class="fr"></span></span></div><div>'+R+'<span>إلى: <span class="to"></span></span></div></div>'
 +'<button class="out" data-a="cancel" style="margin-top:14px;position:relative;flex:none">إلغاء الطلب</button>');
 
+mk('nD','full','<div class="hd" style="gap:10px">'+ck+'<span class="ti">لقينالك كابتن</span><button data-a="sos" class="s2">'+I('sos',20)+'طوارئ</button></div>'
++'<div class="cd dr" style="display:flex;align-items:center;gap:14px;padding:12px 16px;margin-top:12px"></div>'
++'<div class="vh" style="display:flex;align-items:center;justify-content:space-between;padding:10px 6px"></div>'
++'<div class="ac"></div><button class="cta" data-a="follow" style="margin-top:auto;flex:none">متابعة الرحلة</button>');
+
+mk('nT','','<div class="tp"><span>'+I('car',28)+'<b class="ti"></b></span><button class="sos" data-a="sos">'+I('sos',20)+'طوارئ</button></div>'
++'<div class="et cd"></div><div class="bt"></div>');
+
 var pr=$('#ylPromo');if(pr)$('#nP .slot').appendChild(pr);
 var ex=$('#ylEx');if(ex)$('#nP .slot2').appendChild(ex);
 
 function set(s){if(scr===s)return;scr=s;B.dataset.scr=s;fill();setTimeout(fit,60)}
 function fit(){
   if(!window.map)return;map.invalidateSize({animate:false});
-  var ab=0;var e=scr=='home'?$('#nH'):null;
+  var ab=0;var e=scr=='home'?$('#nH'):scr=='track'?$('#nT .bt'):null;
   if(e)ab=innerHeight-e.getBoundingClientRect().top+4;
   document.documentElement.style.setProperty('--ab',ab+'px');
+  if(scr=='drv'&&cur){var h=$('#nD .cta').getBoundingClientRect().top-($('#nD .ac').getBoundingClientRect().bottom||0)-30;document.documentElement.style.setProperty('--mh',Math.max(110,h)+'px');map.invalidateSize({animate:false});if(cur.drv_lat)map.fitBounds([[+cur.drv_lat,+cur.drv_lng],[+cur.pickup_lat,+cur.pickup_lng]],{padding:[34,34],animate:false})}
 }
 function fill(){
   document.querySelectorAll('.fr').forEach(function(e){e.textContent=from()});
@@ -57,10 +67,30 @@ function fill(){
   var m=$('#msg');var ms=$('#nP .ms');if(ms)ms.textContent=m?m.textContent:'';
 }
 
+var who=function(x){return '<div class="av">'+((/^https:/.test(x.avatar||''))?'<img src="'+esc(x.avatar)+'" alt="">':I('user',44,1))+'</div><div style="flex:1"><b style="font-size:19px">'+esc(x.name)+'</b><div style="font-weight:700;font-size:15px">'+(x.rating!=null?'<span style="color:#F5A400">★</span> '+esc(x.rating):'')+'</div></div>'};
+var car=function(x){return '<div><b style="font-size:17px">'+esc([x.car_type,x.car_color].filter(Boolean).join(' · '))+'</b><div class="pl">'+esc(x.plate)+'</div></div>'};
+var acts=function(x){var ph=String(x.phone||'').replace(/\D/g,'');return '<div class="ac">'+(x.status!='started'&&ph?'<a href="tel:'+ph+'"><i>'+I('phone',26,1)+'</i>اتصال</a>':'')+'<button data-a="chat"><i>'+I('chat',26,1)+'</i>رسالة</button><button data-a="share"><i>'+I('share',26)+'</i>مشاركة</button>'+(x.status=='started'?'<button data-a="chg"><i>'+I('pin',26)+'</i>غيّر الوجهة</button>':'<button data-a="cancel"><i style="font-size:24px;font-weight:700">✕</i>إلغاء</button>')+'</div>'};
+
 var _ylrs=window.ylRideStep;
 window.ylRideStep=function(x,prev){
   window.ylRideData=x;
   if(_ylrs)_ylrs(x,prev);
+  if(/finished|cancelled/.test(x.status)){cur=null;return}
+  cur=x;
+  if(scr=='drv')setTimeout(fit,1300);
+  var n=JSON.stringify([x.status,x.name,x.drv_lat]);
+  if(window.ylRideStep._n===n)return;
+  window.ylRideStep._n=n;
+  fill();
+  $('#nD .dr').innerHTML=who(x);
+  $('#nD .vh').innerHTML=car(x);
+  $('#nD .ac').outerHTML=acts(x);
+  var e=(($('#ylDriver .yl-eta')||{}).textContent||'').replace(/^.*?بحوالي /,''),st=x.status;
+  $('#nT .ti').textContent=st=='coming'?'الكابتن جاي عليك':st=='arrived'?'الكابتن وصل':'بلشت الرحلة';
+  var r=Math.PI/180,D=x.drv_lat?6371*Math.hypot((x.drv_lat-x.pickup_lat)*r,(x.drv_lng-x.pickup_lng)*r*Math.cos(x.pickup_lat*r))*1.4:0;
+  $('#nT .et').innerHTML=st=='coming'?esc(e||'بالطريق')+'<small>'+(D<1?Math.round(D*100)*10+' متر':D.toFixed(1)+' كم')+'</small>':st=='arrived'?'<span style="font-size:21px">ناطرك بمكانك</span>':'<small>رايحين على</small><span style="font-size:21px">'+esc(x.dest_name)+'</span>';
+  $('#nT .bt').innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">'+who(x)+'<div style="text-align:left">'+car(x)+'</div></div>'+acts(x);
+  setTimeout(fit,50);
 };
 
 setInterval(function(){
@@ -68,6 +98,10 @@ setInterval(function(){
   if(window.activeRide===true){
     var o=window.ylRideData;
     if(o&&o.status=='pending')return set('find');
+    if(cur){
+      if(cur.status=='coming'&&seenDrv!==cur.order_id)return set('drv');
+      return set('track');
+    }
     return set('');
   }
   if(d)tab='';
@@ -99,7 +133,12 @@ var act={
   homep:function(){if(window.ylPlaces)ylPlaces.use('home')},
   undo:function(){if(window.setDest)setDest(null);window.noDestination=false;var q=$('#q');if(q)q.value=''},
   go:function(){click('go')},
-  cancel:function(){click('ylCancel')}
+  cancel:function(){click('ylCancel')},
+  follow:function(){seenDrv=cur&&cur.order_id},
+  sos:function(){var b=$('#ylDriver .yl-sos');if(b)b.click()},
+  chat:function(){var b=$('#ylDriver .yl-chat-btn');if(b)b.click()},
+  share:function(){var b=$('#ylDriver .yl-more button');if(b)b.click()},
+  chg:function(){var b=$('#ylDriver .yl-more button:nth-child(2)');if(b)b.click()}
 };
 
 document.addEventListener('click',function(e){var b=e.target.closest('.nw [data-a]');if(b&&act[b.dataset.a])act[b.dataset.a]()});
@@ -117,4 +156,10 @@ async function me(){
 
 window.nwI=I;
 window.nwFit=fit;
+
+var _ogJ=L&&L.geoJSON;if(_ogJ)L.geoJSON=function(d,o){o=o||{};var os=o.style;o.style=function(f){var s=(typeof os=='function'?os(f):os)||{};s.color='#1565F5';s.weight=5;s.opacity=.7;return s};return _ogJ.call(L,d,o)};
+var _ogP=L&&L.polyline;if(_ogP)L.polyline=function(ll,o){o=o||{};o.color='#1565F5';o.weight=5;o.opacity=.7;return _ogP.call(L,ll,o)};
+if(window.createDestIcon)window.createDestIcon=function(){return L.divIcon({className:'',html:pin('#E50920'),iconSize:[22,28],iconAnchor:[11,28]})};
+if(window.createPickupIcon){var _opi=window.createPickupIcon;window.createPickupIcon=function(){return L.divIcon({className:'npk',html:pin('#087443'),iconSize:[22,28],iconAnchor:[11,28]})}}
+window.ylCarTop='<svg width="32" height="56" viewBox="0 0 32 56"><path d="M6 44c0 4 2 8 4 10h12c2-2 4-6 4-10V16c0-8-4-14-10-14S6 8 6 16z" fill="#1B2030" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="18" r="6" fill="#E50920"/></svg>';
 })();
