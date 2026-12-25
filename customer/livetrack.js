@@ -57,7 +57,7 @@
     recenterBtn = document.createElement('button');
     recenterBtn.type = 'button';
     recenterBtn.setAttribute('aria-label', 'تتبع السيارة');
-    recenterBtn.style.cssText = 'display:none;position:fixed;bottom:calc(var(--hb,200px) + 60px);left:50%;transform:translateX(-50%);z-index:1001;border:0;border-radius:999px;background:#fff;color:var(--brand,#CE1126);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer';
+    recenterBtn.style.cssText = 'display:none;position:fixed;left:50%;transform:translateX(-50%);z-index:1001;border:0;border-radius:999px;background:#fff;color:var(--brand,#CE1126);box-shadow:0 2px 10px rgba(0,0,0,.18);padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer';
     recenterBtn.textContent = '📍 تتبع السيارة';
     recenterBtn.onclick = function () { following = true; recenterBtn.style.display = 'none'; };
     document.body.appendChild(recenterBtn);
@@ -67,7 +67,11 @@
     if (!following) return;
     following = false;
     ensureRecenter();
-    if (recenterBtn) recenterBtn.style.display = 'block';
+    if (recenterBtn) {
+      var sh = document.getElementById('sheet');
+      recenterBtn.style.bottom = ((sh ? sh.offsetHeight : 200) + 16) + 'px';
+      recenterBtn.style.display = 'block';
+    }
   }
 
   var dragBound = false;
@@ -113,7 +117,6 @@
         fetchKey = '';
         clearLine();
         drawOSRM(carLL, destLL);
-        return;
       }
     }
 
@@ -122,13 +125,15 @@
       if (offRoute || !line) drawOSRM(carLL, destLL);
     }
 
-    if (following) {
+    if (following && map.project) {
       var sh = document.getElementById('sheet'), shH = sh ? sh.offsetHeight : 200;
-      var top = document.getElementById('top'), topH = top ? top.offsetHeight : 56;
-      var visH = innerHeight - topH - shH;
-      var centerY = topH + visH / 2;
-      var offsetLat = (centerY - innerHeight / 2) * (0.0001);
-      map.setView([carLat - offsetLat, carLng], map.getZoom(), { animate: true, duration: 1 });
+      var topEl = document.getElementById('top'), topH = topEl ? topEl.offsetHeight : 56;
+      var z = map.getZoom();
+      var centerY = topH + (innerHeight - topH - shH) / 2;
+      var carPt = map.project(carLL, z);
+      carPt.y += (innerHeight / 2 - centerY);
+      var viewLL = map.unproject(carPt, z);
+      map.setView(viewLL, z, { animate: true, duration: 1 });
     }
   };
 })();
