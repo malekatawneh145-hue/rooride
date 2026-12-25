@@ -1,6 +1,6 @@
 // شريط "ما في نت": بيطلع لما النت يفصل أو لما طلب للسيرفر يفشل، وبيختفي لحاله لما يرجع
 (function () {
-  var MSG = (document.currentScript && document.currentScript.getAttribute('data-msg')) || 'ما في نت عم نحاول نرجع نتصل';
+  var MSG = (document.currentScript && document.currentScript.getAttribute('data-msg')) || 'ما في نت 📶 عم نحاول نرجع نتصل';
   var bar = null, bad = false, since = 0;
   function paint() {
     if (!document.body) return setTimeout(paint, 200);

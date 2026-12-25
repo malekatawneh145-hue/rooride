@@ -1,8 +1,8 @@
 /* RooRide: الهوية البصرية (أحمر شامي دافي + ذهبي + عاجي) */
-:root{--red:#E50920;--red-soft:#FFF0F1;
-  --brand:#E50920;--brand-dark:#B90718;--brand-soft:#FFF0F1;
-  --gold:#E50920;--ink:#171717;--muted:#5B606A;--line:#E5E5E1;
-  --ivory:#F4F5F7;--card:#fff;--ok:#087443;--wa:#1FA855;
+:root{--red:#CE1126;--red-soft:#FCE8EB;
+  --brand:#CE1126;--brand-dark:#A50D1E;--brand-soft:#FCEBED;
+  --gold:#CE1126;--ink:#161716;--muted:#63635F;--line:#E5E5E1;
+  --ivory:#F7F7F5;--card:#fff;--ok:#007A3D;--wa:#1FA855;
   --r:18px;--shadow:0 6px 24px rgba(0,0,0,.16);
 }
 body,button,input,textarea{font-family:Cairo,system-ui,Tahoma,sans-serif}
@@ -30,10 +30,9 @@ body.has-dest #fab{display:none!important}
 .yl-opt-tx b{font:700 16px Cairo,sans-serif}
 .yl-opt-tx small{font:500 13px Cairo,sans-serif;color:var(--muted)}
 .yl-opt-pr{font:800 24px Cairo,sans-serif;color:var(--brand);white-space:nowrap}
-.yl-opt-pr.txt{font-size:15px;white-space:normal;line-height:1.3}
 .yl-pay{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 4px 0;font-size:14px}.yl-pay svg{color:var(--brand)}#msg:empty{display:none}
 .yl-pay small{margin-inline-start:auto;color:var(--muted)}
-#go{height:56px!important;border-radius:16px!important;background:var(--brand)!important;font:700 18px Cairo,sans-serif!important;box-shadow:0 6px 18px rgba(229,9,32,.28)!important}
+#go{height:56px!important;border-radius:16px!important;background:var(--brand)!important;font:700 18px Cairo,sans-serif!important;box-shadow:0 6px 18px rgba(206,17,38,.28)!important}
 #go:active{background:var(--brand-dark)!important}
 #go:disabled{background:#C9BDB7!important;box-shadow:none!important}
 
@@ -73,7 +72,7 @@ body.ride-on #quick,body.ride-on #ylInfo,body.ride-on #go,body.ride-on #msg{disp
 
 
 /* ===== وضع ليلي ===== */
-html.yl-dark{color-scheme:dark;--brand:#FF7A86;--brand-dark:#E50920;--card:#1B1C1C;--ivory:#101111;--ink:#E9EEEA;--muted:#A2A29E;--line:#323333;--brand-soft:#3A1E22;--red-soft:#3A1E22}
+html.yl-dark{color-scheme:dark;--brand:#FF7A86;--brand-dark:#CE1126;--card:#1B1C1C;--ivory:#101111;--ink:#E9EEEA;--muted:#A2A29E;--line:#323333;--brand-soft:#3A1E22;--red-soft:#3A1E22}
 html.yl-dark body{background:#101111;color:var(--ink)}
 html.yl-dark #sheet,html.yl-dark #top,html.yl-dark #mb,html.yl-dark .ylSh .c,html.yl-dark .yl-pg .bar,html.yl-dark .yl-cd,html.yl-dark #mp .s,html.yl-dark #ylCx .bx,html.yl-dark #ylArr .c,
 html.yl-dark .yl-more button,html.yl-dark #ylArr .acts>*,html.yl-dark .yl-trip,html.yl-dark #mp .lo,html.yl-dark #dest,html.yl-dark #destOverlay,
@@ -83,26 +82,23 @@ html.yl-dark #q,html.yl-dark #q::placeholder{color:var(--ink)!important}
 html.yl-dark .yl-plate{background:#252626;color:var(--ink);border-color:var(--ink)}
 html.yl-dark #ylChat{--chat-bg:#1B1C1C;--chat-ink:#E9EEEA;--chat-line:#323333;--chat-soft:#252626}
 html.yl-dark .maplibregl-canvas,html.yl-dark .leaflet-tile{filter:invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)}
-html.yl-dark [style*="color:#1d1d1f"],html.yl-dark [style*="color:#222"],html.yl-dark [style*="color:#171717"]{color:var(--ink)!important}
+html.yl-dark [style*="color:#1d1d1f"],html.yl-dark [style*="color:#222"],html.yl-dark [style*="color:#161716"]{color:var(--ink)!important}
 /* ===== خط أكبر ===== */
 html.yl-big #sheet,html.yl-big .ylSh .c,html.yl-big .yl-pg,html.yl-big #ylCx .bx,html.yl-big #ylArr .c,html.yl-big #mp .s,html.yl-big #top,html.yl-big #ylChat .w{zoom:1.15}
-/* خريطة صور بلا WebGL: أهدى */
-html.yl-raster .leaflet-tile{filter:grayscale(1) contrast(.9) brightness(1.05)}
-html.yl-dark.yl-raster .leaflet-tile{filter:invert(.92) hue-rotate(180deg) brightness(.9) contrast(.9)}
 /* حقوق الخريطة: صغيرة وباهتة بالزاوية */
-.leaflet-control-attribution{background:none!important;box-shadow:none!important;font:11px/1.2 sans-serif!important;color:var(--muted)!important;padding:0 4px!important;margin:0!important}
+.leaflet-control-attribution{background:none!important;box-shadow:none!important;font:9px/1.2 sans-serif!important;color:rgba(0,0,0,.38)!important;padding:0 4px!important;margin:0!important}
 .leaflet-control-attribution a{color:inherit!important;text-decoration:none!important}
-html.yl-dark .leaflet-control-attribution{color:var(--muted)!important}
+html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.35)!important}
 
 /* شريط بألوان الأردن تحت الشاشة */
 #ylFlag{position:fixed;left:0;right:0;bottom:0;z-index:999;height:calc(18px + env(safe-area-inset-bottom));pointer-events:none;
- background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'><path fill='%23CE1126' d='M0 0l28 9L0 18z'/><path fill='%23fff' d='M8.20 5.10L9.08 7.17L11.25 6.57L10.18 8.55L12.00 9.87L9.79 10.26L9.89 12.51L8.20 11.03L6.51 12.51L6.61 10.26L4.40 9.87L6.22 8.55L5.15 6.57L7.32 7.17z'/></svg>") left top/28px 18px no-repeat,linear-gradient(#0E0F0F 0 6px,#fff 6px 12px,#087443 12px)}
+ background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 18'><path fill='%23CE1126' d='M0 0l28 9L0 18z'/><path fill='%23fff' d='M8.20 5.10L9.08 7.17L11.25 6.57L10.18 8.55L12.00 9.87L9.79 10.26L9.89 12.51L8.20 11.03L6.51 12.51L6.61 10.26L4.40 9.87L6.22 8.55L5.15 6.57L7.32 7.17z'/></svg>") left top/28px 18px no-repeat,linear-gradient(#0E0F0F 0 6px,#fff 6px 12px,#007A3D 12px)}
 body.has-dest #ylFlag{display:none}
 .leaflet-bottom{bottom:calc(18px + env(safe-area-inset-bottom))}
 body.has-dest .leaflet-bottom{bottom:0}
 /* الوضع الليلي: كروت وأزرار كانت بيضا والكتابة فاتحة (ما بتنقرا) */
-html.yl-dark{--brand:#FF7A86;--brand-dark:#E50920}
-html.yl-dark .yl-bt:not(.g),html.yl-dark #go,html.yl-dark .ylSh .ok,html.yl-dark #pfSave{background:#E50920!important;color:#fff!important}
+html.yl-dark{--brand:#FF7A86;--brand-dark:#CE1126}
+html.yl-dark .yl-bt:not(.g),html.yl-dark #go,html.yl-dark .ylSh .ok,html.yl-dark #pfSave{background:#CE1126!important;color:#fff!important}
 html.yl-dark #dest .box,html.yl-dark #dest .sec,html.yl-dark #dest #dresults,html.yl-dark .ylSh .sec,html.yl-dark .ylSh .st button,html.yl-dark #ylPromo .chip{background:#1B1C1C!important;color:var(--ink)!important;border-color:var(--line)!important}
 html.yl-dark #dest .opt b,html.yl-dark #dest .opt strong,html.yl-dark .ylSh .sec{color:var(--ink)!important}
 html.yl-dark #ylPromo .lnk,html.yl-dark #ylEx>button,html.yl-dark #ylEx>button i,html.yl-dark .ylSh .st button{color:#FF9AA3!important}
@@ -116,9 +112,9 @@ html.yl-dark .leaflet-control-attribution{color:rgba(255,255,255,.5)!important}
 body.ride-on #top{display:none!important}
 
 /* ليلي: أزرار شاشة الدخول واضحة */
-html.yl-dark #ab button{background:transparent!important}html.yl-dark #ab button.p{background:#E50920!important;border-color:#E50920!important}
+html.yl-dark #ab button{background:transparent!important}html.yl-dark #ab button.p{background:#CE1126!important;border-color:#CE1126!important}
 
 /* نمرة السيارة ما بتنقص، وخانة الوجهة بدون مربع أغمق، وحقوق الخريطة مقروءة */
 .yl-plate{white-space:nowrap;flex:none;max-width:none!important;overflow:visible!important}.yl-car{flex-wrap:wrap}
 html.yl-dark #q,html.yl-dark #dq,html.yl-dark #dest .row input{background:transparent!important}
-html.yl-dark .leaflet-control-attribution{color:var(--muted)!important;background:rgba(16,17,17,.6)!important}
+html.yl-dark .leaflet-control-attribution{color:#C9C9C4!important;background:rgba(16,17,17,.6)!important}

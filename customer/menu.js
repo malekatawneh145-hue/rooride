@@ -18,7 +18,7 @@
     + '#mp{position:fixed;inset:0;z-index:9001;background:rgba(31,26,23,.45);display:none;direction:rtl;font-family:Cairo,sans-serif}'
     + '#mp .s{position:absolute;top:0;right:0;bottom:0;width:82%;max-width:340px;background:#fff;display:flex;flex-direction:column;border-radius:24px 0 0 24px;overflow:auto;animation:ylIn .22s ease-out}'
     + '@keyframes ylIn{from{transform:translateX(100%)}to{transform:none}}'
-    + '#mp .hd{padding:calc(26px + env(safe-area-inset-top)) 20px 20px;background:linear-gradient(160deg,#E50920,#B90718);color:#fff;border-radius:0 0 0 24px}'
+    + '#mp .hd{padding:calc(26px + env(safe-area-inset-top)) 20px 20px;background:linear-gradient(160deg,#CE1126,#A50D1E);color:#fff;border-radius:0 0 0 24px}'
     + '#mp .av{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font:800 28px Cairo,sans-serif;margin-bottom:10px}'
     + '#mp .nm{font:800 20px Cairo,sans-serif}'
     + '#mp .ph{font:600 14px Cairo,sans-serif;opacity:.85;direction:ltr;text-align:right}'
@@ -45,12 +45,12 @@
     + '.yl-er{color:#b91c1c;font-size:14px;min-height:20px;margin-bottom:6px}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  function row(id, icon, text) { return '<button type="button" class="it" id="' + id + '"><span class="i">' + icon + '</span><span class="t">' + text + '</span><span class="ch">›</span></button>'; }
+  function row(id, icon, text) { return '<button type="button" class="it" id="' + id + '"><span class="i">' + icon + '</span><span class="t">' + text + '</span><span class="ch">‹</span></button>'; }
 
   var b = document.createElement('button'); b.id = 'mb'; b.textContent = '☰'; b.setAttribute('aria-label', 'القائمة');
   var p = document.createElement('div'); p.id = 'mp';
   p.innerHTML = '<div class="s">'
-    + '<div class="hd"><div class="av" id="mav">' + ylIco('user',28) + '</div><div class="nm" id="mn"></div><div class="ph" id="mph"></div><span class="ed" id="med">' + ylIco('edit',14) + ' تعديل الملف</span></div>'
+    + '<div class="hd"><div class="av" id="mav">👤</div><div class="nm" id="mn"></div><div class="ph" id="mph"></div><span class="ed" id="med">تعديل الملف ✎</span></div>'
     + '<div class="ls">'
     + row('mProfile', I.user, 'الملف الشخصي')
     + row('mWallet', I.wallet, 'محفظتي')
@@ -151,7 +151,7 @@
       }
       if (up.error) throw up.error;
       pf.body.querySelector('#pfPwOld').value = pf.body.querySelector('#pfPwNew').value = pf.body.querySelector('#pfPwNew2').value = '';
-      if (window.toast) toast('تم تغيير كلمة السر');
+      if (window.toast) toast('تم تغيير كلمة السر ✅');
     } catch (e) {
       er.textContent = e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : 'ما قدرنا نغيّر كلمة السر، جرّب كمان مرة';
     } finally { btn.disabled = false; btn.textContent = 'تغيير كلمة السر'; }
@@ -166,7 +166,7 @@
     var r = await sb.auth.updateUser({ data: { first_name: f, last_name: l, name: (f + ' ' + l).trim(), phone: ph } });
     this.disabled = false;
     if (r.error) { er.textContent = 'ما انحفظ، جرّب مرة ثانية'; return; }
-    if (window.toast) toast('انحفظت معلوماتك');
+    if (window.toast) toast('انحفظت معلوماتك ✅');
     pf.close();
   };
   p.querySelector('#mWallet').onclick = function () { openWallet(); };
@@ -290,7 +290,7 @@
     var code = el('div', null, d.code); code.style.cssText = 'font:800 30px Cairo,sans-serif;letter-spacing:4px;color:var(--brand);margin:10px 0;direction:ltr';
     var sh = el('button', 'yl-bt', 'شارك كودي'); sh.type = 'button';
     sh.onclick = function () {
-      var url = location.origin + location.pathname, text = 'جرّب RooRide، وادخل كود الدعوة ' + d.code + ' من القائمة ← "ادعُ أصحابك" وبتاخد خصم ' + pct + '% على أول رحلة\n' + url;
+      var url = location.origin + location.pathname, text = 'جرّب RooRide، وادخل كود الدعوة ' + d.code + ' من القائمة ← "ادعُ أصحابك" وبتاخد خصم ' + pct + '% على أول رحلة 🚕 ' + url;
       if (navigator.share) navigator.share({ title: 'RooRide', text: text }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     };
     top.append(code, sh, el('div', null, 'صحابك اللي سجّلوا بكودك: ' + (d.friends || 0)));
@@ -313,7 +313,7 @@
         if (!i.value.trim()) return;
         go.disabled = true; var x = await ylUseInvite(i.value); go.disabled = false;
         if (x.error) { er.textContent = x.error; return; }
-        if (window.toast) toast('تم! عندك خصم على أول رحلة'); drawInvite();
+        if (window.toast) toast('تم! عندك خصم على أول رحلة 🎉'); drawInvite();
       };
       f.append(i, er, go); b.appendChild(f);
     }
@@ -367,7 +367,7 @@
       var c = el('div', 'yl-cd'); c.style.cssText += ';display:flex;align-items:center;gap:12px';
       var tx = el('div'); tx.style.flex = '1'; tx.append(el('b', null, d.name || 'كابتن'), el('div', null, d.car || ''));
       var u = el('button', 'yl-bt g', 'فك الحظر'); u.style.cssText = 'width:auto;padding:8px 14px;font-size:14px';
-      u.onclick = async function () { u.disabled = true; var x = await sb.rpc('unblock_captain', { p_driver: d.driver_id }); if (x.error) { u.disabled = false; return; } if (window.toast) toast('انفك الحظر'); drawBlocked(); };
+      u.onclick = async function () { u.disabled = true; var x = await sb.rpc('unblock_captain', { p_driver: d.driver_id }); if (x.error) { u.disabled = false; return; } if (window.toast) toast('انفك الحظر ✅'); drawBlocked(); };
       c.append(tx, u); b.appendChild(c);
     });
   }
@@ -457,9 +457,9 @@
     var m = meta();
     var first = m.first_name || (m.name || '').split(' ')[0] || '';
     var full = m.name || ((m.first_name || '') + ' ' + (m.last_name || '')).trim();
-    p.querySelector('#mn').textContent = full || 'أهلاً فيك';
+    p.querySelector('#mn').textContent = full || 'أهلاً فيك 👋';
     p.querySelector('#mph').textContent = m.phone || (session ? session.user.email : '');
-    var av = p.querySelector('#mav'); if (first) av.textContent = first.charAt(0); else av.innerHTML = ylIco('user',28);
+    p.querySelector('#mav').textContent = first ? first.charAt(0) : '👤';
   }
   sb.auth.getSession().then(function (r) { show(r.data.session); });
   sb.auth.onAuthStateChange(function (ev, session) { show(session); });
