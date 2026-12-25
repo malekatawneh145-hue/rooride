@@ -92,7 +92,7 @@ window.ylRideStep=function(x,prev){
   window.ylRideStep._n=n;
   fill();
   $('#nD .dr').innerHTML=who(x);
-  $('#nD .vh').innerHTML=car(x)+'<img class="im" src="car.webp" alt="">';
+  $('#nD .vh').innerHTML='<div><b style="font-size:17px">'+esc([x.car_type,x.car_color].filter(Boolean).join(' · '))+'</b><div class="pl" style="font-size:28px;font-weight:800;letter-spacing:1px">'+esc(x.plate)+'</div></div>';
   $('#nD .ac').outerHTML=acts(x);
   var e=(($('#ylDriver .yl-eta')||{}).textContent||'').replace(/^.*?بحوالي /,''),st=x.status;
   $('#nT .ti').textContent=st=='coming'?'الكابتن جاي عليك':st=='arrived'?'الكابتن وصل':'بلشت الرحلة';
@@ -126,7 +126,10 @@ var act={
   't-home':function(){tab=''},
   't-me':function(){tab='me';me();if(window.Back)Back.push('me',function(){tab='';set('home');fill()})},
   't-trips':function(){click('mTrips')},
-  't-wal':function(){click('mWallet');if(window.Back)Back.push('wal',function(){set('home');fill()})},
+  't-wal':function(){ // رجوع الموبايل بيسكّر نافذة المحفظة، وإذا انسكرت بالكبس منشيلها من الرجوع
+    click('mWallet');var a=document.querySelectorAll('.ylSh'),w=a[a.length-1],o=true;if(!w||!window.Back)return;
+    Back.push('wal',function(){o=false;w.remove()});
+    var t=setInterval(function(){if(w.isConnected)return;clearInterval(t);if(o)Back.pop('wal')},200)},
   trips:function(){click('mTrips')},
   places:function(){click('mPlaces')},
   fav:function(){click('mPlaces')},
@@ -148,7 +151,7 @@ var act={
   chat:function(){var b=$('#ylDriver .yl-chat-btn');if(b)b.click()},
   share:function(){var b=$('#ylDriver .yl-more button');if(b)b.click()},
   chg:function(){var b=$('#ylDriver .yl-more button:nth-child(2)');if(b)b.click()},
-  stale:function(){var b=$('#ylStale button');if(b)b.click()}
+  stale:function(){click('ylStale')}
 };
 
 document.addEventListener('click',function(e){var b=e.target.closest('.nw [data-a]');if(b&&act[b.dataset.a])act[b.dataset.a]()});
