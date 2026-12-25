@@ -7,8 +7,10 @@ var G=pin('#087443'),R=pin('#E50920');
 var mk=function(id,cls,h){var e=document.createElement('section');e.id=id;e.className='nw '+cls;e.innerHTML=h;B.appendChild(e);return e};
 var click=function(id){var e=document.getElementById(id);if(e)e.click()};
 var from=function(){var v=($('#pickupInput')||{}).value;return !v||/^موقع/.test(v)?'موقعي الحالي':v};
+var to=function(){return window.noDestination?'بدون وجهة':(($('#q')||{}).value||'الوجهة')};
 var mny=function(n){return rrMoney(+n)+' <small style="display:inline;font-size:.65em">د.أ</small>'};
-var scr='',tab='';
+var ck='<svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="13" fill="#087443"/><path d="M7.5 13.5l4 4 7.5-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var scr='',tab='',step='pay';
 
 mk('nTop','','<div><button data-a="menu" aria-label="القائمة">'+I('menu')+'</button><button class="cty" data-a="city">'+I('dest',20,1,'#E50920')+'<span>إربد</span>'+I('down',16)+'</button><img src="icon-192.png" alt="RooRide" width="46" height="46" style="border-radius:13px;box-shadow:0 2px 10px rgba(23,23,23,.14)"></div>');
 
@@ -20,6 +22,23 @@ mk('nA','full','<div style="display:flex;align-items:center;gap:14px"><button da
 +[['trips','رحلاتي السابقة','clock'],['places','عناويني المحفوظة','pin'],['paym','طرق الدفع','cash'],['help','الدعم والمساعدة','help'],['about','عن التطبيق','info']].map(function(x){return '<button data-a="'+x[0]+'">'+I(x[2],24)+'<span>'+x[1]+'</span>'+I('left',20)+'</button>'}).join('')
 +'</div><button class="out" data-a="logout" style="margin:16px 0 80px;flex:none">'+I('out',22)+'تسجيل الخروج</button>');
 
+mk('nP','full','<div class="hd"><button data-a="undo" aria-label="رجوع">'+I('back')+'</button>تفاصيل الرحلة</div>'
++'<div class="cd" style="display:flex;align-items:center;margin-top:14px;padding:12px 14px"><div class="rt2" style="flex:1;padding:0;min-width:0"><div>'+G+'<span class="fr"></span></div><div>'+R+'<span class="to"></span></div></div></div>'
++'<div class="cd" style="text-align:center;padding:16px 18px;margin-top:14px;font-weight:700"><div style="font-size:17px;font-weight:800;color:var(--brand)">اقتصادي · 4 ركاب</div><div style="font-size:16px;margin-top:4px">السعر التقريبي</div><div class="pr" style="font-size:42px;font-weight:800;line-height:1.3"></div><div style="font-size:14px;color:var(--muted)">السعر النهائي حسب العداد</div></div>'
++'<b style="font-size:17px;margin-top:18px">طريقة الدفع</b><div class="pay">'+ck+'<span style="flex:1">كاش للكابتن</span>'+I('cash')+'</div>'
++'<div class="slot"></div><div class="slot2"></div>'
++'<div class="ms" style="text-align:center;min-height:24px;font-weight:700;font-size:14px;margin-top:8px;color:var(--brand)"></div>'
++'<button class="cta" data-a="go" style="margin-top:auto;flex:none">تأكيد الطلب</button>');
+
+mk('nS','full','<div class="bgp"></div><div class="hd" style="position:relative">عم ندوّر على كابتن...</div>'
++'<div class="rad"><i></i><i></i><i></i></div>'
++'<div style="text-align:center;font-weight:700;font-size:16px;position:relative">بعتنا طلبك لأقرب الكباتن<div class="tm" style="font-size:22px;font-weight:800;direction:ltr"></div></div>'
++'<div class="cd rt2" style="margin-top:auto;position:relative"><div>'+G+'<span>من: <span class="fr"></span></span></div><div>'+R+'<span>إلى: <span class="to"></span></span></div></div>'
++'<button class="out" data-a="cancel" style="margin-top:14px;position:relative;flex:none">إلغاء الطلب</button>');
+
+var pr=$('#ylPromo');if(pr)$('#nP .slot').appendChild(pr);
+var ex=$('#ylEx');if(ex)$('#nP .slot2').appendChild(ex);
+
 function set(s){if(scr===s)return;scr=s;B.dataset.scr=s;fill();setTimeout(fit,60)}
 function fit(){
   if(!window.map)return;map.invalidateSize({animate:false});
@@ -28,18 +47,28 @@ function fit(){
   document.documentElement.style.setProperty('--ab',ab+'px');
 }
 function fill(){
-  document.querySelectorAll('#nH .fr').forEach(function(e){e.textContent=from()});
+  document.querySelectorAll('.fr').forEach(function(e){e.textContent=from()});
+  document.querySelectorAll('.nw .to').forEach(function(e){e.textContent=to()});
+  var p=window.tripPrice;
+  document.querySelectorAll('.nw .pr').forEach(function(e){e.innerHTML=window.noDestination?'حسب العداد':p>0?mny(p):'عم نحسب السعر'});
   var nav=document.querySelectorAll('#nBar button');
   for(var i=0;i<nav.length;i++)nav[i].classList.toggle('on',nav[i].dataset.a==(scr=='me'?'t-me':'t-home'));
+  var m=$('#msg');var ms=$('#nP .ms');if(ms)ms.textContent=m?m.textContent:'';
 }
 
 setInterval(function(){
   var d=!!window.destLatLng||window.noDestination===true;
-  if(window.activeRide===true)return set('');
+  if(window.activeRide===true){
+    var o=window.ylRideData;
+    if(o&&o.status=='pending')return set('find');
+    return set('');
+  }
   if(d)tab='';
   if(B.classList.contains('picking'))return set('');
-  set(d?'':tab=='me'?'me':'home');
+  set(d?step:tab=='me'?'me':'home');
+  if(scr=='pay')fill();
 },200);
+setInterval(function(){if(scr=='find'){var t=$('#ylDriver .yl-tm');var s=$('#nS .tm');if(t&&s)s.textContent=t.textContent||''}},500);
 
 var act={
   menu:function(){click('mb')},
@@ -60,7 +89,10 @@ var act={
   loc:function(){click('fab')},
   dest:function(){if(window.openDest)openDest()},
   work:function(){if(window.ylPlaces)ylPlaces.use('work')},
-  homep:function(){if(window.ylPlaces)ylPlaces.use('home')}
+  homep:function(){if(window.ylPlaces)ylPlaces.use('home')},
+  undo:function(){if(window.setDest)setDest(null);window.noDestination=false;var q=$('#q');if(q)q.value=''},
+  go:function(){click('go')},
+  cancel:function(){click('ylCancel')}
 };
 
 document.addEventListener('click',function(e){var b=e.target.closest('.nw [data-a]');if(b&&act[b.dataset.a])act[b.dataset.a]()});
