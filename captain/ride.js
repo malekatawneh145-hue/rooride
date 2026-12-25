@@ -158,6 +158,7 @@ window.rideHome = async function (sb, driver) {
     walAt = 0;
     if (online && !curTrip) goOnline();
     if (!curTrip || capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
+    if (curTrip && !line) { routed = null; shown = null; }
   });
   keepAwake();
   var bgGate = false;
@@ -422,7 +423,7 @@ window.rideHome = async function (sb, driver) {
       pts = j.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
       km = j.routes[0].distance / 1000;
       min = Math.ceil(j.routes[0].duration / 60);
-    } catch (e) {}
+    } catch (e) { setTimeout(function () { if (routed === key) routed = null; }, 25000); }
     if (routed !== key) return;
     map.remove(line);
     line = map.line(pts);

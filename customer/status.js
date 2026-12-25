@@ -87,7 +87,7 @@
    var dc=el('div','yl-dc'),n=el('div','n');
    var nm=el('b',null,x.name);
    if(x.rating!=null){var rt=el('small',null,' ⭐ '+x.rating);rt.style.cssText='color:#C98F00;font-weight:800';nm.appendChild(rt);}
-   n.append(nm,el('span',null,(x.car||'').trim()||'-'),el('span',null,SUB[x.status]||''));
+   n.append(nm,el('span',null,(x.car||'').replace(/[\s-]+$/,'').trim()||'-'),el('span',null,SUB[x.status]||''));
    var av=el('div','yl-av');av.innerHTML=ylIco('user',28);dc.append(av,n);card.appendChild(dc);
    var ph=String(x.phone||'').replace(/\D/g,'');
    if(ph){var a=el('div','yl-acts');

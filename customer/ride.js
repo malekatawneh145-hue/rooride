@@ -15,7 +15,7 @@ window.FARE=null;var FARE=null; function estMin(km){km=Math.max(km,0);return Mat
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);
  var last='',line=null;
  setInterval(function(){
-  var a=window.pickupLatLng,b=window.destLatLng;if(!a||!b){if(line){map.removeLayer(line);line=null}if(last){last="";info.textContent=""}return;}
+  var a=window.pickupLatLng,b=window.destLatLng;if(!a||!b||window.activeRide){if(line){map.removeLayer(line);line=null}if(last){last="";info.textContent=""}return;}
   var key=String(a)+'|'+String(b);if(key===last)return;last=key;
   if(line){map.removeLayer(line);line=null}
   info.textContent='جاري حساب السعر...';
