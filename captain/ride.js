@@ -481,6 +481,15 @@ window.rideHome = async function (sb, driver) {
     p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
     add(top, 'b', (t.name || 'زبون'), 'rh');
+    // طوارئ: زر صغير برأس اللوحة، ثابت فوق مش تحت
+    var sosBtn = add(top, 'button', '🚨');
+    sosBtn.style.cssText = 'min-width:44px;min-height:44px;background:transparent;border:1.5px solid #d92d20;color:#d92d20;border-radius:10px;font-size:18px;margin-right:auto;cursor:pointer';
+    sosBtn.title = 'طوارئ';
+    sosBtn.onclick = async function () {
+      if (!(await ylAsk('بدك تتصل بالطوارئ (112) وتبعت تنبيه للإدارة مع موقعك؟'))) return;
+      sb.rpc('report_sos_captain', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }).then(function () {}, function () {});
+      location.href = 'tel:112';
+    };
     var links = add(top, 'div', '', 'rrow');
     var started = t.status === 'started';
     var phone = String(t.phone || '').replace(/\D/g, '');
@@ -609,14 +618,6 @@ window.rideHome = async function (sb, driver) {
       cx.style.cssText = 'width:100%;justify-content:center;margin-top:10px;background:transparent;border:1.5px solid var(--line);color:var(--muted)';
       cx.onclick = askCancel;
     }
-    // طوارئ: اتصال بـ 112 + تنبيه فوري للإدارة مع موقع الكابتن
-    var sos = add(p, 'button', '🚨 طوارئ');
-    sos.style.cssText = 'width:100%;justify-content:center;margin-top:10px;background:transparent;border:1.5px solid #d92d20;color:#d92d20';
-    sos.onclick = async function () {
-      if (!(await ylAsk('بدك تتصل بالطوارئ (112) وتبعت تنبيه للإدارة مع موقعك؟'))) return;
-      sb.rpc('report_sos_captain', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }).then(function () {}, function () {});
-      location.href = 'tel:112';
-    };
   }
 
   // تنبيه لما يوصل طلب جديد ما شفناه قبل
