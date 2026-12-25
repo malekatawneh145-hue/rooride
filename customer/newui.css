@@ -59,4 +59,4 @@ html[dir=ltr] .nw{direction:ltr}html[dir=ltr] .nw .li svg:last-child{transform:s
 html[dir=ltr] #nD .hd .s2{left:auto;right:0}html[dir=ltr] #nD .hd .s2 svg{transform:none}html[dir=ltr] #nT .tp{text-align:left}html[dir=ltr] #nT .sos{left:auto;right:14px}
 html.yl-dark .nw .fr2{background:#2A2E34}html.yl-dark .nw .fr2 span small{color:#3DBE7B}html.yl-dark #nTop span.cty{background:#1E2125}html.yl-dark #nT .sos{background:#fff!important;color:#B90718!important}
 @media(max-height:700px){.nw .av{width:60px;height:60px}#nA .av{width:78px;height:78px}#nD .im{width:112px;height:64px}#nD .dr{padding:8px 12px!important}#nT .bt{padding-top:12px}}
-@media(max-width:340px){.nw .ac i{width:42px;height:42px}.nw .ac>*{font-size:11px}#nP .im{width:92px;height:52px}}
+@media(max-width:340px){.nw .ac i{width:42px;height:42px}.nw .ac>*{font-size:11px;max-height:2.7em;overflow:hidden}#nP .im{width:92px;height:52px}}

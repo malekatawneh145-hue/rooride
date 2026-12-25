@@ -54,7 +54,7 @@ function fit(){
   var ab=0;var e=scr=='home'?$('#nH'):scr=='track'?$('#nT .bt'):null;
   if(e)ab=innerHeight-e.getBoundingClientRect().top+4;
   document.documentElement.style.setProperty('--ab',ab+'px');
-  if(scr=='drv'&&cur){var h=$('#nD .cta').getBoundingClientRect().top-($('#nD .ac').getBoundingClientRect().bottom||0)-30;document.documentElement.style.setProperty('--mh',Math.max(110,h)+'px');map.invalidateSize({animate:false});if(cur.drv_lat)map.fitBounds([[+cur.drv_lat,+cur.drv_lng],[+cur.pickup_lat,+cur.pickup_lng]],{padding:[34,34],animate:false})}
+  if(scr=='drv'&&cur){var h=$('#nD .cta').getBoundingClientRect().top-($('#nD .ac').getBoundingClientRect().bottom||0)-30;document.documentElement.style.setProperty('--mh',Math.max(110,h)+'px');map.invalidateSize({animate:false});if(cur.drv_lat)map.fitBounds([[+cur.drv_lat,+cur.drv_lng],[+cur.pickup_lat,+cur.pickup_lng]],{padding:[34,34],maxZoom:16,animate:false})}
 }
 function fill(){
   document.querySelectorAll('.fr').forEach(function(e){e.textContent=from()});
