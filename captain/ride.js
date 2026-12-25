@@ -610,8 +610,10 @@ window.rideHome = async function (sb, driver) {
       cx.onclick = askCancel;
     }
     // طوارئ: اتصال بـ 112 + تنبيه فوري للإدارة مع موقع الكابتن
-    var sos = add(p, 'button', '🚨 طوارئ');
-    sos.style.cssText = 'width:100%;justify-content:center;margin-top:10px;background:transparent;border:1.5px solid #d92d20;color:#d92d20';
+    var sosW = add(p, 'div');
+    sosW.style.cssText = 'position:sticky;bottom:0;z-index:3;background:var(--card);padding-top:6px';
+    var sos = add(sosW, 'button', '🚨 طوارئ');
+    sos.style.cssText = 'width:100%;justify-content:center;margin-top:0;background:transparent;border:1.5px solid #d92d20;color:#d92d20';
     sos.onclick = async function () {
       if (!(await ylAsk('بدك تتصل بالطوارئ (112) وتبعت تنبيه للإدارة مع موقعك؟'))) return;
       sb.rpc('report_sos_captain', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }).then(function () {}, function () {});
