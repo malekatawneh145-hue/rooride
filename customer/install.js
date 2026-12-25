@@ -2,6 +2,7 @@
 (function () {
   var UA = navigator.userAgent, CAP = (document.currentScript && document.currentScript.getAttribute('data-app')) === 'captain';
   var EN = window.ylLang === 'en', LINK = location.origin + location.pathname.replace(/index\.html$/, '');
+  var PLAY = /RooPlay/.test(UA);
   var APK = !!(window.androidBridge || window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()), MINE = +(/RooApp\/(\d+)/.exec(UA) || [])[1] || 0;
   var HOME = navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), HAVE = APK || HOME;
   var IOS = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, AND = /Android/.test(UA);
@@ -81,16 +82,16 @@
     var j = null, fresh = false;
     try { if (APK) j = await apk(); fresh = await rrUpd.newer(); } catch (e) { if (box) sheet('web', T('ما في اتصال', 'No connection'), T('تأكد من النت وجرّب كمان مرة.', 'Check your internet and try again.'), null, [[T('جرّب كمان مرة', 'Try again'), update]]); return; }
     if (!box) return; // سكّرها وهي عم تفحص
-    if (j && j.v > MINE) return sheet('down', T('في نسخة جديدة', 'New version available'), T('نزّلها وثبّتها فوق القديمة، بدون ما تحذفها.', "Install it over the old one, don't delete it."), null, [[T('نزّل النسخة الجديدة', 'Download the new version'), j.url]]);
+    if (!PLAY && j && j.v > MINE) return sheet('down', T('في نسخة جديدة', 'New version available'), T('نزّلها وثبّتها فوق القديمة، بدون ما تحذفها.', "Install it over the old one, don't delete it."), null, [[T('نزّل النسخة الجديدة', 'Download the new version'), j.url]]);
     if (fresh) { sheet('down', T('عم نحدّث...', 'Updating...'), T('بيفتح من جديد لحاله.', 'It reopens by itself.')); try { sessionStorage.setItem('rr_upd_ok', '1'); } catch (e) {} return rrUpd.reload(); }
     sheet('ok', T('عندك آخر نسخة', 'You have the latest version'), T('ما في إشي جديد هلأ.', 'Nothing new right now.'));
   }
-  function open() { if (HAVE) update(); else if (IOS) iphone(); else if (AND) android(); else sheet('web', T('نزّله على موبايلك', 'Install on your phone'), T('افتح هالرابط من الموبايل، ومن القائمة ☰ اضغط "نزّل التطبيق الآن".', 'Open this link on your phone, then tap "Install the app now" in the ☰ menu.'), null, [[COPY[0], copy, 0]].concat(ask ? [[T('أو ثبّته على هالجهاز', 'Or install on this device'), async function () { var a = ask; ask = null; close(); try { await a.prompt(); } catch (e) {} }, 1]] : [])); }
+  function open() { if (PLAY) return update(); if (HAVE) update(); else if (IOS) iphone(); else if (AND) android(); else sheet('web', T('نزّله على موبايلك', 'Install on your phone'), T('افتح هالرابط من الموبايل، ومن القائمة ☰ اضغط "نزّل التطبيق الآن".', 'Open this link on your phone, then tap "Install the app now" in the ☰ menu.'), null, [[COPY[0], copy, 0]].concat(ask ? [[T('أو ثبّته على هالجهاز', 'Or install on this device'), async function () { var a = ask; ask = null; close(); try { await a.prompt(); } catch (e) {} }, 1]] : [])); }
 
   (function hook(n) {
     var list = document.querySelector(CAP ? '#cm nav' : '#mp .ls');
     if (!list || !list.children.length) { if (n < 100) setTimeout(hook, 200, n + 1); return; }
-    var b = document.createElement('button'), t = HAVE ? T('حدّث التطبيق الآن', 'Update the app now') : T('نزّل التطبيق الآن', 'Install the app now'); b.type = 'button'; b.id = 'mInstall';
+    var b = document.createElement('button'), t = PLAY ? T('حدّث التطبيق', 'Update the app') : HAVE ? T('حدّث التطبيق الآن', 'Update the app now') : T('نزّل التطبيق الآن', 'Install the app now'); b.type = 'button'; b.id = 'mInstall';
     if (CAP) { b.className = 'item'; b.innerHTML = '<span class="ic">' + svg(D.down, 21) + '</span><span></span>'; b.lastChild.textContent = t; }
     else { b.className = 'it'; b.innerHTML = '<span class="i">' + svg(D.down, 22) + '</span><span class="t"></span><span class="ch">‹</span>'; b.children[1].textContent = t; }
     b.onclick = open; list.appendChild(b);
