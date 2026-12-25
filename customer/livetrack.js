@@ -3,6 +3,7 @@
   var line = null, following = true, destLL = null, lastFetch = 0, fetchKey = '';
   var MIN_REROUTE_M = 150, MIN_REROUTE_MS = 20000;
   var recenterBtn = null;
+  var prevStep = window.ylRideStep;
 
   function dist(a, b) {
     if (!a || !b) return 9e9;
@@ -62,7 +63,7 @@
     document.body.appendChild(recenterBtn);
   }
 
-  function onUserDrag() {
+  function onUserInteract() {
     if (!following) return;
     following = false;
     ensureRecenter();
@@ -73,10 +74,17 @@
   function bindDrag() {
     if (dragBound || !window.map) return;
     dragBound = true;
-    map.on('dragstart', onUserDrag);
+    map.on('dragstart', onUserInteract);
+    map.on('zoomstart', function () {
+      if (map._userZoom) onUserInteract();
+    });
+    map.getContainer().addEventListener('touchstart', function () { map._userZoom = true; }, { passive: true });
+    map.getContainer().addEventListener('touchend', function () { setTimeout(function () { map._userZoom = false; }, 300); }, { passive: true });
+    map.getContainer().addEventListener('wheel', function () { map._userZoom = true; setTimeout(function () { map._userZoom = false; }, 300); }, { passive: true });
   }
 
   window.ylRideStep = function (x, prev) {
+    if (prevStep) try { prevStep(x, prev); } catch (e) {}
     if (!window.map || !window.L) return;
     bindDrag();
     var s = x.status;
@@ -95,11 +103,17 @@
 
     var goalLat = s === 'started' ? +x.dest_lat : +x.pickup_lat;
     var goalLng = s === 'started' ? +x.dest_lng : +x.pickup_lng;
-    if (goalLat && goalLng) {
+
+    if (s === 'started' && (!goalLat || !goalLng)) {
+      clearLine(); destLL = null; fetchKey = '';
+    } else if (goalLat && goalLng) {
       var gLL = [goalLat, goalLng];
       if (!destLL || dist(destLL, gLL) > 50) {
         destLL = gLL;
         fetchKey = '';
+        clearLine();
+        drawOSRM(carLL, destLL);
+        return;
       }
     }
 
@@ -111,8 +125,10 @@
     if (following) {
       var sh = document.getElementById('sheet'), shH = sh ? sh.offsetHeight : 200;
       var top = document.getElementById('top'), topH = top ? top.offsetHeight : 56;
-      var padBot = Math.min(shH + 20, innerHeight - topH - 150);
-      map.setView(carLL, Math.max(map.getZoom(), 15), { animate: true, duration: 1 });
+      var visH = innerHeight - topH - shH;
+      var centerY = topH + visH / 2;
+      var offsetLat = (centerY - innerHeight / 2) * (0.0001);
+      map.setView([carLat - offsetLat, carLng], map.getZoom(), { animate: true, duration: 1 });
     }
   };
 })();
