@@ -114,6 +114,14 @@
     + '<label class="yl-fl">رقم الموبايل<input id="pfP" type="tel" inputmode="tel" dir="ltr" placeholder="07XXXXXXXX"></label>'
     + '<label class="yl-fl">الإيميل<input id="pfE" disabled dir="ltr"></label>'
     + '<div class="yl-er" id="pfErr"></div><button type="button" class="yl-bt" id="pfSave">حفظ</button>'
+    + '<div id="pfVfy" style="display:none;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)"><b style="font:800 16px Cairo,sans-serif">أكّد رقمك</b>'
+    + '<p style="font-size:14px;color:#5B606A;margin:6px 0 12px">أكّد رقمك عن طريق واتساب لحماية حسابك</p>'
+    + '<label class="yl-fl">رقم الموبايل<input id="vfP" type="tel" inputmode="tel" dir="ltr" placeholder="07XXXXXXXX"></label>'
+    + '<div class="yl-er" id="vfErr"></div><button type="button" class="yl-bt" id="vfSend">ابعتلي رمز على واتساب</button>'
+    + '<div id="vfOtp" style="display:none"><label class="yl-fl">الرمز<input id="vfCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr"></label>'
+    + '<button type="button" class="yl-bt" id="vfCheck">تأكيد</button>'
+    + '<button type="button" id="vfResend" class="yl-bt" style="background:transparent;color:var(--brand);border:1px solid var(--brand)" disabled>إعادة إرسال (<span id="vfCd">60</span>)</button></div>'
+    + '<div id="vfDone" style="display:none;text-align:center;color:#080;font:700 15px Cairo,sans-serif;padding:12px 0">رقمك مؤكد ✓</div></div>'
     + '<div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line)"><b style="font:800 16px Cairo,sans-serif">تغيير كلمة السر</b>'
     + '<label class="yl-fl">كلمة السر القديمة<input id="pfPwOld" type="password" autocomplete="current-password" dir="ltr"></label>'
     + '<label class="yl-fl">كلمة السر الجديدة (8 أحرف على الأقل)<input id="pfPwNew" type="password" autocomplete="new-password" dir="ltr"></label>'
@@ -129,7 +137,70 @@
     pf.body.querySelector('#pfErr').textContent = '';
     pf.open();
     sb.rpc('my_phone_locked').then(function (r) { var i = pf.body.querySelector('#pfP'); i.disabled = !!r.data; i.title = r.data ? 'رقمك مربوط برحلاتك وما بيتغيّر. لتغييره احكي مع الدعم' : ''; var e = pf.body.querySelector('#pfErr'); if (r.data && !e.textContent) e.textContent = 'رقم الموبايل ما بيتغيّر بعد أول رحلة. لتغييره احكي مع الدعم'; });
+    // أكّد رقمك: ظهّر القسم بس إذا السيرفر قال ممكن
+    var vfBox = pf.body.querySelector('#pfVfy');
+    vfBox.style.display = 'none';
+    var u = window._ylUser;
+    if (u && u.phone_confirmed_at) { vfBox.style.display = ''; pf.body.querySelector('#vfDone').style.display = ''; pf.body.querySelector('#vfSend').style.display = 'none'; pf.body.querySelector('#vfP').parentNode.style.display = 'none'; return; }
+    sb.rpc('phone_verify_available').then(function (r) {
+      if (!r.data) return;
+      vfBox.style.display = '';
+      pf.body.querySelector('#vfP').value = m.phone || '';
+    });
   }
+  // === أكّد رقمك: إرسال OTP وتأكيد ===
+  var vfTimer;
+  pf.body.querySelector('#vfSend').onclick = async function () {
+    var raw = pf.body.querySelector('#vfP').value;
+    var norm = window.normJoPhone ? normJoPhone(raw) : null;
+    var er = pf.body.querySelector('#vfErr');
+    if (!norm) { er.textContent = 'اكتب رقم أردني صحيح مثل 0791234567'; return; }
+    var intl = '+962' + norm.slice(1);
+    this.disabled = true; er.textContent = '';
+    try {
+      var r = await sb.auth.updateUser({ phone: intl });
+      if (r.error) throw r.error;
+      pf.body.querySelector('#vfOtp').style.display = '';
+      this.style.display = 'none';
+      pf.body.querySelector('#vfP').parentNode.style.display = 'none';
+      // عداد إعادة الإرسال
+      var left = 60, resend = pf.body.querySelector('#vfResend'), cdEl = pf.body.querySelector('#vfCd');
+      resend.disabled = true; resend.innerHTML = 'إعادة إرسال (<span id="vfCd">60</span>)'; cdEl = pf.body.querySelector('#vfCd');
+      if (vfTimer) clearInterval(vfTimer);
+      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); resend.disabled = false; resend.textContent = 'إعادة إرسال الرمز'; return; } cdEl.textContent = left; }, 1000);
+    } catch (e) { er.textContent = 'ما قدرنا نبعت الرمز، جرّب بعدين'; }
+    this.disabled = false;
+  };
+  pf.body.querySelector('#vfCheck').onclick = async function () {
+    var code = pf.body.querySelector('#vfCode').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+    var er = pf.body.querySelector('#vfErr');
+    if (!code || code.length < 6) { er.textContent = 'اكتب الرمز المكوّن من 6 أرقام'; return; }
+    this.disabled = true; er.textContent = '';
+    var ph = '+962' + normJoPhone(pf.body.querySelector('#vfP').value).slice(1);
+    try {
+      var r = await sb.auth.verifyOtp({ phone: ph, token: code, type: 'phone_change' });
+      if (r.error) throw r.error;
+      if (vfTimer) clearInterval(vfTimer);
+      pf.body.querySelector('#vfOtp').style.display = 'none';
+      pf.body.querySelector('#vfDone').style.display = '';
+      if (window.toast) toast('رقمك مؤكد');
+    } catch (e) { er.textContent = 'الرمز غلط أو انتهت مدته'; }
+    this.disabled = false;
+  };
+  pf.body.querySelector('#vfResend').onclick = async function () {
+    if (this.disabled) return;
+    var ph = '+962' + normJoPhone(pf.body.querySelector('#vfP').value).slice(1);
+    this.disabled = true;
+    try {
+      var r = await sb.auth.updateUser({ phone: ph });
+      if (r.error) throw r.error;
+      var left = 60, cdEl; this.innerHTML = 'إعادة إرسال (<span id="vfCd">60</span>)'; cdEl = pf.body.querySelector('#vfCd');
+      if (vfTimer) clearInterval(vfTimer);
+      var self = this;
+      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); self.disabled = false; self.textContent = 'إعادة إرسال الرمز'; return; } cdEl.textContent = left; }, 1000);
+      pf.body.querySelector('#vfErr').textContent = 'بعتنالك رمز جديد'; pf.body.querySelector('#vfErr').style.color = '#080';
+    } catch (e) { pf.body.querySelector('#vfErr').textContent = 'ما قدرنا نبعت الرمز'; this.disabled = false; }
+  };
   pf.body.querySelector('#pfPwSave').onclick = async function () {
     var er = pf.body.querySelector('#pfPwErr'); er.textContent = '';
     var oldP = pf.body.querySelector('#pfPwOld').value, newP = pf.body.querySelector('#pfPwNew').value, newP2 = pf.body.querySelector('#pfPwNew2').value;
