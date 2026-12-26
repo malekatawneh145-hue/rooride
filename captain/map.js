@@ -14,7 +14,7 @@ window.capMap = function (box, load) {
       var el = document.createElement('div'); el.style.cssText = 'width:' + w + 'px;height:' + h + 'px'; el.innerHTML = html;
       return put({ t: 'mark', ll: ll, el: el, w: w, h: h, ax: ax, ay: ay, setLatLng: function (n) { this.ll = n; if (this.on) this.on.move(n); } });
     },
-    line: function (pts) { return put({ t: 'line', pts: pts }); },
+    line: function (pts) { return put({ t: 'line', pts: pts, set: function (n) { this.pts = n; if (this.on && this.on.set) this.on.set(n); } }); },
     // دواير: [lat, lng, نصف القطر بالمتر, الشفافية]
     circles: function (list) { return put({ t: 'circles', list: list }); },
     remove: function (x) { if (!x) return; items = items.filter(function (i) { return i !== x; }); if (x.on) x.on.off(); x.on = null; },
@@ -49,7 +49,7 @@ window.capMap = function (box, load) {
       var id = 'yl' + (++n), dead = false;
       function go() { if (dead) return; m.addSource(id, { type: 'geojson', data: data }); m.addLayer({ id: id, type: type, source: id, paint: paint, layout: type === 'line' ? { 'line-cap': 'round', 'line-join': 'round' } : {} }); }
       if (ready) go(); else wait.push(go);
-      return { off: function () { dead = true; if (m.getLayer(id)) { m.removeLayer(id); m.removeSource(id); } } };
+      return { set: function (p) { data = { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p.map(P) } }; var s = m.getSource(id); if (s) s.setData(data); }, off: function () { dead = true; if (m.getLayer(id)) { m.removeLayer(id); m.removeSource(id); } } };
     }
     m.on('rotate', function (e) { rot.forEach(function (f) { f(!!e.originalEvent); }); });
     m.on('dragstart', function () { rot.forEach(function (f) { f(true); }); });
@@ -72,7 +72,7 @@ window.capMap = function (box, load) {
           return { type: 'Feature', properties: { o: c[3] }, geometry: { type: 'Polygon', coordinates: [r] } };
         }) }, 'fill', { 'fill-color': '#087443', 'fill-opacity': ['get', 'o'] });
       },
-      resize: function () { m.resize(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
+      resize: function () { m.resize(); m.redraw(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
       cam: function (ll, z, b, dy) { m.easeTo({ center: P(ll), zoom: z - 1, bearing: b, offset: [0, dy], duration: 0 }); },
       ease: function (o) { var q = { duration: 300 }; if (o.bearing != null) q.bearing = o.bearing; if (o.center) q.center = P(o.center); m.easeTo(q); }
     });
@@ -89,7 +89,7 @@ window.capMap = function (box, load) {
       at: function (ll, z) { m.setView(ll, z); },
       fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
-      line: function (x) { return l(L.polyline(x.pts, { color: '#1565F5', weight: 6 })); },
+      line: function (x) { var k = L.polyline(x.pts, { color: '#1565F5', weight: 6 }), o = l(k); o.set = function (p) { k.setLatLngs(p); }; return o; },
       circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#E50920', fillOpacity: c[3], interactive: false }); }))); },
       resize: function () { m.invalidateSize(); }, zoom: function () { return m.getZoom(); },
       cam: function (ll, z, b, dy) { z = Math.round(z); var c = m.project(ll, z); c.y -= dy; m.setView(m.unproject(c, z), z, { animate: false }); }

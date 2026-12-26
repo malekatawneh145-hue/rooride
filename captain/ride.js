@@ -158,7 +158,7 @@ window.rideHome = async function (sb, driver) {
     walAt = 0;
     if (online && !curTrip) goOnline();
     if (!curTrip || capPosAge() < 15000) sendLoc(0); else capFresh(8000).then(function (ok) { if (ok) sendLoc(0); });
-    if (curTrip && !line) { routed = null; shown = null; }
+    if (curTrip && !linePts) { routed = null; shown = null; }
   });
   keepAwake();
   var bgGate = false;
@@ -189,11 +189,12 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.99' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=6.01' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
   map = capMap(q('rmapc'), load);
+  if (window.ResizeObserver) new ResizeObserver(function () { if (map) map.resize(); }).observe(q('rmap'));
   setTimeout(function () { capLeaflet(load).catch(function () {}); }, 6000);
   // تنبيه قبل ما تنتهي الرخصة أو أوراق السيارة (مرة باليوم)
   sb.rpc('my_car').then(function (r) {
@@ -277,17 +278,58 @@ window.rideHome = async function (sb, driver) {
       if (!l2) continue;
       var u = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l2)), h = (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360, d = Math.hypot(ax + u * dx, ay + u * dy);
       if (d >= bd || (dirNow != null && Math.abs(((h - dirNow) % 360 + 540) % 360 - 180) > 50)) continue; // شارع ثاني أو ماشي بالعكس
-      bd = d; best = { ll: [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])], dir: h };
+      bd = d; best = { ll: [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])], dir: h, i: i };
     }
     return best;
   }
+  // بين موقعين: السيارة بتلف مع الشارع بدل ما تقص الزاوية (عرض بس)
+  var path2 = null, idx2 = null;
+  function along(ps, a) {
+    var L = [0]; for (var i = 1; i < ps.length; i++) L.push(L[i - 1] + kmTo(ps[i - 1], ps[i]));
+    var w = L[L.length - 1] * a; for (i = 1; i < ps.length - 1 && L[i] < w; i++);
+    var u = Math.min(1, Math.max(0, (w - L[i - 1]) / ((L[i] - L[i - 1]) || 1)));
+    return [ps[i - 1][0] + (ps[i][0] - ps[i - 1][0]) * u, ps[i - 1][1] + (ps[i][1] - ps[i - 1][1]) * u];
+  }
   var lineDir = null;
+  // أثر السيارة: خط بينرسم وراها من مكانها (عرض بس). فراغ بالموقع بيبلّش خط جديد بدل خط مستقيم
+  // محفوظ بالموبايل، لو تسكّر التطبيق وانفتح بيرجع
+  var trs = [], trK = null, trP = null, trS = 0;
+  function trail(p) {
+    var k = curTrip ? (curTrip.trip_id || curTrip) + (curSt === 'started' ? 's' : 'c') : null;
+    if (k !== trK) {
+      trs.forEach(function (t) { map.remove(t.l); }); trs = []; trP = null;
+      try {
+        if (!k) localStorage.removeItem('rr_cap_trail');
+        else { var o = JSON.parse(localStorage.getItem('rr_cap_trail') || 'null'); if (o && o.k === k) o.s.forEach(function (q) { trs.push({ pts: q, l: q.length > 1 ? map.line(q) : null }); trP = q[q.length - 1]; }); }
+      } catch (e) {}
+      trK = k;
+    }
+    if (!k) return;
+    var d = trP ? kmTo(trP, p) * 1000 : 0, t = trs[trs.length - 1];
+    if (!t || d > 60) trs.push(t = { pts: [p], l: null });
+    else if (d < 5) return;
+    else {
+      t.pts.push(p); if (t.pts.length > 1200) t.pts = t.pts.filter(function (x, n) { return n % 2 === 0 || n > 1190; });
+      if (t.l) t.l.set(t.pts); else t.l = map.line(t.pts);
+    }
+    trP = p;
+    if (Date.now() - trS > 5000) saveTrail();
+  }
+  function saveTrail() {
+    if (!trK || !trs.length) return; trS = Date.now();
+    try { localStorage.setItem('rr_cap_trail', JSON.stringify({ k: trK, s: trs.map(function (t) { return t.pts.map(function (x) { return [+x[0].toFixed(5), +x[1].toFixed(5)]; }); }) })); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) saveTrail(); });
+  window.addEventListener('pagehide', saveTrail);
   function moveCar(p) {
     var now = Date.now(), v = Math.max(0, +p.coords.speed || 0) * 3.6, s = onLine(me);
     lineDir = s ? s.dir : null; to2 = s ? s.ll : me;
     wantZ = v < 25 ? 17.5 : v > 90 ? 15.8 : 17.5 - (v - 25) / 65 * 1.7;
-    from2 = shown2 || to2; dur2 = Math.min(1500, Math.max(250, now - fixAt)); fixAt = now; t2 = now;
-    if (document.hidden || kmTo(from2, to2) > 0.2) { from2 = to2; dur2 = 1; }
+    var i0 = idx2; idx2 = s ? s.i : null;
+    from2 = shown2 || to2; path2 = [from2].concat(s && i0 != null && s.i > i0 && s.i - i0 < 40 ? linePts.slice(i0, s.i) : [], [to2]); dur2 = Math.min(1500, Math.max(250, now - fixAt)); fixAt = now; t2 = now;
+    if (kmTo(from2, to2) > 0.15) path2 = null;
+    else if (document.hidden && path2) { for (var n = 1; n <= 10; n++) trail(along(path2, n / 10)); shown2 = to2; }
+    if (document.hidden || !path2) { from2 = to2; path2 = null; dur2 = 1; }
     glide();
   }
   function glide() { if (!raf2 && curTrip && !document.hidden) { last2 = 0; raf2 = requestAnimationFrame(step2); } }
@@ -296,7 +338,7 @@ window.rideHome = async function (sb, driver) {
     if (last2 && ts - last2 < 30) { raf2 = requestAnimationFrame(step2); return; } // 30 صورة بالثانية بتكفي
     var dt = last2 ? Math.min(200, ts - last2) : 33; last2 = ts;
     var a = to2 ? Math.min(1, (Date.now() - t2) / dur2) : 1, e = to2 || me, f = from2 || e;
-    shown2 = [f[0] + (e[0] - f[0]) * a, f[1] + (e[1] - f[1]) * a]; meMark.setLatLng(shown2);
+    shown2 = path2 && to2 ? along(path2, a) : [f[0] + (e[0] - f[0]) * a, f[1] + (e[1] - f[1]) * a]; meMark.setLatLng(shown2); trail(shown2);
     var d = lineDir != null ? lineDir : dirNow, more = a < 1;
     if (near && !map.held()) {
       var tb = headUp && map.canRotate && d != null ? d : 0, k = 1 - Math.exp(-dt / 350); if (camB == null) { camB = map.bearing(); camZ = map.zoom() || wantZ; }
@@ -312,7 +354,7 @@ window.rideHome = async function (sb, driver) {
   var navOn = false;
   setInterval(function () {
     if (curTrip) { if (!navOn) { navOn = true; if (!linePts) overview(); } return; }
-    if (!navOn) return; navOn = false; fitKey = null; goNear(false); setFollow(false); lineDir = to2 = null; if (me) { shown2 = me; if (meMark) meMark.setLatLng(me); }
+    if (!navOn) return; navOn = false; trail(null); path2 = idx2 = null; fitKey = null; goNear(false); setFollow(false); lineDir = to2 = null; if (me) { shown2 = me; if (meMark) meMark.setLatLng(me); }
     map.ease({ bearing: 0 }); paintDir(false);
   }, 1000);
   // بوصلة الموبايل: وهو نايم من alpha، وهو واقف بالحامل من الجهة اللي ورا الشاشة (معادلة W3C)
@@ -426,7 +468,7 @@ window.rideHome = async function (sb, driver) {
     } catch (e) { setTimeout(function () { if (routed === key) routed = null; }, 25000); }
     if (routed !== key) return;
     map.remove(line);
-    line = map.line(pts);
+    line = null; // الخط ورا السيارة بس (trail)
     linePts = pts;
     // الطريق كامل مرة وحدة لكل وجهة أو حالة. إعادة الرسم (مثلاً رجع النت) ما بتحرّك الخريطة
     if (fitKey !== key + curSt) { fitKey = key + curSt; map.fit(pts); overview(); }
@@ -441,8 +483,7 @@ window.rideHome = async function (sb, driver) {
     if (o.for_other || o.booked_by) bits.push('طالبها لشخص ثاني' + (o.booked_by ? ' (' + o.booked_by + ')' : ''));
     if (+o.passengers > 1) bits.push(o.passengers + ' ركاب');
     if (+o.bags > 0) bits.push(o.bags + (o.bags > 1 ? ' شنط' : ' شنطة'));
-    var c = o.cust || {};
-    bits.push(+c.trips ? 'الزبون: ' + c.trips + ' رحلة' + (c.rating != null ? ' · ⭐\u00A0' + c.rating : '') : 'زبون جديد');
+    if (!(o.cust && +o.cust.trips)) bits.push('زبون جديد');
     return bits.join(' · ');
   }
   function addExtras(parent, o) {
@@ -480,7 +521,8 @@ window.rideHome = async function (sb, driver) {
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
-    add(top, 'b', (t.name || 'زبون'), 'rh');
+    var hdr = add(top, 'b', (t.name || 'زبون'), 'rh');
+    if (t.cust && t.cust.rating != null) { var rs = document.createElement('span'); rs.textContent = ' ⭐\u00A0' + t.cust.rating; rs.style.cssText = 'font-size:13px;font-weight:400;opacity:.7'; hdr.appendChild(rs); }
     var sosBtn = add(top, 'button', '🚨 طوارئ');
     sosBtn.style.cssText = 'min-width:44px;min-height:44px;background:transparent;border:1.5px solid #d92d20;color:#d92d20;border-radius:10px;font-size:14px;font-weight:700;margin-right:auto;margin-left:12px;cursor:pointer;font-family:Cairo,sans-serif';
     sosBtn.setAttribute('aria-label', 'طوارئ');
