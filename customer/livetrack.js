@@ -88,7 +88,7 @@
   }
 
   // خلصت الرحلة: شيل الدبوس والطريق المحفوظ
-  window.ylTripEnd = function () { clearLine(); destLL = null; fetchKey = ''; window.ylPlan = null; if (window.ylGoalM) { map.removeLayer(ylGoalM); window.ylGoalM = null; } if (window._ylPickM && window.map) { try { window._ylPickM.addTo(window.map); } catch (e) {} } };
+  window.ylTripEnd = function () { clearLine(); destLL = null; fetchKey = ''; window.ylPlan = null; if (window.ylGoalM) { map.removeLayer(ylGoalM); window.ylGoalM = null; } document.body.classList.remove('has-goal'); };
   window.ylRideStep = function (x, prev) {
     if (prevStep) try { prevStep(x, prev); } catch (e) {}
     if (!window.map || !window.L) return;
@@ -97,7 +97,7 @@
 
     if (s === 'finished' || s === 'cancelled') {
       clearLine(); following = true; destLL = null; fetchKey = ''; window.ylPlan = null; if (window.ylGoalM) { map.removeLayer(ylGoalM); window.ylGoalM = null; }
-      if (window._ylPickM && window.map) { try { window._ylPickM.addTo(window.map); } catch (e) {} }
+      document.body.classList.remove('has-goal');
       if (recenterBtn) recenterBtn.style.display = 'none';
       return;
     }
@@ -112,12 +112,12 @@
     var goalLng = s === 'started' ? +x.dest_lng : +x.pickup_lng;
 
     if (s === 'started' && (!goalLat || !goalLng)) {
-      clearLine(); destLL = null; fetchKey = ''; window.ylPlan = null; if (window.ylGoalM) { map.removeLayer(ylGoalM); window.ylGoalM = null; }
+      clearLine(); destLL = null; fetchKey = ''; window.ylPlan = null; if (window.ylGoalM) { map.removeLayer(ylGoalM); window.ylGoalM = null; document.body.classList.remove('has-goal'); }
     } else if (goalLat && goalLng) {
       var gLL = [goalLat, goalLng];
       if (!destLL || dist(destLL, gLL) > 50) {
         destLL = gLL; if (window.ylGoalM) map.removeLayer(ylGoalM); window.ylGoalM = L.marker(gLL, { interactive: false, icon: L.divIcon({ className: '', iconSize: [30, 40], iconAnchor: [15, 38], html: '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="' + (s === 'started' ? '#E50920' : '#087443') + '" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>' }) }).addTo(map);
-        if (s !== 'started' && window._ylPickM) { try { map.removeLayer(window._ylPickM); } catch (e) {} }
+        document.body.classList.add('has-goal');
         fetchKey = '';
         clearLine();
         drawOSRM(carLL, destLL);
