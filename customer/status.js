@@ -170,17 +170,15 @@
  }
  function showCar(x){
   var on=x.drv_lat!=null&&x.drv_lng!=null&&window.map;
-  if(!x.status&&window.ylTrail)ylTrail(null);
   if(!on){if(carMark){cancelAnimationFrame(carMark._a);map.removeLayer(carMark);carMark=null}return}
-  var ll=[+x.drv_lat,+x.drv_lng],tk=(x.trip_id||x.order_id)+(x.status==='started'?'s':'c');
-  if(carMark&&!(window.ylRoad&&ylRoad([carMark.getLatLng().lat,carMark.getLatLng().lng],ll)))ylCarTurn(carMark,ll);
+  var ll=[+x.drv_lat,+x.drv_lng];
+  if(carMark)ylCarTurn(carMark,ll);
   if(carMark){ // حركة ناعمة بين الموقعين بدل القفزة
    var f=carMark.getLatLng(),t0=performance.now(),dur=1200;
-   var far=map.distance(f,ll)>150; // انقطاع بالموقع: بلا خط بين المكانين
-   if(Math.abs(f.lat-ll[0])+Math.abs(f.lng-ll[1])>0.02||document.hidden){cancelAnimationFrame(carMark._a);var H=!far&&window.ylRoad?ylRoad([f.lat,f.lng],ll):null;if(H&&window.ylTrail)for(var n=1;n<=10;n++){var hp=H(n/10);ylTrail({lat:hp[0],lng:hp[1]},tk)}carMark.setLatLng(ll);if(window.ylTrail)ylTrail({lat:ll[0],lng:ll[1]},tk)}
-   else{var mk=carMark,W=window.ylRoad?ylRoad([f.lat,f.lng],ll):null;cancelAnimationFrame(mk._a);(function step(now){if(carMark!==mk)return;var k=Math.min(1,(now-t0)/dur);if(W)ylCarHead(mk,W(Math.max(0,k-.04)),W(Math.max(.04,k)),ll);mk.setLatLng(W?W(k):[f.lat+(ll[0]-f.lat)*k,f.lng+(ll[1]-f.lng)*k]);if(window.ylTrail&&(!far||k===1))ylTrail(mk.getLatLng(),tk);if(k<1)mk._a=requestAnimationFrame(step)})(t0)}
+   if(Math.abs(f.lat-ll[0])+Math.abs(f.lng-ll[1])>0.02||document.hidden)carMark.setLatLng(ll);
+   else{var mk=carMark;cancelAnimationFrame(mk._a);(function step(now){if(carMark!==mk)return;var k=Math.min(1,(now-t0)/dur);mk.setLatLng([f.lat+(ll[0]-f.lat)*k,f.lng+(ll[1]-f.lng)*k]);if(k<1)mk._a=requestAnimationFrame(step)})(t0)}
   }
-  else{carMark=L.marker(ll,{icon:carIcon(),interactive:false}).addTo(map);if(window.ylTrail)ylTrail({lat:ll[0],lng:ll[1]},tk);
+  else{carMark=L.marker(ll,{icon:carIcon(),interactive:false}).addTo(map);
    var b=[ll];if(window.pickupLatLng)b.push(window.pickupLatLng);else if(x.pickup_lat!=null&&x.pickup_lng!=null)b.push([+x.pickup_lat,+x.pickup_lng]);
    if(b.length>1)map.fitBounds(b,{paddingTopLeft:[60,100],paddingBottomRight:[60,Math.min(290,innerHeight*.4)],maxZoom:16});}
  }

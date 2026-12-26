@@ -229,8 +229,8 @@
     var em = (window._ylUser && window._ylUser.email) || pf.body.querySelector('#pfE').value;
     var btn = this; btn.disabled = true; btn.textContent = 'عم يتغيّر…';
     try {
-      var chk = await sb.auth.signInWithPassword({ email: em, password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
-      if (chk.error) throw new Error((window.ylCaptchaErr && ylCaptchaErr(chk.error.message)) ? 'captcha_fail' : 'old_wrong');
+      var chk = await sb.auth.signInWithPassword({ email: em, password: oldP });
+      if (chk.error) throw new Error('old_wrong');
       var up = await sb.auth.updateUser({ password: newP });
       if (up.error && /reauthenticat|nonce/i.test(up.error.message || '')) {
         await sb.auth.reauthenticate();
@@ -242,7 +242,7 @@
       pf.body.querySelector('#pfPwOld').value = pf.body.querySelector('#pfPwNew').value = pf.body.querySelector('#pfPwNew2').value = '';
       if (window.toast) toast('تم تغيير كلمة السر');
     } catch (e) {
-      er.textContent = e.message === 'captcha_fail' ? 'ما قدرنا نتحقق إنك مش روبوت، جرّب كمان مرة' : e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : 'ما قدرنا نغيّر كلمة السر، جرّب كمان مرة';
+      er.textContent = e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : 'ما قدرنا نغيّر كلمة السر، جرّب كمان مرة';
     } finally { btn.disabled = false; btn.textContent = 'تغيير كلمة السر'; }
   };
   pf.body.querySelector('#pfSave').onclick = async function () {
