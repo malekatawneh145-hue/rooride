@@ -177,55 +177,9 @@ async function sosCheck() {
       for (var i = 0; i < 6; i++) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = i % 2 ? 660 : 990; o.connect(g); g.connect(ac.destination); g.gain.value = 0.25; o.start(ac.currentTime + i * 0.3); o.stop(ac.currentTime + i * 0.3 + 0.25); }
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
-    try { navigator.serviceWorker.ready.then(function (reg) { reg.showNotification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos-' + r.data.last, renotify: true, dir: 'rtl', lang: 'ar', vibrate: [400, 150, 400, 150, 400], data: { url: 'admin.html' } }); }); } catch (e) {}
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos' }); } catch (e) {}
   }
 }
-
-// Web Push للطوارئ: بيوصل الإشعار حتى لو اللوحة مسكّرة
-var sosPushStatus = 'unknown';
-function un64(s) { var b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), r = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) r[i] = b.charCodeAt(i); return r; }
-async function sosPushCheck() {
-  if (!('serviceWorker' in navigator && 'PushManager' in window)) { sosPushStatus = 'unsupported'; return; }
-  try {
-    var reg = await navigator.serviceWorker.ready;
-    var sub = await reg.pushManager.getSubscription();
-    sosPushStatus = sub ? 'on' : 'off';
-  } catch (e) { sosPushStatus = 'off'; }
-}
-async function sosPushSubscribe() {
-  try {
-    if (Notification.permission === 'default') await Notification.requestPermission();
-    if (Notification.permission !== 'granted') { alert('لازم تسمح بالإشعارات من المتصفح'); return false; }
-    var c = await sb.from('app_config').select('value').eq('key', 'push_public_key').maybeSingle();
-    if (!c.data || !c.data.value) { alert('مفتاح الإشعارات مش مضبوط'); return false; }
-    var key = un64(c.data.value);
-    var reg = await navigator.serviceWorker.ready;
-    var sub = await reg.pushManager.getSubscription();
-    if (sub) { var old = sub.options && sub.options.applicationServerKey; if (old && new Uint8Array(old).length !== key.length) { await sub.unsubscribe(); sub = null; } }
-    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    var j = sub.toJSON();
-    var chk = await sb.rpc('push_save_admin_check', { p_app: 'admin' });
-    if (chk.error) throw chk.error;
-    var r = await sb.rpc('push_save', { p_app: 'admin', p_kind: 'web', p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh || null, p_auth: j.keys.auth || null, p_duty: true });
-    if (r.error) throw r.error;
-    sosPushStatus = 'on';
-    return true;
-  } catch (e) { alert('ما زبط: ' + (e.message || e)); return false; }
-}
-async function sosPushTest() {
-  try {
-    var sess = (await sb.auth.getSession()).data.session;
-    if (!sess) { alert('سجّل دخول أول'); return; }
-    var r = await fetch('https://mdeelwztmnwrgvkuhtlr.supabase.co/functions/v1/sos-push', {
-      method: 'POST', headers: { 'content-type': 'application/json', apikey: 'sb_publishable_cjWSVroTHQaInEBMCcwkOQ_K4z619IJ', authorization: 'Bearer ' + sess.access_token },
-      body: JSON.stringify({ test: true })
-    });
-    var d = await r.json();
-    if (!r.ok) alert('ما زبط: ' + (d.error || 'خطأ'));
-    else alert('الإشعار راح يوصلك خلال ثواني');
-  } catch (e) { alert('ما زبط: ' + e.message); }
-}
-sosPushCheck();
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
 async function purgeFiles(uid) {
@@ -693,19 +647,6 @@ var PAGES = {
     body.innerHTML = '';
     h('h3', 'بلاغات الطوارئ (' + list.length + ')');
     h('p', 'زبون أو كابتن كبس زر الطوارئ وقت الرحلة. تواصل معه بسرعة.', 'mut');
-    var pushBox = h('div', null, 'card');
-    pushBox.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap';
-    var stEl = document.createElement('span');
-    stEl.style.fontWeight = '700';
-    if (sosPushStatus === 'on') { stEl.textContent = '✅ إشعارات الطوارئ شغّالة على هالجهاز'; stEl.style.color = '#16a34a'; }
-    else if (sosPushStatus === 'unsupported') { stEl.textContent = '❌ هالمتصفح ما بيدعم الإشعارات'; stEl.style.color = '#d92d20'; }
-    else { stEl.textContent = '❌ إشعارات الطوارئ مطفية على هالجهاز'; stEl.style.color = '#d92d20'; }
-    pushBox.appendChild(stEl);
-    if (sosPushStatus !== 'unsupported' && sosPushStatus !== 'on') {
-      var btn = h('button', 'فعّل الإشعارات', 'sm', pushBox);
-      btn.onclick = async function () { btn.disabled = true; if (await sosPushSubscribe()) { stEl.textContent = '✅ إشعارات الطوارئ شغّالة على هالجهاز'; stEl.style.color = '#16a34a'; btn.remove(); var tb = h('button', 'جرّب الإشعار', 'sm', pushBox); tb.onclick = function () { sosPushTest(); }; } else btn.disabled = false; };
-    }
-    if (sosPushStatus === 'on') { var tb2 = h('button', 'جرّب الإشعار', 'sm', pushBox); tb2.onclick = function () { sosPushTest(); }; }
     if (!list.length) h('p', 'ما في بلاغات 👍', 'mut');
     list.forEach(function (x) {
       var c = h('div', null, 'card');
