@@ -18,10 +18,10 @@
   function show() {
     var w = document.createElement('div'); w.id = 'rrPerms'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'rrPermsT');
     w.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(16,17,17,.6);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:Cairo,sans-serif';
-    var c = document.createElement('div'); c.style.cssText = 'background:#fff;color:#161716;width:100%;max-width:380px;border-radius:26px;padding:28px 22px 14px;text-align:center;max-height:92vh;overflow:auto';
+    var c = document.createElement('div'); c.style.cssText = 'background:#fff;color:#171717;width:100%;max-width:380px;border-radius:26px;padding:28px 22px 14px;text-align:center;max-height:92vh;overflow:auto';
     w.appendChild(c); document.body.appendChild(w);
     function add(tag, t, css) { var e = document.createElement(tag); if (t) e.textContent = window.ylT ? ylT(t) : t; e.style.cssText = css; c.appendChild(e); return e; }
-    function icon(i, k, g) { i.style.background = g ? '#CE1126' : '#FCEBED'; i.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + (g ? '#fff' : '#CE1126') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + D[k] + '</svg>'; }
+    function icon(i, k, g) { i.style.background = g ? '#E50920' : '#FFF0F1'; i.innerHTML = '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="' + (g ? '#fff' : '#E50920') + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + D[k] + '</svg>'; }
     async function step(n) {
       var x = STEPS[n];
       if (!x) { try { localStorage.setItem(KEY, '1'); } catch (e) {} w.remove(); return; }
@@ -29,9 +29,9 @@
       c.textContent = '';
       var i = add('div', '', 'width:88px;height:88px;border-radius:28px;display:grid;place-items:center;margin:0 auto 16px'); icon(i, x[0]);
       var h = add('h2', x[1], 'margin:0;font-size:23px;font-weight:800'); h.id = 'rrPermsT';
-      add('p', x[2], 'margin:6px 0 20px;color:#63635F;font-size:16px;font-weight:600;line-height:1.6');
-      var b = add('button', 'تفعيل', 'width:100%;min-height:56px;border:0;border-radius:16px;background:#CE1126;color:#fff;font:800 19px Cairo,sans-serif;cursor:pointer'); b.type = 'button';
-      var l = add('button', 'مش هلأ', 'min-height:48px;margin-top:4px;padding:0 24px;border:0;background:none;color:#63635F;font:700 15px Cairo,sans-serif;cursor:pointer'); l.type = 'button';
+      add('p', x[2], 'margin:6px 0 20px;color:#5B606A;font-size:16px;font-weight:600;line-height:1.6');
+      var b = add('button', 'تفعيل', 'width:100%;min-height:56px;border:0;border-radius:16px;background:#E50920;color:#fff;font:800 19px Cairo,sans-serif;cursor:pointer'); b.type = 'button';
+      var l = add('button', 'مش هلأ', 'min-height:48px;margin-top:4px;padding:0 24px;border:0;background:none;color:#5B606A;font:700 15px Cairo,sans-serif;cursor:pointer'); l.type = 'button';
       l.onclick = function () { step(n + 1); };
       b.onclick = async function () {
         b.disabled = l.disabled = true;

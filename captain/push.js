@@ -80,13 +80,13 @@
   function card() {
     if (document.getElementById('ylPushCard')) return;
     var w = document.createElement('div'); w.id = 'ylPushCard'; w.setAttribute('role', 'status');
-    w.style.cssText = 'position:fixed;top:calc(70px + env(safe-area-inset-top));left:12px;right:12px;z-index:' + (APP === 'captain' ? 10000 : 9400) + ';max-width:480px;margin:0 auto;background:#fff;color:#1B1C1B;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:Cairo,sans-serif';
+    w.style.cssText = 'position:fixed;top:calc(70px + env(safe-area-inset-top));left:12px;right:12px;z-index:' + (APP === 'captain' ? 10000 : 9400) + ';max-width:480px;margin:0 auto;background:#fff;color:#171717;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:Cairo,sans-serif';
     function add(tag, t, css, p) { var e = document.createElement(tag); e.textContent = T(t); e.style.cssText = css; (p || w).appendChild(e); return e; }
     add('b', 'فعّل الإشعارات', 'display:block;font-size:16px');
     add('div', APP === 'captain' ? 'بيوصلك الطلب الجديد حتى لو الشاشة مطفية.' : 'بتعرف لما الكابتن يوصل، وبتوصلك الخصومات، حتى لو التطبيق مسكّر.', 'font-size:14px;color:#50504C;margin:2px 0 10px');
     var r = add('div', '', 'display:flex;gap:8px'), B = 'min-height:44px;border:0;border-radius:12px;font:800 15px Cairo,sans-serif;cursor:pointer;';
-    add('button', 'فعّلها', B + 'flex:1;background:#CE1126;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); ylAskNotify(); };
-    add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#1B1C1B', r).onclick = function () { set('rr_push_later', Date.now()); w.remove(); };
+    add('button', 'فعّلها', B + 'flex:1;background:#E50920;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); ylAskNotify(); };
+    add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#171717', r).onclick = function () { set('rr_push_later', Date.now()); w.remove(); };
     document.body.appendChild(w);
   }
   var tries = 0;

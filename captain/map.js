@@ -65,12 +65,12 @@ window.capMap = function (box, load) {
         var k = new M.Marker({ element: x.el, anchor: 'top-left', offset: [-x.ax, -x.ay] }).setLngLat(P(x.ll)).addTo(m);
         return { move: function (ll) { k.setLngLat(P(ll)); }, off: function () { k.remove(); } };
       },
-      line: function (x) { return layer({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.pts.map(P) } }, 'line', { 'line-color': '#007A3D', 'line-width': 5 }); },
+      line: function (x) { return layer({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.pts.map(P) } }, 'line', { 'line-color': '#1565F5', 'line-width': 6 }); },
       circles: function (x) {
         return layer({ type: 'FeatureCollection', features: x.list.map(function (c) {
           var r = [], k = Math.PI / 180; for (var i = 0; i <= 32; i++) { var a = i / 16 * Math.PI; r.push([c[1] + c[2] * Math.cos(a) / (111320 * Math.cos(c[0] * k)), c[0] + c[2] * Math.sin(a) / 111320]); }
           return { type: 'Feature', properties: { o: c[3] }, geometry: { type: 'Polygon', coordinates: [r] } };
-        }) }, 'fill', { 'fill-color': '#007A3D', 'fill-opacity': ['get', 'o'] });
+        }) }, 'fill', { 'fill-color': '#087443', 'fill-opacity': ['get', 'o'] });
       },
       resize: function () { m.resize(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
       cam: function (ll, z, b, dy) { m.easeTo({ center: P(ll), zoom: z - 1, bearing: b, offset: [0, dy], duration: 0 }); },
@@ -89,8 +89,8 @@ window.capMap = function (box, load) {
       at: function (ll, z) { m.setView(ll, z); },
       fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
-      line: function (x) { return l(L.polyline(x.pts, { color: '#007A3D', weight: 5 })); },
-      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#CE1126', fillOpacity: c[3], interactive: false }); }))); },
+      line: function (x) { return l(L.polyline(x.pts, { color: '#1565F5', weight: 6 })); },
+      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#E50920', fillOpacity: c[3], interactive: false }); }))); },
       resize: function () { m.invalidateSize(); }, zoom: function () { return m.getZoom(); },
       cam: function (ll, z, b, dy) { z = Math.round(z); var c = m.project(ll, z); c.y -= dy; m.setView(m.unproject(c, z), z, { animate: false }); }
     });
