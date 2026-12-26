@@ -92,7 +92,7 @@
       var p=document.createElement('p');p.textContent='شارك RooRide مع أهلك وأصحابك، بيوصلهم رابط التطبيق.';p.style.cssText='margin:0 0 12px;font:600 15px Cairo,sans-serif;color:var(--muted)';
       var b=document.createElement('button');b.type='button';b.textContent='شارك التطبيق';b.style.cssText='width:100%;height:52px;border:0;border-radius:16px;background:var(--brand);color:#fff;font:800 17px Cairo,sans-serif;cursor:pointer';
       var url=location.origin+location.pathname.replace(/[^/]*$/,''),txt='جرّب RooRide، تكسي بسعر واضح قبل ما تطلب:';
-      b.onclick=async function(){s.close();try{if(navigator.share){await navigator.share({title:'RooRide',text:txt,url:url});return}}catch(e){return}setTimeout(function(){location.href='https://wa.me/?text='+encodeURIComponent(txt+' '+url)},200)};
+      b.onclick=async function(){s.close();try{if(navigator.share){await navigator.share({title:'RooRide',text:txt,url:url});return}}catch(e){return}location.href='https://wa.me/?text='+encodeURIComponent(txt+' '+url)};
       s.c.append(p,b);},900);}
    }catch(e){}
   };
