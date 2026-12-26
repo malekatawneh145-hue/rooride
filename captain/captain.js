@@ -52,8 +52,8 @@ window.normJoPhone = function (v) {
       go.disabled = false; go.textContent = t0;
       if (r.error) {
         var em = String(r.error.message || '');
-        msg(/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
-          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em));
+        msg((window.ylCaptchaErr && ylCaptchaErr(em)) || (/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
+          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em)));
       }
     };
     $('new').onclick = signup;

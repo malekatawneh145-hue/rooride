@@ -21,9 +21,11 @@
     if (!SITE_KEY) return undefined;
     try {
       await load();
-      if (!box || !box.isConnected) {
+      var ref = anchor || document.querySelector('.w button.p, #go, #okc');
+      if (!box || !box.isConnected || (ref && box.parentNode !== ref.parentNode)) {
+        if (widget != null && window.turnstile) { try { window.turnstile.remove(widget); } catch (e) {} widget = null; }
+        if (box) box.remove();
         box = document.createElement('div'); box.style.cssText = 'display:flex;justify-content:center;margin:10px 0';
-        var ref = anchor || document.querySelector('.w button.p, #go, #okc');
         (ref && ref.parentNode ? ref.parentNode : document.body).insertBefore(box, ref || null);
         widget = null;
       }
@@ -37,5 +39,9 @@
       }
     } catch (e) { if (window.logErr) logErr('captcha: ' + (e && e.message || e)); }
     return undefined;
+  };
+  window.ylCaptchaErr = function (msg) {
+    if (/captcha/i.test(msg || '')) return (window.ylLang === 'en') ? "Couldn't verify you're not a robot, try again" : 'ما قدرنا نتحقق إنك مش روبوت، جرّب كمان مرة';
+    return null;
   };
 })();

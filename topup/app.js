@@ -29,7 +29,7 @@
       ev.preventDefault(); if (!em.value.trim() || !pw.value) { e.textContent = 'اكتب الإيميل وكلمة السر'; return; }
       busy(b, true, 'لحظة...'); e.textContent = '';
       var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
-      if (r.error) { busy(b, false, 'دخول'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : 'الإيميل أو كلمة السر غلط'; return; }
+      if (r.error) { busy(b, false, 'دخول'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : ((window.ylCaptchaErr && ylCaptchaErr(r.error.message)) || 'الإيميل أو كلمة السر غلط'); return; }
       gate();
     } }, h('img', { src: 'icon-192.png', alt: '' }), h('h1', {}, 'RooRide شحن'), h('p', { className: 'mut', style: 'margin:0' }, 'لصاحب التطبيق فقط'), em, pw, e, b));
   }
