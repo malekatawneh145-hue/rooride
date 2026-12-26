@@ -191,7 +191,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=6.01' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=6.02' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -302,7 +302,7 @@ window.rideHome = async function (sb, driver) {
       trs.forEach(function (t) { map.remove(t.l); if (t.dl) map.remove(t.dl); }); trs = []; trP = null;
       try {
         if (!k) localStorage.removeItem('rr_cap_trail');
-        else { var o = JSON.parse(localStorage.getItem('rr_cap_trail') || 'null'); if (o && o.k === k) o.s.forEach(function (q) { trs.push({ pts: q.p || q, dash: q.d, l: (q.p || q).length > 1 ? map.line(q.p || q) : null, dl: null }); trP = (q.p || q)[(q.p || q).length - 1]; }); }
+        else { var o = JSON.parse(localStorage.getItem('rr_cap_trail') || 'null'); if (o && o.k === k) o.s.forEach(function (q, qi) { var pts = q.p || q; var dl = null; if (q.d && qi > 0) { var prev = trs[trs.length - 1]; if (prev && prev.pts.length) dl = map.dashline([prev.pts[prev.pts.length - 1], pts[0]]); } trs.push({ pts: pts, dash: q.d, l: pts.length > 1 ? map.line(pts) : null, dl: dl }); trP = pts[pts.length - 1]; }); }
       } catch (e) {}
       trK = k;
     }
