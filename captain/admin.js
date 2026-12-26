@@ -112,9 +112,8 @@ async function start() {
   sb.rpc('admin_role').then(function (r) { if (r.data === 'support') nav.querySelectorAll('button').forEach(function (b) { if (b.textContent === 'الأسعار والإعدادات') b.style.display = 'none'; }); });
   show();
   clearInterval(auto);
-  auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); monCheck(); }, 15000);
+  auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); }, 15000);
   sosCheck();
-  monCheck();
   mfaWarn();
   try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 }
@@ -180,24 +179,6 @@ async function sosCheck() {
     try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
     try { if (window.Notification && Notification.permission === 'granted') new Notification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos' }); } catch (e) {}
   }
-}
-
-var monLast = null, monOff = false;
-async function monCheck() {
-  if (monOff) return;
-  try {
-    var q = monLast ? sb.from('monitor_alerts').select('id,alert_type,target,message,at').gt('id', monLast).order('id', { ascending: true }) : sb.from('monitor_alerts').select('id,alert_type,target,message,at').order('id', { ascending: false }).limit(1);
-    var r = await q;
-    if (r.error) { monOff = true; return; }
-    if (!r.data || !r.data.length) return;
-    var ATYPES = { uptime_down: 'الموقع وقع', uptime_up: 'الموقع رجع', error_spike: 'أخطاء كثيرة' };
-    r.data.forEach(function(d) {
-      if (!monLast) { monLast = d.id; return; }
-      monLast = d.id;
-      var msg = (ATYPES[d.alert_type] || d.alert_type) + (d.target ? ' — ' + d.target : '');
-      try { navigator.serviceWorker.ready.then(function(reg) { reg.showNotification('RooRide Monitor', { body: msg, tag: 'rr-mon-' + d.id }); }); } catch (e) {}
-    });
-  } catch (e) { monOff = true; }
 }
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
@@ -680,38 +661,12 @@ var PAGES = {
     });
   },
   errors: async function () {
-    var results = await Promise.all([
-      sb.rpc('monitoring_summary').then(function(r){return r.error?null:r.data}).catch(function(){return null}),
-      sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100)
-    ]);
-    var mon = results[0], errData = results[1];
-    body.innerHTML = '';
-    h('h3', 'المراقبة والأخطاء');
-    if (mon) {
-      var tiles = h('div', null, 'tiles');
-      var t1 = h('div', null, 'tile', tiles); h('b', mon.errors_today, null, t1); t1.appendChild(document.createTextNode('أخطاء اليوم'));
-      var t2 = h('div', null, 'tile', tiles); h('b', mon.errors_week, null, t2); t2.appendChild(document.createTextNode('أخطاء الأسبوع'));
-      (mon.uptime || []).forEach(function(u) {
-        var t = h('div', null, 'tile', tiles); h('b', u.pct + '%', null, t); t.appendChild(document.createTextNode(u.target)); t.style.borderColor = u.pct >= 99 ? 'var(--ok)' : u.pct >= 95 ? '#f5a623' : 'var(--brand)';
-      });
-      if (mon.last_check) h('p', 'آخر فحص: ' + when(mon.last_check), 'mut');
-      if (mon.recent_alerts && mon.recent_alerts.length) {
-        h('h3', 'آخر التنبيهات');
-        var ATYPES = { uptime_down: 'وقع', uptime_up: 'رجع', error_spike: 'أخطاء كثيرة' };
-        mon.recent_alerts.forEach(function(a) {
-          var c = h('div', null, 'card'); c.style.borderRightWidth = '4px'; c.style.borderRightColor = a.alert_type === 'uptime_up' ? 'var(--ok)' : 'var(--brand)';
-          h('b', (ATYPES[a.alert_type] || a.alert_type) + (a.target ? ' — ' + a.target : ''), null, c);
-          h('span', ' · ' + when(a.at), 'mut', c);
-        });
-      }
-    } else {
-      h('p', 'المراقبة لسا مش مفعّلة', 'mut');
-    }
-    var r = errData;
+    var r = await sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100);
     if (r.error) throw r.error;
-    h('h3', 'آخر الأخطاء (' + r.data.length + ')');
+    body.innerHTML = '';
+    h('h3', 'آخر الأخطاء عند المستخدمين (' + r.data.length + ')');
     h('p', 'كل خطأ بيصير بالتطبيقين بينسجل هون لحاله. الخطأ نفسه ما بيتكرر من نفس الشخص خلال 10 دقايق. الأقدم من 30 يوم بينمسح.', 'mut');
-    if (!r.data.length) { h('p', 'ما في أخطاء', 'mut'); return; }
+    if (!r.data.length) { h('p', 'ما في أخطاء 👍', 'mut'); return; }
     var APPS = { passenger: 'الزبون', captain: 'الكابتن', admin: 'الإدارة' };
     var groups = {};
     r.data.forEach(function (e) { var k = e.app + '|' + e.msg; (groups[k] = groups[k] || []).push(e); });
