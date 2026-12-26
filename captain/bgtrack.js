@@ -51,13 +51,9 @@
   // الموقع مطفي أو ممنوع أو ساكت: شريط عالشاشة، وإشعار إذا التطبيق بالخلفية (مرة لكل انقطاع)
   function warn(y) {
     y = y && want && !ended; var b = document.getElementById('rrBgWarn');
-    if (!y) {
-      if (b) b.remove();
-      if (warned && P.LocalNotifications) { P.LocalNotifications.cancel({ notifications: [{ id: 7101 }] }).catch(function () {}); P.LocalNotifications.removeDeliveredNotifications({ notifications: [{ id: 7101 }] }).catch(function () {}); }
-      warned = false; return;
-    }
+    if (!y) { if (b) b.remove(); warned = false; return; }
     if (!b) {
-      b = document.createElement('div'); b.id = 'rrBgWarn'; b.setAttribute('role', 'alert'); b.textContent = tr('الموقع انقطع. افتح التطبيق وتأكد إن الموقع شغّال وتوفير الطاقة مطفي.');
+      b = document.createElement('div'); b.id = 'rrBgWarn'; b.setAttribute('role', 'alert'); b.textContent = tr('موقعك ما عم يوصل، والكيلومترات ما عم تنحسب. تأكد إن الموقع (GPS) شغّال.');
       b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147481000;background:#CE1126;color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;font:700 15px/1.6 Cairo,sans-serif;text-align:center';
       document.body.appendChild(b);
     }
@@ -77,15 +73,9 @@
   // شغّال فعلاً هلأ؟ موافقة + مراقب بدون خطأ + موقع وصل آخر 45 ثانية
   window.capBgOn = function () { return want && !ended && ok() === '1' && id != null && !bad && last > since && Date.now() - last < 45000; };
   // من ride.js كل ثانية: برحلة ولا لأ
-  var tripChkLast = 0, tripChkGrace = 0;
   window.capBgTrip = function (on) {
     on = !!on;
-    if (on && id != null) {
-      var now = Date.now(), dt = tripChkLast ? now - tripChkLast : 1000; tripChkLast = now;
-      if (dt > 5000) { tripChkGrace = now + 10000; }
-      if (now - last > 45000 && now > tripChkGrace) warn(true);
-      else if (now - last <= 45000) warn(false);
-    }
+    if (on && id != null && Date.now() - last > 45000) warn(true);
     if (on === want) return;
     want = on; ended = false; empty = 0; warned = false; if (!on) warn(false);
     if (on && window.capBgFresh) capBgFresh(); // دخول جديد لساعة كاملة، مشان ما يخلص والشاشة مطفية
