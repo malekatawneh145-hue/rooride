@@ -18,5 +18,5 @@ function run(){const p=$('#rpanel'),r=$('#ride');if(!p||!r)return;top.classList.
  else txt(T('كابتن RooRide','RooRide captain'),(p.querySelector('.rwait b,.rgps b,.rh')||{}).textContent||T('لحظة...','One moment...'));
  p.querySelectorAll('.rprice').forEach(e=>{if(!/\d/.test(e.textContent))e.dataset.m=1});
  p.querySelectorAll('a.b,button.b').forEach(a=>{if(a.dataset.i)return;a.dataset.i=1;const g=/google/.test(a.href||'');if(g)a.classList.add('nv');if(!a.querySelector('svg'))a.insertAdjacentHTML('afterbegin',K(g?D.nav:/tel:/.test(a.href||'')?D.phone:D.chat))})}
-let q=0;new MutationObserver(()=>{if(q)return;q=1;run();Promise.resolve().then(()=>{q=0})}).observe(document.body,{childList:true,subtree:true});setInterval(()=>{if(!document.hidden)run()},600);run();
+let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.body,{childList:true,subtree:true});setInterval(()=>{if(!document.hidden)run()},600);run();
 })();
