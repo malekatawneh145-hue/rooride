@@ -29,7 +29,7 @@
     if (x.demo) w.style.zIndex = 2147483646;
     var c = el(w, 'div', 'in'), k = el(c, 'div', 'tk'), hd = el(k, 'div', 'hd'), br = el(hd, 'div', 'br'), im = el(br, 'img'), bx = el(br, 'div'); im.src = 'icon-192.png'; im.alt = 'RooRide';
     el(bx, 'b', '', T('فاتورة مشوارك', 'Your trip bill')).id = 'rrInvT'; el(bx, 'bdi', '', num(x)).dir = 'ltr';
-    var disc = Number(x.discount) || 0; el(hd, 'div', 'lb', T('كاش للكابتن', 'Cash to the captain'));
+    var disc = Number(x.discount) || 0; el(hd, 'div', 'lb', T('ادفع كاش للكابتن', 'Pay the captain in cash'));
     if (x.total == null) el(hd, 'div', 'amt w', T('حسب العداد', 'By the meter'));
     else {
       var a = el(hd, 'div', 'amt'); el(a, 'bdi', '', rrMoney(Math.max(0, Number(x.total) - disc))); el(a, 'small', '', T('دينار', 'JOD'));
