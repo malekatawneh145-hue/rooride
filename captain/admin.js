@@ -672,8 +672,7 @@ var PAGES = {
         try {
           var reg = await navigator.serviceWorker.ready;
           var sub = await reg.pushManager.getSubscription();
-          var ep = sub ? sub.endpoint : null;
-          var sr = await sb.rpc('sos_push_status', { p_endpoint: ep });
+          var sr = sub ? await sb.rpc('sos_push_status', { p_endpoint: sub.endpoint }) : { data: false };
           if (sr.data) {
             pushMsg.textContent = '✅ الإشعارات شغّالة على هالجهاز';
             testBtn.style.display = ''; testBtn.onclick = async function () {

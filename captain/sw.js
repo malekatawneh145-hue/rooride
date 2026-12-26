@@ -1,6 +1,7 @@
 // شبكة أولاً، ولو النت مقطوع منرجع آخر نسخة محفوظة من ملفات التطبيق
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
-var C='rrcap-v33';
+var C='rrcap-v35';
+var AH=/^admin\./.test(location.hostname);
 self.addEventListener('install',function(){self.skipWaiting()});
 // الاسم القديم cap-v3 مشترك مع تطبيق ثاني على نفس الدومين: منمسح ملفاتنا إحنا بس منه
 self.addEventListener('activate',function(e){e.waitUntil(caches.has('cap-v3').then(function(h){return h&&caches.open('cap-v3').then(function(c){return c.keys().then(function(k){return Promise.all(k.filter(function(r){return r.url.indexOf(self.registration.scope)===0}).map(function(r){return c.delete(r)}))})})}))});
@@ -31,7 +32,7 @@ self.addEventListener('push',function(e){
   e.waitUntil(self.clients.matchAll({type:'window'}).then(function(l){
     if(d.live&&l.some(function(c){return c.visibilityState==='visible'&&c.url.indexOf('/admin.html')<0}))return;
     var tag=d.tag||'yl',sos=tag.indexOf('sos')===0;
-    var opt={body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:tag,renotify:true,dir:'rtl',lang:'ar',vibrate:sos?[400,150,400,150,400]:[400,150,400],data:{url:sos?'admin.html':d.url}};
+    var opt={body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:tag,renotify:true,dir:'rtl',lang:'ar',vibrate:sos?[400,150,400,150,400]:[400,150,400],data:{url:sos?(AH?'./':'admin.html'):d.url}};
     if(d.requireInteraction||sos)opt.requireInteraction=true;
     return self.registration.showNotification(d.title||'RooRide',opt);
   }));
