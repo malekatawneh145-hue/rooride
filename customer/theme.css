@@ -47,11 +47,11 @@ body.ride-on #quick,body.ride-on #ylInfo,body.ride-on #go,body.ride-on #msg{disp
 .yl-dc{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--ivory)}
 .yl-av{width:52px;height:52px;border-radius:50%;background:var(--brand-soft);display:grid;place-items:center;font-size:26px;flex:none}
 .yl-dc .n{flex:1;min-width:0}
-.yl-dc .n b{display:block;font:700 16px Cairo,sans-serif}
+.yl-dc .n b{display:block;font:700 16px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yl-dc .n span{display:block;font:500 13px Cairo,sans-serif;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yl-plate{display:inline-block;margin-top:2px;padding:1px 8px;border:1px solid var(--ink);border-radius:6px;font:700 13px Cairo,sans-serif;direction:ltr}
 .yl-acts{display:flex;gap:8px;margin-top:10px}
-.yl-acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:14px;text-decoration:none;font:700 15px Cairo,sans-serif;color:#fff;background:var(--ink)}
+.yl-acts a{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:46px;border-radius:14px;text-decoration:none;font:700 15px Cairo,sans-serif;color:#fff;background:var(--ink)}.yl-acts a svg{width:19px;height:19px;flex:none}
 .yl-acts a.wa{background:var(--wa)}
 
 /* إلغاء الطلب */
