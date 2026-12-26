@@ -35,4 +35,4 @@ html body #cm .logout{background:#fff;border:1.5px solid #E50920;color:#B90718;f
 #rcx .rok{background:linear-gradient(#F01226,#CF0519)!important}
 html[dir=ltr] #cT{direction:ltr;padding:calc(10px + env(safe-area-inset-top)) 14px 12px 68px}html[dir=ltr] #cT i{margin:0 8px 0 0}html[dir=ltr] #cN{direction:ltr}
 @media(max-height:600px){#ride:has(.rgps) #rcomp{display:none}#ride.trip #rcomp{bottom:auto!important;top:auto!important;left:64px!important;inset-block-end:34px!important}}
-#rpanel[data-st=trip] .rrow:has(>.rrow){flex-wrap:wrap}#rpanel[data-st=trip] .rrow:has(>.rrow)>.rh{flex:1 0 100%}#rpanel[data-st=trip] .rrow .rrow{flex:1 1 100%!important;align-items:stretch}#rpanel[data-st=trip] .rrow .rrow>.b{flex:1;min-height:48px;height:auto;padding-top:0;padding-bottom:0}
+#rpanel[data-st=trip] .rrow:has(>.rrow){flex-wrap:wrap}#rpanel[data-st=trip] .rrow:has(>.rrow)>.rh{flex:1 0 100%}#rpanel[data-st=trip] .rrow .rrow{flex:1 1 100%!important}#rpanel[data-st=trip] .rrow .rrow>.b{flex:1;min-height:44px}

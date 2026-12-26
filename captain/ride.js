@@ -189,12 +189,11 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=6.00' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.99' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
   map = capMap(q('rmapc'), load);
-  if (window.ResizeObserver) new ResizeObserver(function () { if (map) map.resize(); }).observe(q('rmap'));
   setTimeout(function () { capLeaflet(load).catch(function () {}); }, 6000);
   // تنبيه قبل ما تنتهي الرخصة أو أوراق السيارة (مرة باليوم)
   sb.rpc('my_car').then(function (r) {
@@ -442,7 +441,8 @@ window.rideHome = async function (sb, driver) {
     if (o.for_other || o.booked_by) bits.push('طالبها لشخص ثاني' + (o.booked_by ? ' (' + o.booked_by + ')' : ''));
     if (+o.passengers > 1) bits.push(o.passengers + ' ركاب');
     if (+o.bags > 0) bits.push(o.bags + (o.bags > 1 ? ' شنط' : ' شنطة'));
-    if (!(o.cust && +o.cust.trips)) bits.push('زبون جديد');
+    var c = o.cust || {};
+    bits.push(+c.trips ? 'الزبون: ' + c.trips + ' رحلة' + (c.rating != null ? ' · ⭐\u00A0' + c.rating : '') : 'زبون جديد');
     return bits.join(' · ');
   }
   function addExtras(parent, o) {
@@ -480,8 +480,7 @@ window.rideHome = async function (sb, driver) {
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
-    var hdr = add(top, 'b', (t.name || 'زبون'), 'rh');
-    if (t.cust && t.cust.rating != null) { var rs = document.createElement('span'); rs.textContent = ' ⭐\u00A0' + t.cust.rating; rs.style.cssText = 'font-size:13px;font-weight:400;opacity:.7'; hdr.appendChild(rs); }
+    add(top, 'b', (t.name || 'زبون'), 'rh');
     var sosBtn = add(top, 'button', '🚨 طوارئ');
     sosBtn.style.cssText = 'min-width:44px;min-height:44px;background:transparent;border:1.5px solid #d92d20;color:#d92d20;border-radius:10px;font-size:14px;font-weight:700;margin-right:auto;margin-left:12px;cursor:pointer;font-family:Cairo,sans-serif';
     sosBtn.setAttribute('aria-label', 'طوارئ');

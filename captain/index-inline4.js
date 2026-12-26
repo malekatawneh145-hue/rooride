@@ -39,6 +39,6 @@ function sync(){
     if(sw.style.display!==d) sw.style.display=d;
   });
 }
-const mo=new MutationObserver(()=>{sync();mo.takeRecords()});mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
+let q=0;new MutationObserver(()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;sync();});}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
 sync();
 })();
