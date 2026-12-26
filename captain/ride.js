@@ -36,7 +36,7 @@ window.rideHome = async function (sb, driver) {
     '.rwait.off>span{background:#EDF0EE}.rwait.off>span:before{background:#98A39D;animation:none}@keyframes rpulse{0%{box-shadow:0 0 0 0 rgba(18,161,80,.45)}100%{box-shadow:0 0 0 16px rgba(18,161,80,0)}}@media (prefers-reduced-motion:reduce){.rwait>span:before{animation:none}}' +
     '#ride button.big{width:100%;justify-content:center;background:var(--brand);color:#fff;padding:18px;margin-top:12px;font-size:18px}' +
     '.rrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}' +
-    '.rh{font-size:18px;margin-bottom:4px}' +
+    '.rh{font-size:18px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
     '.rbox{flex:1;background:var(--card2);border-radius:16px;padding:10px;text-align:center;color:var(--muted);font-size:13px}' +
     '.rbox b{display:block;color:var(--gold);font-size:22px;margin-top:2px}' +
     '.rcard{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px;line-height:1.9}' +
@@ -493,12 +493,13 @@ window.rideHome = async function (sb, driver) {
     var started = t.status === 'started';
     var phone = String(t.phone || '').replace(/\D/g, '');
     if (phone && !started) {
-      [['واتساب', 'https://wa.me/' + phone.replace(/^00/, '').replace(/^0/, '962')],
-       ['اتصال', 'tel:' + phone]].forEach(function (x) {
-        var a = add(links, 'a', x[0], 'b');
-        a.href = x[1];
-        if (x[0] === 'واتساب') { a.target = '_blank'; a.classList.add('wa'); }
-      });
+      var wa = add(links, 'a', '', 'b wa');
+      wa.href = 'https://wa.me/' + phone.replace(/^00/, '').replace(/^0/, '962');
+      wa.target = '_blank';
+      wa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:middle;margin-left:4px"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.8-2.2-1.1-1 1a5.5 5.5 0 0 1-2.4-2.4l1-1L10.8 7.5z"/></svg>واتساب';
+      var cl = add(links, 'a', '', 'b');
+      cl.href = 'tel:' + phone;
+      cl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:17px;height:17px;vertical-align:middle;margin-left:4px"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>اتصال';
     }
     waitTrip(started ? t.trip_id : null, t.price == null, t.meter_km);
     // كل معلومة بسطر لحالها (بدل سطر واحد مفصول بـ |)
