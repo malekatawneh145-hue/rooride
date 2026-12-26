@@ -1,0 +1,28 @@
+name: Uptime Check
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check customer site
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 'https://rooridejo.com/customer/')
+          echo "Customer: $status"
+          [ "$status" -ge 200 ] && [ "$status" -lt 400 ] || exit 1
+
+      - name: Check captain site
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 'https://rooridejo.com/captain/')
+          echo "Captain: $status"
+          [ "$status" -ge 200 ] && [ "$status" -lt 400 ] || exit 1
+
+      - name: Check Supabase API
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 'https://mdeelwztmnwrgvkuhtlr.supabase.co/rest/v1/')
+          echo "Supabase: $status (any response = up)"
+          [ "$status" -gt 0 ] || exit 1

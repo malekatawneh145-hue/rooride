@@ -661,12 +661,34 @@ var PAGES = {
     });
   },
   errors: async function () {
+    body.innerHTML = '';
+    h('h3', 'المراقبة والأخطاء');
+    var mon = await sb.rpc('monitoring_summary').then(function(r){return r.error?null:r.data}).catch(function(){return null});
+    if (mon) {
+      var tiles = h('div', null, 'tiles');
+      var t1 = h('div', null, 'tile', tiles); h('b', mon.errors_today, null, t1); t1.appendChild(document.createTextNode('أخطاء اليوم'));
+      var t2 = h('div', null, 'tile', tiles); h('b', mon.errors_week, null, t2); t2.appendChild(document.createTextNode('أخطاء الأسبوع'));
+      (mon.uptime || []).forEach(function(u) {
+        var t = h('div', null, 'tile', tiles); h('b', u.pct + '%', null, t); t.appendChild(document.createTextNode(u.target)); t.style.borderColor = u.pct >= 99 ? 'var(--ok)' : u.pct >= 95 ? '#f5a623' : 'var(--brand)';
+      });
+      if (mon.last_check) h('p', 'آخر فحص: ' + when(mon.last_check), 'mut');
+      if (mon.recent_alerts && mon.recent_alerts.length) {
+        h('h3', 'آخر التنبيهات');
+        var ATYPES = { uptime_down: 'وقع', uptime_up: 'رجع', error_spike: 'أخطاء كثيرة' };
+        mon.recent_alerts.forEach(function(a) {
+          var c = h('div', null, 'card'); c.style.borderRightWidth = '4px'; c.style.borderRightColor = a.alert_type === 'uptime_up' ? 'var(--ok)' : 'var(--brand)';
+          h('b', (ATYPES[a.alert_type] || a.alert_type) + (a.target ? ' — ' + a.target : ''), null, c);
+          h('span', ' · ' + when(a.at), 'mut', c);
+        });
+      }
+    } else {
+      h('p', 'المراقبة مش مفعّلة بعد (بده تنزيل ملف SQL)', 'mut');
+    }
     var r = await sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100);
     if (r.error) throw r.error;
-    body.innerHTML = '';
-    h('h3', 'آخر الأخطاء عند المستخدمين (' + r.data.length + ')');
+    h('h3', 'آخر الأخطاء (' + r.data.length + ')');
     h('p', 'كل خطأ بيصير بالتطبيقين بينسجل هون لحاله. الخطأ نفسه ما بيتكرر من نفس الشخص خلال 10 دقايق. الأقدم من 30 يوم بينمسح.', 'mut');
-    if (!r.data.length) { h('p', 'ما في أخطاء 👍', 'mut'); return; }
+    if (!r.data.length) { h('p', 'ما في أخطاء', 'mut'); return; }
     var APPS = { passenger: 'الزبون', captain: 'الكابتن', admin: 'الإدارة' };
     var groups = {};
     r.data.forEach(function (e) { var k = e.app + '|' + e.msg; (groups[k] = groups[k] || []).push(e); });
