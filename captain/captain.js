@@ -6,7 +6,7 @@ window.normJoPhone = function (v) {
   return /^07[789]\d{7}$/.test(d) ? d : null;
 };
 (function () {
-  var O = '#E50920';
+  var O = '#007A3D';
   var css = 'body{direction:rtl;font-family:sans-serif}'
     + '#app{min-height:100vh;display:flex;align-items:center;justify-content:center}'
     + '#app .w{width:100%;max-width:420px;padding:24px;box-sizing:border-box}'
@@ -67,7 +67,7 @@ window.normJoPhone = function (v) {
       + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
-      + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#B90718">شروط الاستخدام والخصوصية</a></div>');
+      + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#3DDC84">شروط الاستخدام والخصوصية</a></div>');
     $('back').onclick = login;
     $('go').onclick = async function () {
       var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
@@ -276,7 +276,7 @@ window.normJoPhone = function (v) {
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=52.98'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=52.86'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {
@@ -296,7 +296,7 @@ window.normJoPhone = function (v) {
       var isRole = /^role=/.test(window.lastErr || '');
       msgScreen('هالحساب مش حساب كابتن', isRole ? 'إنت داخل بحساب زبون. فيك تسجّل ككابتن بنفس الحساب، أو تطلع وتدخل بحساب الكابتن.'
         : /drivers_phone_key/.test(window.lastErr || '') ? 'رقم الموبايل مسجّل بحساب كابتن ثاني. إذا الرقم إلك، تواصل مع خدمة العملاء.'
-        : 'ما قدرنا نجهّز حسابك ككابتن، جرّب كمان مرة أو تواصل مع خدمة العملاء.', '#171717');
+        : 'ما قدرنا نجهّز حسابك ككابتن، جرّب كمان مرة أو تواصل مع خدمة العملاء.', '#fff');
       if (isRole) {
         var bc = document.createElement('button'); bc.className = 'p'; bc.textContent = 'سجّل ككابتن بهالحساب';
         bc.onclick = function () { becomeCaptain(u); };
@@ -308,7 +308,7 @@ window.normJoPhone = function (v) {
     var d = (await sb.from('drivers').select('*').eq('auth_id', u.id).single()).data;
     if (!d && await offlineStart()) return;
     if (!d) { // ما وصلت معلومات الحساب (نت ضعيف): بدل ما يعلق التطبيق
-      msgScreen('ما في نت', 'ما قدرنا نجيب معلومات حسابك. تأكد من النت وجرّب كمان مرة.', '#171717');
+      msgScreen('ما في نت 📶', 'ما قدرنا نجيب معلومات حسابك. تأكد من النت وجرّب كمان مرة.', '#fff');
       var rb = document.createElement('button'); rb.className = 'p'; rb.textContent = 'جرّب كمان مرة';
       rb.onclick = function () { home(); };
       $('lo').parentNode.insertBefore(rb, $('lo'));
@@ -318,13 +318,13 @@ window.normJoPhone = function (v) {
     if (d.approval === 'approved') {
       startRide(d);
     } else if (d.approval === 'suspended') {
-      msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718');
+      msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#f66');
     } else if (!d.id_url || !d.license_url || !d.vehicle_url) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
-      docsForm(u, '<p style="text-align:center;color:#B90718">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
+      docsForm(u, '<p style="text-align:center;color:#f66">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
     } else {
-      msgScreen('طلبك قيد المراجعة', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#171717');
+      msgScreen('طلبك قيد المراجعة ⏳', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#fff');
     }
   }
 
