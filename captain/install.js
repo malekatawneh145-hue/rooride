@@ -23,20 +23,20 @@
     var w = box = document.createElement('div'); w.id = 'rrInst'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'rrInstT');
     w.style.cssText = 'position:fixed;inset:0;z-index:2147481000;background:rgba(16,17,17,.6);display:flex;align-items:center;justify-content:center;padding:20px;direction:' + (EN ? 'ltr' : 'rtl') + ';font-family:Cairo,sans-serif';
     w.onclick = function (e) { if (e.target === w) close(); };
-    var c = add(w, 'div', '', 'background:#fff;color:#161716;width:100%;max-width:400px;box-sizing:border-box;border-radius:26px;padding:26px 20px 12px;text-align:center;max-height:92vh;overflow:auto');
-    add(c, 'div', '', 'width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin:0 auto 14px;background:#FCEBED;color:#CE1126').innerHTML = svg(D[icon], 38);
+    var c = add(w, 'div', '', 'background:#fff;color:#171717;width:100%;max-width:400px;box-sizing:border-box;border-radius:26px;padding:26px 20px 12px;text-align:center;max-height:92vh;overflow:auto');
+    add(c, 'div', '', 'width:76px;height:76px;border-radius:24px;display:grid;place-items:center;margin:0 auto 14px;background:#FFF0F1;color:#E50920').innerHTML = svg(D[icon], 38);
     add(c, 'h2', title, 'margin:0;font-size:22px;font-weight:800').id = 'rrInstT';
-    if (sub) add(c, 'p', sub, 'margin:6px 0 0;color:#63635F;font-size:15px;font-weight:600;line-height:1.7');
+    if (sub) add(c, 'p', sub, 'margin:6px 0 0;color:#5B606A;font-size:15px;font-weight:600;line-height:1.7');
     var ol = steps && steps.length ? add(c, 'ol', '', 'list-style:none;margin:16px 0 0;padding:0;text-align:start') : null;
     (steps || []).forEach(function (s, i) {
       var li = add(ol, 'li', '', 'display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #E5E5E1');
-      add(li, 'b', String(i + 1), 'width:28px;height:28px;border-radius:50%;background:#CE1126;color:#fff;display:grid;place-items:center;font-size:15px;flex:none');
-      var t = add(li, 'div', '', 'flex:1;min-width:0'); add(t, 'b', s[1], 'display:block;font-size:16px;font-weight:800;line-height:1.5'); if (s[2]) add(t, 'span', s[2], 'font-size:14px;color:#63635F;font-weight:600;line-height:1.5');
-      if (s[0]) add(li, 'span', '', 'width:46px;height:46px;border-radius:14px;background:#EFEFED;color:#161716;display:grid;place-items:center;flex:none').innerHTML = svg(D[s[0]], 26);
+      add(li, 'b', String(i + 1), 'width:28px;height:28px;border-radius:50%;background:#E50920;color:#fff;display:grid;place-items:center;font-size:15px;flex:none');
+      var t = add(li, 'div', '', 'flex:1;min-width:0'); add(t, 'b', s[1], 'display:block;font-size:16px;font-weight:800;line-height:1.5'); if (s[2]) add(t, 'span', s[2], 'font-size:14px;color:#5B606A;font-weight:600;line-height:1.5');
+      if (s[0]) add(li, 'span', '', 'width:46px;height:46px;border-radius:14px;background:#EFEFED;color:#171717;display:grid;place-items:center;flex:none').innerHTML = svg(D[s[0]], 26);
     });
     var r = add(c, 'div', '', 'margin-top:18px');
     (btns || []).concat([[T('إغلاق', 'Close'), close, 2]]).forEach(function (b) {
-      var k = b[2] || 0, e = add(r, typeof b[1] === 'string' ? 'a' : 'button', b[0], 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:' + (k === 2 ? 46 : 54) + 'px;margin-top:8px;border:0;border-radius:16px;text-decoration:none;cursor:pointer;font:800 ' + (k === 2 ? 15 : 17) + 'px Cairo,sans-serif;' + ['background:#CE1126;color:#fff', 'background:#FCEBED;color:#A50D1E', 'background:none;color:#63635F'][k]);
+      var k = b[2] || 0, e = add(r, typeof b[1] === 'string' ? 'a' : 'button', b[0], 'display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:' + (k === 2 ? 46 : 54) + 'px;margin-top:8px;border:0;border-radius:16px;text-decoration:none;cursor:pointer;font:800 ' + (k === 2 ? 15 : 17) + 'px Cairo,sans-serif;' + ['background:#E50920;color:#fff', 'background:#FFF0F1;color:#B90718', 'background:none;color:#5B606A'][k]);
       if (typeof b[1] === 'string') e.href = b[1]; else { e.type = 'button'; e.onclick = function () { b[1](e); }; }
     });
     document.body.appendChild(w);

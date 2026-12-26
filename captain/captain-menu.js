@@ -32,9 +32,9 @@
   var uid = null, cap = {}, bal = 0;
 
   var css = '' +
-  '#cm{--drawer:#fff;--ink:#1B1C1B;--icon:#63635F;--btn:#F3F3F1;--line:#E4E4E0;--accent:#CE1126;--soft:#FCEBED;--bad:#B3372B;font-family:"Cairo",system-ui,Tahoma,sans-serif;direction:rtl;color:var(--ink)}' +
+  '#cm{--drawer:#fff;--ink:#171717;--icon:#5B606A;--btn:#ECEEF1;--line:#E6E8EC;--accent:#E50920;--soft:#FFF0F1;--bad:#B3372B;font-family:"Cairo",system-ui,Tahoma,sans-serif;direction:rtl;color:var(--ink)}' +
   '#cm *{box-sizing:border-box}#cm button{font-family:inherit}' +
-  '#cm .fab{position:fixed;top:6px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#1B1C1B;display:none;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;z-index:99990}' +
+  '#cm .fab{position:fixed;top:6px;right:12px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#171717;display:none;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;z-index:99990}' +
   '#cm .scrim{position:fixed;inset:0;background:rgba(16,30,22,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:99991}' +
   '#cm.open .scrim{opacity:1;pointer-events:auto}' +
   '#cm .drawer{position:fixed;top:0;bottom:0;right:0;width:84%;max-width:360px;background:var(--drawer);z-index:99992;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(100%);transition:transform .28s ease}' +
@@ -63,7 +63,7 @@
   '#cm .wa{background:#147A41}#cm .call{background:var(--btn);color:var(--ink)}#cm .gold{background:var(--accent);color:#fff}#cm .act:disabled{opacity:.55}' +
   '#cm .toast{position:fixed;left:50%;top:80px;transform:translate(-50%,-20px);background:#171817;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:.25s;z-index:99996;pointer-events:none;max-width:88vw;text-align:center}' +
   '#cm .toast.show{opacity:1;transform:translate(-50%,0)}' +
-  '#cm .pn{position:fixed;inset:0;background:#F6F9F7;z-index:99993;display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0}' +
+  '#cm .pn{position:fixed;inset:0;background:#F4F5F7;z-index:99993;display:none;flex-direction:column;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 0}' +
   '#cm .pn.show{display:flex}' +
   '#cm .pn .bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}' +
   '#cm .pn .bar h2{margin:0;font-size:20px;font-weight:800}' +
@@ -98,7 +98,7 @@
     ['flag','شكوى أو مشكلة','complaint'], ['support','خدمة العملاء','support']
   ];
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  var userSvg = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#CE1126" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+  var userSvg = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E50920" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
 
   function sb() { return window._sb; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -115,7 +115,7 @@
       '<div class="scrim"></div>' +
       '<aside class="drawer"><button type="button" class="head" data-go="profile"><span class="avatar"></span><span><span class="name"></span><span class="sub" style="display:block">الملف الشخصي</span></span>' + CHEV + '</button>' +
       '<button type="button" class="wcard" data-go="wallet"><span class="t"><span>رصيد المحفظة</span>' + CHEV + '</span><span class="v bal"></span></button>' +
-      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#63635F);padding:6px 0 2px">نسخة 86</div></aside>' +
+      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#5B606A);padding:6px 0 2px">نسخة 86</div></aside>' +
       '<div class="pn"><div class="bar"><button type="button" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div><div class="pb"></div></div>' +
       '<div class="sheet"><h2>خدمة العملاء</h2>' +
       '<div class="mut">منرد عليك بأقرب وقت.</div><a class="act wa" target="_blank" rel="noopener"></a><a class="act call"></a></div>' +
@@ -395,7 +395,7 @@
             return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">'
               + '<div style="font:700 11px Cairo,sans-serif">' + money(+d.net || 0) + '</div>'
               + '<div style="width:100%;height:84px;display:flex;align-items:flex-end;justify-content:center">'
-              + '<div style="width:60%;height:' + Math.max(2, h) + 'px;background:#007A3D;border-radius:6px 6px 0 0"></div></div>'
+              + '<div style="width:60%;height:' + Math.max(2, h) + 'px;background:#087443;border-radius:6px 6px 0 0"></div></div>'
               + '<div class="mut" style="font-size:11px">' + esc(d.label || '') + '</div>'
               + '<div class="mut" style="font-size:10px">' + (+d.trips || 0) + ' رحلة</div></div>';
           }).join('');
