@@ -447,7 +447,7 @@
   function hkm(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y));}
   window.nearHood=function(lat,lng){
     var best=null,bd=40;
-    HOODS.forEach(function(h){var d=hkm(lat,lng,h.lat,h.lon);if(d<bd){bd=d;best=h;}});
+    HOODS.forEach(function(h){if(h.p)return;var d=hkm(lat,lng,h.lat,h.lon);if(d<bd){bd=d;best=h;}});
     if(!best)return 'مكان على الخريطة';
     var city=best.c&&best.c!==best.n?'، '+best.c:'';
     if(bd>3)return 'قرب '+(best.c||best.n);
