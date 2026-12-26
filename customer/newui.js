@@ -126,10 +126,7 @@ var act={
   't-home':function(){tab=''},
   't-me':function(){tab='me';me();if(window.Back)Back.push('me',function(){tab='';set('home');fill()})},
   't-trips':function(){click('mTrips')},
-  't-wal':function(){ // رجوع الموبايل بيسكّر نافذة المحفظة، وإذا انسكرت بالكبس منشيلها من الرجوع
-    click('mWallet');var a=document.querySelectorAll('.ylSh'),w=a[a.length-1],o=true;if(!w||!window.Back)return;
-    Back.push('wal',function(){o=false;w.remove()});
-    var t=setInterval(function(){if(w.isConnected)return;clearInterval(t);if(o)Back.pop('wal')},200)},
+  't-wal':function(){click('mWallet')},
   trips:function(){click('mTrips')},
   places:function(){click('mPlaces')},
   fav:function(){click('mPlaces')},
