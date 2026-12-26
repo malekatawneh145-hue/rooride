@@ -76,7 +76,7 @@
 
   var dragBound = false;
   function bindDrag() {
-    if (dragBound || !window.map) return;
+    if (dragBound || !window.map || !window.map.on) return;
     dragBound = true;
     map.on('dragstart', onUserInteract);
     map.on('zoomstart', function () {
