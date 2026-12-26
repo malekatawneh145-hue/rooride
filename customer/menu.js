@@ -173,10 +173,10 @@
       pf.body.querySelector('#vfP').parentNode.style.display = 'none';
       // عداد إعادة الإرسال
       var left = 60, resend = pf.body.querySelector('#vfResend'), cdEl = pf.body.querySelector('#vfCd');
-      resend.disabled = true; resend.innerHTML = 'إعادة إرسال (<span id="vfCd">60</span>)'; cdEl = pf.body.querySelector('#vfCd');
+      resend.disabled = true; resend.textContent = (window.ylLang==='en'?'Resend (60)':'إعادة إرسال (60)');
       if (vfTimer) clearInterval(vfTimer);
-      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); resend.disabled = false; resend.textContent = 'إعادة إرسال الرمز'; return; } cdEl.textContent = left; }, 1000);
-    } catch (e) { er.textContent = (e && e.message && e.message.length < 80) ? e.message : 'ما قدرنا نبعت الرمز، جرّب بعدين'; }
+      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); resend.disabled = false; resend.textContent = (window.ylLang==='en'?'Resend code':'إعادة إرسال الرمز'); return; } resend.textContent = (window.ylLang==='en'?'Resend ('+left+')':'إعادة إرسال ('+left+')'); }, 1000);
+    } catch (e) { er.textContent = (e && e.message && /[\u0600-\u06FF]/.test(e.message) && e.message.length < 80) ? e.message : 'ما قدرنا نبعت الرمز، جرّب بعدين'; }
     this.disabled = false;
   };
   pf.body.querySelector('#vfCheck').onclick = async function () {
@@ -203,13 +203,13 @@
     try {
       var r = await sb.auth.updateUser({ phone: ph });
       if (r.error) throw r.error;
-      var left = 60, cdEl; this.innerHTML = 'إعادة إرسال (<span id="vfCd">60</span>)'; cdEl = pf.body.querySelector('#vfCd');
+      var left = 60; this.textContent = (window.ylLang==='en'?'Resend (60)':'إعادة إرسال (60)');
       if (vfTimer) clearInterval(vfTimer);
       var self = this;
-      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); self.disabled = false; self.textContent = 'إعادة إرسال الرمز'; return; } cdEl.textContent = left; }, 1000);
+      vfTimer = setInterval(function () { left--; if (left <= 0) { clearInterval(vfTimer); self.disabled = false; self.textContent = (window.ylLang==='en'?'Resend code':'إعادة إرسال الرمز'); return; } self.textContent = (window.ylLang==='en'?'Resend ('+left+')':'إعادة إرسال ('+left+')'); }, 1000);
       var vfE = pf.body.querySelector('#vfErr'); vfE.textContent = 'بعتنالك رمز جديد'; vfE.style.color = '#080';
       setTimeout(function () { if (vfE.textContent === 'بعتنالك رمز جديد') { vfE.textContent = ''; vfE.style.color = ''; } }, 4000);
-    } catch (e) { var vfE2 = pf.body.querySelector('#vfErr'); vfE2.style.color = ''; vfE2.textContent = (e && e.message && e.message.length < 80) ? e.message : 'ما قدرنا نبعت الرمز'; this.disabled = false; }
+    } catch (e) { var vfE2 = pf.body.querySelector('#vfErr'); vfE2.style.color = ''; vfE2.textContent = (e && e.message && /[\u0600-\u06FF]/.test(e.message) && e.message.length < 80) ? e.message : 'ما قدرنا نبعت الرمز'; this.disabled = false; }
   };
   pf.body.querySelector('#vfBack').onclick = function () {
     pf.body.querySelector('#vfOtp').style.display = 'none';
