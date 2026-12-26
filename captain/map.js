@@ -72,7 +72,7 @@ window.capMap = function (box, load) {
           return { type: 'Feature', properties: { o: c[3] }, geometry: { type: 'Polygon', coordinates: [r] } };
         }) }, 'fill', { 'fill-color': '#087443', 'fill-opacity': ['get', 'o'] });
       },
-      resize: function () { m.resize(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
+      resize: function () { m.resize(); m.redraw(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
       cam: function (ll, z, b, dy) { m.easeTo({ center: P(ll), zoom: z - 1, bearing: b, offset: [0, dy], duration: 0 }); },
       ease: function (o) { var q = { duration: 300 }; if (o.bearing != null) q.bearing = o.bearing; if (o.center) q.center = P(o.center); m.easeTo(q); }
     });
