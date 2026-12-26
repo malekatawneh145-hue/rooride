@@ -1,6 +1,6 @@
 // شبكة أولاً، ولو النت مقطوع منرجع آخر نسخة محفوظة من ملفات التطبيق
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
-var C='rrcap-v20';
+var C='rrcap-v25';
 self.addEventListener('install',function(){self.skipWaiting()});
 // الاسم القديم cap-v3 مشترك مع تطبيق ثاني على نفس الدومين: منمسح ملفاتنا إحنا بس منه
 self.addEventListener('activate',function(e){e.waitUntil(caches.has('cap-v3').then(function(h){return h&&caches.open('cap-v3').then(function(c){return c.keys().then(function(k){return Promise.all(k.filter(function(r){return r.url.indexOf(self.registration.scope)===0}).map(function(r){return c.delete(r)}))})})}))});
@@ -30,7 +30,9 @@ self.addEventListener('push',function(e){
   var d={};try{d=e.data.json()}catch(x){}
   e.waitUntil(self.clients.matchAll({type:'window'}).then(function(l){
     if(d.live&&l.some(function(c){return c.visibilityState==='visible'&&c.url.indexOf('/admin.html')<0}))return;
-    return self.registration.showNotification(d.title||'RooRide',{body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'yl',renotify:true,dir:'rtl',lang:'ar',vibrate:[400,150,400],data:{url:d.url}});
+    var opt={body:d.body||'',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'yl',renotify:true,dir:'rtl',lang:'ar',vibrate:[400,150,400],data:{url:d.url}};
+    if(d.requireInteraction)opt.requireInteraction=true;
+    return self.registration.showNotification(d.title||'RooRide',opt);
   }));
 });
 // الضغط على الإشعار بيفتح التطبيق
@@ -38,8 +40,9 @@ self.addEventListener('notificationclick',function(e){
   e.notification.close();
   var u=(e.notification.data&&e.notification.data.url)||'./';
   if(new URL(u,self.registration.scope).origin!==location.origin)u='./';
+  var adm=u.indexOf('admin.html')>=0;
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(l){
-    l=l.filter(function(c){return c.url.indexOf(self.registration.scope)===0&&c.url.indexOf('/admin.html')<0&&c.url.slice(self.registration.scope.length).indexOf('staging/')!==0});
+    l=l.filter(function(c){return c.url.indexOf(self.registration.scope)===0&&c.url.slice(self.registration.scope.length).indexOf('staging/')!==0&&(adm?c.url.indexOf('/admin.html')>=0:c.url.indexOf('/admin.html')<0)});
     if(l.length){l[0].postMessage({push:u});return l[0].focus()}
     return self.clients.openWindow(new URL(u,self.registration.scope).href);
   }));
