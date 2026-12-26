@@ -313,7 +313,7 @@ window.rideHome = async function (sb, driver) {
       if (t && t.pts.length > 0 && d > 60) { var dl = map.dashline([t.pts[t.pts.length - 1], p]); trs.push({ pts: [p], l: null, dl: dl, dash: true }); }
       else trs.push({ pts: [p], l: null, dl: null });
     }
-    else if (d >= 5000) return;
+    else if (d >= 5000) { trs.push({ pts: [p], l: null, dl: null }); trP = p; return; }
     else if (d < 5) return;
     else {
       t.pts.push(p); if (t.pts.length > 1200) t.pts = t.pts.filter(function (x, n) { return n % 2 === 0 || n > 1190; });
@@ -430,15 +430,17 @@ window.rideHome = async function (sb, driver) {
       return sb.auth.getSession().then(bgSend).then(function (ok) { return ok === 401 ? sb.auth.refreshSession().then(bgSend) : ok; }).catch(function () { return false; })
         .then(function (ok) { if (ok !== true) return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }); }).then(function () {}, function () {});
     }
-    return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function () { lastSendOk = Date.now(); }, function () {});
+    return sb.rpc('update_my_location', { p_lat: pt[0], p_lng: pt[1] }).then(function (r) { if (!r.error) lastSendOk = Date.now(); }, function () {});
   }
   var lastSendOk = 0;
 
+  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('timeout')); }, ms); })]); }
   async function freshLoc() {
     var ok = await capFresh(5000);
     if (!ok || !me) return false;
     try {
-      await sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] });
+      var r = await withTimeout(sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }), 6000);
+      if (r.error) return false;
       lastSendOk = Date.now();
       return true;
     } catch (e) { return false; }
@@ -772,15 +774,17 @@ window.rideHome = async function (sb, driver) {
           var sent = await freshLoc();
           if (!sent) {
             btn.textContent = 'قبول الرحلة'; btn.disabled = false; accepting = false;
-            showBill(capGpsOff() ? 'الموقع مطفي. شغّله وجرّب كمان مرة' : 'ما وصل الموقع. تأكد إن النت شغّال وجرّب كمان مرة');
+            showBill(capGpsOff() ? 'الموقع مطفي. شغّله وجرّب كمان مرة' : 'ما وصل الموقع. تأكد إن الموقع (GPS) والنت شغّالين وجرّب كمان مرة');
             shown = null; return;
           }
         }
-        var r = await sb.rpc('accept_order', { p_order_id: o.id });
+        var r;
+        try { r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000); }
+        catch (e) { btn.textContent = 'قبول الرحلة'; btn.disabled = false; accepting = false; showBill('ما وصل الجواب. تأكد إن النت شغّال وجرّب كمان مرة'); shown = null; return; }
         if (r.error && r.error.message && r.error.message.indexOf('location_stale') > -1) {
           btn.textContent = 'عم نحدّث موقعك...';
           var sent2 = await freshLoc();
-          if (sent2) r = await sb.rpc('accept_order', { p_order_id: o.id });
+          if (sent2) try { r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000); } catch (e) { r = { error: { message: 'timeout' } }; }
         }
         ping('orders'); ping('ride');
         if (r.error) {
