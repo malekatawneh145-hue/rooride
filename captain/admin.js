@@ -659,6 +659,61 @@ var PAGES = {
       if (x.trip_status) h('div', 'الرحلة: ' + (typeof ST !== 'undefined' && ST[x.trip_status] || x.trip_status), 'mut', c);
       if (x.lat != null) { var m = h('a', '📍 المكان على الخريطة', null, c); m.href = 'https://www.openstreetmap.org/?mlat=' + x.lat + '&mlon=' + x.lng + '#map=17/' + x.lat + '/' + x.lng; m.target = '_blank'; m.rel = 'noopener'; m.style.color = 'var(--gold)'; }
     });
+    // اشتراك Web Push للطوارئ
+    h('h3', 'إشعارات الطوارئ على هالجهاز');
+    var pushBox = h('div', null, 'card');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) { h('p', 'المتصفح ما بيدعم الإشعارات', 'mut', pushBox); }
+    else {
+      var pushMsg = h('p', 'جاري الفحص...', 'mut', pushBox);
+      var pushBtn = h('button', '', null, pushBox); pushBtn.style.cssText = 'margin:8px 0;padding:8px 16px;border:0;border-radius:6px;background:var(--gold);color:#000;font:600 14px Cairo,sans-serif;cursor:pointer;display:none';
+      var testBtn = h('button', 'جرّب الإشعار', null, pushBox); testBtn.style.cssText = 'margin:8px 8px 8px 0;padding:8px 16px;border:0;border-radius:6px;background:#333;color:#fff;font:600 14px Cairo,sans-serif;cursor:pointer;display:none';
+      var testMsg = h('p', '', 'mut', pushBox); testMsg.style.display = 'none';
+      (async function () {
+        try {
+          var reg = await navigator.serviceWorker.ready;
+          var sub = await reg.pushManager.getSubscription();
+          var ep = sub ? sub.endpoint : null;
+          var sr = await sb.rpc('sos_push_status', { p_endpoint: ep });
+          if (sr.data) {
+            pushMsg.textContent = '✅ الإشعارات شغّالة على هالجهاز';
+            testBtn.style.display = ''; testBtn.onclick = async function () {
+              testBtn.disabled = true; testMsg.style.display = ''; testMsg.textContent = 'جاري الإرسال...';
+              var tr = await sb.rpc('sos_push_test');
+              if (tr.error) testMsg.textContent = tr.error.message === 'too_fast' ? 'جرّب بعد دقيقة' : 'خطأ: ' + tr.error.message;
+              else testMsg.textContent = '✅ تم الإرسال، المفروض يوصلك إشعار';
+              testBtn.disabled = false;
+            };
+          } else {
+            pushMsg.textContent = 'الإشعارات مطفية على هالجهاز';
+            pushBtn.textContent = 'فعّل الإشعارات'; pushBtn.style.display = '';
+            pushBtn.onclick = async function () {
+              pushBtn.disabled = true; pushMsg.textContent = 'جاري التفعيل...';
+              try {
+                var perm = await Notification.requestPermission();
+                if (perm !== 'granted') { pushMsg.textContent = 'ما سمحت بالإشعارات من المتصفح'; pushBtn.disabled = false; return; }
+                var kr = await sb.from('app_config').select('value').eq('key', 'push_public_key').single();
+                if (kr.error || !kr.data) { pushMsg.textContent = 'مفتاح الإشعارات مش موجود'; pushBtn.disabled = false; return; }
+                var vapid = Uint8Array.from(atob(kr.data.value.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); });
+                var reg2 = await navigator.serviceWorker.ready;
+                var newSub = await reg2.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapid });
+                var k = newSub.toJSON();
+                var sv = await sb.rpc('push_save', { p_app: 'admin', p_kind: 'web', p_endpoint: k.endpoint, p_p256dh: k.keys.p256dh, p_auth: k.keys.auth });
+                if (sv.error) { pushMsg.textContent = 'خطأ: ' + sv.error.message; pushBtn.disabled = false; return; }
+                pushMsg.textContent = '✅ تم التفعيل';
+                pushBtn.style.display = 'none';
+                testBtn.style.display = ''; testBtn.onclick = async function () {
+                  testBtn.disabled = true; testMsg.style.display = ''; testMsg.textContent = 'جاري الإرسال...';
+                  var tr2 = await sb.rpc('sos_push_test');
+                  if (tr2.error) testMsg.textContent = tr2.error.message === 'too_fast' ? 'جرّب بعد دقيقة' : 'خطأ: ' + tr2.error.message;
+                  else testMsg.textContent = '✅ تم الإرسال، المفروض يوصلك إشعار';
+                  testBtn.disabled = false;
+                };
+              } catch (ex) { pushMsg.textContent = 'خطأ: ' + (ex.message || ex); pushBtn.disabled = false; }
+            };
+          }
+        } catch (ex) { pushMsg.textContent = 'خطأ: ' + (ex.message || ex); }
+      })();
+    }
   },
   errors: async function () {
     var r = await sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100);
