@@ -91,8 +91,8 @@
    var av=el('div','yl-av');av.innerHTML=ylIco('user',28);dc.append(av,n);card.appendChild(dc);
    var ph=String(x.phone||'').replace(/\D/g,'');
    if(ph){var a=el('div','yl-acts');
-    var call=el('a',null,'اتصال');call.href='tel:'+ph;
-    var wa=el('a','wa','واتساب');wa.href='https://wa.me/'+ph.replace(/^00/,'').replace(/^0/,'962');wa.target='_blank';wa.rel='noopener';
+    var call=el('a');call.href='tel:'+ph;call.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';call.appendChild(el('span',null,'اتصال'));
+    var wa=el('a','wa');wa.href='https://wa.me/'+ph.replace(/^00/,'').replace(/^0/,'962');wa.target='_blank';wa.rel='noopener';wa.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.8-2.2-1.1-1 1a5.5 5.5 0 0 1-2.4-2.4l1-1L10.8 7.5z"/></svg>';wa.appendChild(el('span',null,'واتساب'));
     a.append(call,wa);card.appendChild(a);}
   }
   card.appendChild(tripBox(x));
@@ -187,7 +187,7 @@
  async function tick(){
   if(busy)return;busy=true;
   try{
-   var r=await sb.rpc('my_ride');
+   var r=await Promise.race([sb.rpc('my_ride'),new Promise(function(k){setTimeout(k,10000,{error:{message:'timeout'}})})]);
    if(window.ylNet)ylNet(!(r.error&&(!navigator.onLine||/fetch|network|load failed|timeout/i.test(r.error.message||''))));
    var me=null;try{me=JSON.parse(localStorage.getItem('rr-passenger-auth')).user.id}catch(e){}
    if(r.error){
