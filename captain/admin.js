@@ -177,7 +177,7 @@ async function sosCheck() {
       for (var i = 0; i < 6; i++) { var o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = i % 2 ? 660 : 990; o.connect(g); g.connect(ac.destination); g.gain.value = 0.25; o.start(ac.currentTime + i * 0.3); o.stop(ac.currentTime + i * 0.3 + 0.25); }
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
-    try { navigator.serviceWorker.ready.then(function (reg) { reg.showNotification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos-' + r.data.last, renotify: true, dir: 'rtl', lang: 'ar', vibrate: [400, 150, 400, 150, 400], data: { url: './' } }); }); } catch (e) {}
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos' }); } catch (e) {}
   }
 }
 
