@@ -11,7 +11,7 @@
     '.yl-dlg input{width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px;border:1.5px solid #c9d6cd;border-radius:12px;font:16px Cairo,sans-serif;background:#fff;color:#171817}' +
     '.yl-dlg .b{display:flex;gap:10px}' +
     '.yl-dlg button{flex:1;padding:12px;border:0;border-radius:14px;font:800 16px Cairo,sans-serif;cursor:pointer}' +
-    '.yl-dlg .ok{background:#CE1126;color:#fff}.yl-dlg .no{background:#E7EDE9;color:#171817}';
+    '.yl-dlg .ok{background:#E50920;color:#fff}.yl-dlg .no{background:#E7EDE9;color:#171817}';
   document.head.appendChild(css);
   var T = function (t) { return window.ylT ? window.ylT(t) : t; };
 

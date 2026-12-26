@@ -14,25 +14,25 @@ window.rideHome = async function (sb, driver) {
   root.innerHTML =
     '<style>' +
     // ألوان فاتحة متل تطبيق الزبون، والخريطة لآخر الشاشة
-    '#ride{--bg:#F6F6F4;--card:#fff;--card2:#F6F6F4;--line:#E4E4E0;--ink:#1B1C1B;--muted:#63635F;--brand:#CE1126;--gold:#CE1126;--ok:#007A3D}' +
+    '#ride{--bg:#F4F5F7;--card:#fff;--card2:#F4F5F7;--line:#E6E8EC;--ink:#171717;--muted:#5B606A;--brand:#E50920;--gold:#E50920;--ok:#087443}' +
     '#ride{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;font-family:Cairo,sans-serif}' +
     '#rtop{display:none}' +
     '#rmap{flex:1;min-height:0;background:#EEF1EF;position:relative}#rmapc{position:absolute!important;inset:0}#rmapc .maplibregl-canvas{outline:none}#rattr{position:absolute;right:12px;bottom:24px;font:9px/1 sans-serif;color:rgba(0,0,0,.45);direction:ltr}' +
     '#ride.trip #rfoot{display:none}#ride.trip #rpanel{padding-bottom:calc(16px + env(safe-area-inset-bottom))}#rpanel{padding:16px 16px 14px;max-height:58%;overflow:auto;position:relative;z-index:601;margin-top:-22px;background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.12)}' +
     '#ride button,#ride a.b{width:auto;margin:0;border:0;border-radius:14px;padding:10px 14px;background:var(--card2);color:var(--ink);font:700 15px Cairo,sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px}' +
     // زر الاتصال تحت، قريب من الإبهام. وقت الرحلة بيختفي
-    '#rfoot{position:relative;z-index:601;background:var(--card);padding:0 16px calc(16px + env(safe-area-inset-bottom))}#ride #ronline{width:100%;min-height:54px;justify-content:center;border-radius:16px;font-size:17px;font-weight:800;background:#CE1126;color:#fff}' +
-    '#ride #ronline.on{background:#fff;color:#1B1C1B;border:1.5px solid var(--line)}#ride #ronline.bad{background:#FFF3E8;color:#B54708;border:1.5px solid #F3C9A5}' +
+    '#rfoot{position:relative;z-index:601;background:var(--card);padding:0 16px calc(16px + env(safe-area-inset-bottom))}#ride #ronline{width:100%;min-height:54px;justify-content:center;border-radius:16px;font-size:17px;font-weight:800;background:#E50920;color:#fff}' +
+    '#ride #ronline.on{background:#fff;color:#171717;border:1.5px solid var(--line)}#ride #ronline.bad{background:#FFF3E8;color:#B54708;border:1.5px solid #F3C9A5}' +
     // أزرار الخريطة: نطاق الاستقبال وأماكن الطلبات بصف واحد، وزر موقعي عالطرف التاني
     '#rtools{position:absolute;left:12px;right:12px;bottom:34px;z-index:500;display:flex;gap:8px;align-items:center;direction:rtl}' +
-    '#ride #rtools button{min-height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#1B1C1B;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}#rtools svg{width:18px;height:18px;flex:none;stroke:#CE1126;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
-    '#ride #rtools #rme{width:44px;padding:0;justify-content:center;margin-inline-start:auto}#ride #rtools #rheat.on{background:#CE1126;color:#fff}#rheat.on svg{stroke:#fff}' +
+    '#ride #rtools button{min-height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#171717;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.18)}#rtools svg{width:18px;height:18px;flex:none;stroke:#E50920;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+    '#ride #rtools #rme{width:44px;padding:0;justify-content:center;margin-inline-start:auto}#ride #rtools #rheat.on{background:#E50920;color:#fff}#rheat.on svg{stroke:#fff}' +
     // البوصلة: فوق زر موقعي (وقت الرحلة بتنزل مكانه). الإبرة الحمرا عالشمال
-    '#ride #rcomp{position:absolute;bottom:88px;left:12px;z-index:500;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}#ride.trip #rcomp{bottom:34px}#rcomp svg{width:30px;height:30px}#ride #rcomp.on{background:#CE1126}#rcomp .s{fill:#B9C4BE}#ride #rcomp.on .s{fill:#fff}' +
-    '#ride.trip #rtools>:not(#rme){display:none}#ride.trip #rcomp{bottom:88px}#ride.trip #rme.on{background:#CE1126;color:#fff}#ride.trip #rme.on svg{stroke:#fff}' +
+    '#ride #rcomp{position:absolute;bottom:88px;left:12px;z-index:500;width:44px;height:44px;padding:0;justify-content:center;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}#ride.trip #rcomp{bottom:34px}#rcomp svg{width:30px;height:30px}#ride #rcomp.on{background:#E50920}#rcomp .s{fill:#B9C4BE}#ride #rcomp.on .s{fill:#fff}' +
+    '#ride.trip #rtools>:not(#rme){display:none}#ride.trip #rcomp{bottom:88px}#ride.trip #rme.on{background:#E50920;color:#fff}#ride.trip #rme.on svg{stroke:#fff}' +
     '.carIc>div{position:relative;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;background:rgba(206,17,38,.13)}.carIc .dir{position:relative;width:64px;height:64px;display:grid;place-items:center;transition:transform .25s linear}.carIc .dir>svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}@media (prefers-reduced-motion:reduce){.carIc .dir{transition:none}}' +
     '.rgps{text-align:center}.rgps>span{display:grid;place-items:center;width:76px;height:76px;margin:2px auto 10px;border-radius:50%;background:#FDECEA}.rgps svg{width:40px;height:40px;fill:none;stroke:#B3372B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rgps b{display:block;font-size:20px;font-weight:800;margin-bottom:2px}' +
-    '.rwait{display:flex;align-items:center;gap:14px}.rwait>span{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(18,161,80,.12);display:grid;place-items:center}.rwait>span:before{content:"";width:12px;height:12px;border-radius:50%;background:#007A3D;animation:rpulse 1.8s ease-out infinite}' +
+    '.rwait{display:flex;align-items:center;gap:14px}.rwait>span{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(18,161,80,.12);display:grid;place-items:center}.rwait>span:before{content:"";width:12px;height:12px;border-radius:50%;background:#087443;animation:rpulse 1.8s ease-out infinite}' +
     '.rwait.off>span{background:#EDF0EE}.rwait.off>span:before{background:#98A39D;animation:none}@keyframes rpulse{0%{box-shadow:0 0 0 0 rgba(18,161,80,.45)}100%{box-shadow:0 0 0 16px rgba(18,161,80,0)}}@media (prefers-reduced-motion:reduce){.rwait>span:before{animation:none}}' +
     '#ride button.big{width:100%;justify-content:center;background:var(--brand);color:#fff;padding:18px;margin-top:12px;font-size:18px}' +
     '.rrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}' +
@@ -45,9 +45,9 @@ window.rideHome = async function (sb, driver) {
     '.rnote{margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(61,220,132,.10);color:var(--ink);font-size:14px;font-weight:700;white-space:pre-wrap}' +
     '.rmeter{margin-top:12px;padding:14px;border-radius:18px;background:var(--card2);border:1px solid var(--line)}' +
     '.rfare{font:800 44px Cairo,sans-serif;color:var(--ink);line-height:1.2}' +
-    '.rbar{height:6px;border-radius:6px;background:var(--line);margin:8px 0 6px;overflow:hidden}.rbar i{display:block;height:100%;width:0;background:#007A3D;transition:width .6s}' +
+    '.rbar{height:6px;border-radius:6px;background:var(--line);margin:8px 0 6px;overflow:hidden}.rbar i{display:block;height:100%;width:0;background:#087443;transition:width .6s}' +
     '.rns{display:block;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid var(--brand);background:transparent;color:var(--brand);font:800 15px Cairo,sans-serif}.rns:disabled{opacity:.5;border-color:var(--line);color:var(--muted)}' +
-    '#ylChat{--chat-bg:#fff;--chat-ink:#1B1C1B;--chat-line:#E4E4E0;--chat-soft:#F6F6F4;--brand:#CE1126}' +
+    '#ylChat{--chat-bg:#fff;--chat-ink:#171717;--chat-line:#E6E8EC;--chat-soft:#F4F5F7;--brand:#E50920}' +
     '.rpt{display:flex;gap:10px;align-items:flex-start}.rpt i{width:10px;height:10px;border-radius:50%;margin-top:10px;flex:none}' +
     '.rpt.a i{background:var(--ok)}.rpt.b i{background:var(--brand)}' +
     '#ride a.wa{background:#1FA855;color:#fff}' +
@@ -75,7 +75,7 @@ window.rideHome = async function (sb, driver) {
 
   // ===== النت الضعيف: الرحلة بتكمّل والكبسات بتنحفظ وبتنبعت لما يرجع النت =====
   window.YL_CHAT_QUICK = ['أنا بالطريق', 'وصلت، أنا ناطرك', 'دقيقتين وبكون عندك', 'وين بالضبط؟'];
-  load('script', { src: 'chat.js?v=4.86' }).catch(function () {});
+  load('script', { src: 'chat.js?v=4.98' }).catch(function () {});
   function isNet(e) { var m = String((e && (e.message || e)) || ''); return !navigator.onLine || /fetch|network|load failed|timeout|ERR_|offline/i.test(m); }
   function withTimeout(pr, ms) { return Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok({ error: { message: 'timeout' } }); }, ms); })]); }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -189,7 +189,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=5.86' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=5.98' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -244,7 +244,7 @@ window.rideHome = async function (sb, driver) {
   };
 
   // سيارة من فوق (نفس رسمة تطبيق الزبون، بالأخضر)
-  var CAR = '<svg width="24" height="42" viewBox="0 0 24 42"><rect x="3" y="2" width="18" height="38" rx="7" fill="#CE1126" stroke="#fff" stroke-width="2"/><path d="M6 5.6q2-1.8 4-1.9M18 5.6q-2-1.8-4-1.9" stroke="#FFD84D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M5.5 13C6 9 18 9 18.5 13l-1 6h-11z" fill="#E6E6E2"/><rect x="6.5" y="19.5" width="11" height="10" rx="2" fill="#7E0A17"/><path d="M6.5 30h11l.7 4C18 36 6 36 5.8 34z" fill="#E6E6E2"/></svg>';
+  var CAR = '<svg width="34" height="66" viewBox="0 0 34 66" style="filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))"><path d="M17 2c8 0 12 3 13 10 1 8 1 34 0 43-1 6-5 9-13 9s-12-3-13-9C3 46 3 20 4 12 5 5 9 2 17 2z" fill="#fff" stroke="#b4b9ba"/><path d="M6 22c3-5 19-5 22 0l-2.500 8h-17z" fill="#2a3134"/><path d="M8 50h18l2 6c-4 3-18 3-22 0z" fill="#2a3134"/><rect x="8.5" y="31" width="17" height="18" rx="3" fill="#eceeee"/><path d="M5 26v24M29 26v24" stroke="#2a3134" stroke-width="2"/><path d="M6 7l5-2M28 7l-5-2" stroke="#f0c95a" stroke-width="2.2" stroke-linecap="round"/><path d="M6 61l5 1M28 61l-5 1" stroke="#CE1126" stroke-width="2.2" stroke-linecap="round"/></svg>';
   // اتجاه السيارة على الخريطة
   var dirPt = null, gpsDirAt = 0, dirNow = null, cmp = null, cmpAt = 0;
   function turn(h) {
@@ -414,7 +414,7 @@ window.rideHome = async function (sb, driver) {
     if (routed === key) return;
     clearRoute();
     routed = key;
-    goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="#161716" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
+    goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="' + (curSt === 'started' ? '#E50920' : '#087443') + '" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
     if (!me) { map.setView(goal, 15); routed = null; return; }
     var pts = [me, goal], km = kmTo(me, goal), min = null;
     try {
@@ -1119,7 +1119,7 @@ function finalBill(price, promo, info) {
   row('من ← إلى', info.from ? info.from + ' ← ' + (info.to || 'بدون وجهة') : null);
   if (promo) row('كود خصم', 'الفرق على حساب التطبيق');
   var ok = document.createElement('button'); ok.textContent = 'استلمت المبلغ';
-  ok.style.cssText = 'width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:#CE1126;color:#fff;font:800 17px Cairo,sans-serif';
+  ok.style.cssText = 'width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:#E50920;color:#fff;font:800 17px Cairo,sans-serif';
   ok.onclick = function () { bg.remove(); var f = window._afterBill; window._afterBill = null; if (f) f(); };
   c.appendChild(ok); bg.appendChild(c); document.body.appendChild(bg);
 }
@@ -1133,7 +1133,7 @@ function showBill(text) {
   p.textContent = text; p.style.whiteSpace = 'pre-line';
   var ok = document.createElement('button');
   ok.textContent = 'تم';
-  ok.style.cssText = 'width:100%;padding:12px;border:0;border-radius:10px;background:#CE1126;color:#fff;font:700 16px Cairo,sans-serif';
+  ok.style.cssText = 'width:100%;padding:12px;border:0;border-radius:10px;background:#E50920;color:#fff;font:700 16px Cairo,sans-serif';
   ok.onclick = function () { bg.remove(); };
   card.append(p, ok);
   bg.appendChild(card);
