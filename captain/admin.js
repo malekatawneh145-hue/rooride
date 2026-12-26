@@ -24,7 +24,7 @@ function login(note) {
   var btn = h('button', 'دخول', 'p');
   var msg = h('p', note || '', 'mut');
   btn.onclick = async function () {
-    var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } });
+    var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
     if (r.error) msg.textContent = 'الإيميل أو كلمة السر غلط';
     else start();
   };
@@ -150,7 +150,7 @@ async function sendReset(email, isCaptain, btn) {
   btn.disabled = true;
   var base = /rooridejo\.com/.test(location.host) ? 'https://rooridejo.com' : location.origin + '/rooride';
   var to = isCaptain ? base + '/captain/index.html' : base + '/customer/index.html';
-  var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: to, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
+  var r = await sb.auth.resetPasswordForEmail(email, { redirectTo: to, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
   btn.disabled = false;
   alert(r.error ? (/rate|seconds|limit/i.test(r.error.message) ? 'انبعت كتير مؤخراً، جرّب بعد شوي (Supabase بيحدّد عدد الإيميلات)' : 'ما انبعت: ' + r.error.message) : 'انبعت ✅ الشخص بيوصله إيميل فيه رابط ليغيّر كلمة السر');
 }

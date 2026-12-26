@@ -219,7 +219,7 @@
           if (newP === oldP) return say('كلمة السر الجديدة لازم تكون غير القديمة');
           var btn = this; btn.disabled = true; btn.textContent = 'عم يتغيّر…';
           try {
-            var chk = await sb().auth.signInWithPassword({ email: cap.email, password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } });
+            var chk = await sb().auth.signInWithPassword({ email: cap.email, password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
             if (chk.error) throw new Error('old_wrong');
             var up = await sb().auth.updateUser({ password: newP });
             if (up.error && /reauthenticat|nonce/i.test(up.error.message || '')) {
