@@ -112,8 +112,9 @@ async function start() {
   sb.rpc('admin_role').then(function (r) { if (r.data === 'support') nav.querySelectorAll('button').forEach(function (b) { if (b.textContent === 'الأسعار والإعدادات') b.style.display = 'none'; }); });
   show();
   clearInterval(auto);
-  auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); }, 15000);
+  auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); monCheck(); }, 15000);
   sosCheck();
+  monCheck();
   mfaWarn();
   try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
 }
@@ -179,6 +180,19 @@ async function sosCheck() {
     try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
     try { if (window.Notification && Notification.permission === 'granted') new Notification('🚨 بلاغ طوارئ', { body: 'في ' + n + ' بلاغ جديد. افتح لوحة الإدارة', requireInteraction: true, tag: 'yl-sos' }); } catch (e) {}
   }
+}
+
+var monLast = null;
+async function monCheck() {
+  try {
+    var r = await sb.from('monitor_alerts').select('id,alert_type,target,message,at').order('at', { ascending: false }).limit(1).maybeSingle();
+    if (r.error || !r.data) return;
+    if (monLast === r.data.id) return;
+    monLast = r.data.id;
+    var ATYPES = { uptime_down: 'الموقع وقع', uptime_up: 'الموقع رجع', error_spike: 'أخطاء كثيرة' };
+    var msg = (ATYPES[r.data.alert_type] || r.data.alert_type) + (r.data.target ? ' — ' + r.data.target : '');
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('RooRide Monitor', { body: msg, tag: 'rr-mon-' + r.data.id }); } catch (e) {}
+  } catch (e) {}
 }
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
