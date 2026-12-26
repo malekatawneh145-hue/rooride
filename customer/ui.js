@@ -179,8 +179,8 @@
     if(pin)window.setDest(ll);
   }
 
-  function bindMapClick(m){
-    m.on('click',function(e){
+  if(window.map){
+    window.map.on('click',function(e){
       var ll=[e.latlng.lat,e.latlng.lng];
       if(pending){
         saved[pending]=ll;
@@ -202,8 +202,6 @@
       }
     });
   }
-  if(window.map&&window.map.on)bindMapClick(window.map);
-  else{var prev=window.onMapReady;window.onMapReady=function(m){if(prev)prev(m);if(m&&m.on)bindMapClick(m)};}
 
   // الزبون رفض إذن الموقع (أو ما قدرنا نجيبه): شرح بسيط + يحدد مكانه بإيده
   var helpShown=false;
@@ -617,9 +615,7 @@
   pick.addEventListener('input',function(){window.runSearch(pick);});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')window.runSearch($('q'));});
   pick.addEventListener('keydown',function(e){if(e.key==='Enter')window.runSearch(pick);});
-  function bindMoveHide(m){m.on('movestart',function(){window.hideSuggestions();});}
-  if(window.map&&window.map.on)bindMoveHide(window.map);
-  else{var pm2=window.onMapReady;window.onMapReady=function(m){if(pm2)pm2(m);if(m&&m.on)bindMoveHide(m)};}
+  if(window.map)window.map.on('movestart',function(){window.hideSuggestions();});
 
   buildSheetControls();
   setTimeout(function(){locateMe(true);}, 800);
