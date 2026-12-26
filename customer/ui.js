@@ -535,7 +535,8 @@
       m.innerHTML='<h3 style="margin:0 0 12px;font:800 20px Cairo,sans-serif">بأي مدينة أنت؟</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="ylCityList"></div>';
       var list=m.querySelector('#ylCityList');
       YL_CITIES.forEach(function(c){ var b=document.createElement('button'); b.type='button'; b.textContent=c.n; b.style.cssText='padding:12px;border:1.5px solid #D8D8D3;border-radius:12px;background:#fff;color:#171717;font:700 16px Cairo,sans-serif;cursor:pointer'; b.onclick=function(){ try{localStorage.setItem('rr_city',c.n);}catch(e){} bg.remove(); done(c); }; list.appendChild(b); });
-      bg.appendChild(m); bg.onclick=function(e){ if(e.target===bg){ bg.remove(); done(null); } };
+      bg.appendChild(m); bg.onclick=function(e){ if(e.target===bg){ bg.remove(); window.Back&&Back.pop('city'); done(null); } };
+      if(window.Back)Back.push('city',function(){bg.remove();done(null)});
       document.body.appendChild(bg);
     });
   };

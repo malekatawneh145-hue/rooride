@@ -661,13 +661,14 @@ window.rideHome = async function (sb, driver) {
     bx.appendChild(ok);
     var no = add(bx, 'button', 'رجوع');
     no.style.cssText = 'display:block;width:100%;padding:14px;margin-top:8px;border:0;background:none;color:var(--ink);font:800 16px Cairo,sans-serif';
-    no.onclick = function () { bg.remove(); };
+    if(window.Back)Back.push('rcx',function(){bg.remove()});
+    no.onclick = function () { bg.remove(); window.Back&&Back.pop('rcx'); };
     ok.onclick = async function () {
       ok.disabled = true; ok.textContent = 'عم نلغي...';
       var reason = pick === 'سبب ثاني' && other.value.trim() ? other.value.trim() : pick;
       var r = await sb.rpc('driver_cancel_trip', { p_reason: reason });
       ping('ride');
-      bg.remove();
+      bg.remove(); window.Back&&Back.pop('rcx');
       if (r.error) { showBill(r.error.message.indexOf('nothing_to_cancel') > -1 ? 'ما بتقدر تلغي، الرحلة بلشت أو خلصت' : 'ما زبط الإلغاء، جرّب كمان مرة'); }
       else { curTrip = null; waitTrip(null); showBill('انلغت الرحلة ✅ وصار فيك تستلم طلبات'); }
       shown = null; refresh();
@@ -1120,7 +1121,8 @@ function finalBill(price, promo, info) {
   if (promo) row('كود خصم', 'الفرق على حساب التطبيق');
   var ok = document.createElement('button'); ok.textContent = 'استلمت المبلغ';
   ok.style.cssText = 'width:100%;margin-top:14px;padding:14px;border:0;border-radius:16px;background:#CE1126;color:#fff;font:800 17px Cairo,sans-serif';
-  ok.onclick = function () { bg.remove(); var f = window._afterBill; window._afterBill = null; if (f) f(); };
+  if(window.Back)Back.push('capBill',function(){bg.remove();var f=window._afterBill;window._afterBill=null;if(f)f()});
+  ok.onclick = function () { bg.remove(); window.Back&&Back.pop('capBill'); var f = window._afterBill; window._afterBill = null; if (f) f(); };
   c.appendChild(ok); bg.appendChild(c); document.body.appendChild(bg);
 }
 
@@ -1134,7 +1136,8 @@ function showBill(text) {
   var ok = document.createElement('button');
   ok.textContent = 'تم';
   ok.style.cssText = 'width:100%;padding:12px;border:0;border-radius:10px;background:#CE1126;color:#fff;font:700 16px Cairo,sans-serif';
-  ok.onclick = function () { bg.remove(); };
+  if(window.Back)Back.push('sBill',function(){bg.remove()});
+  ok.onclick = function () { bg.remove(); window.Back&&Back.pop('sBill'); };
   card.append(p, ok);
   bg.appendChild(card);
   document.body.appendChild(bg);

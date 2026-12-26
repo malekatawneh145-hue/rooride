@@ -97,7 +97,7 @@ window.ylRideStep=function(x,prev){
   var e=(($('#ylDriver .yl-eta')||{}).textContent||'').replace(/^.*?بحوالي /,''),st=x.status;
   $('#nT .ti').textContent=st=='coming'?'الكابتن جاي عليك':st=='arrived'?'الكابتن وصل':'بلشت الرحلة';
   var r=Math.PI/180,D=x.drv_lat?6371*Math.hypot((x.drv_lat-x.pickup_lat)*r,(x.drv_lng-x.pickup_lng)*r*Math.cos(x.pickup_lat*r))*1.4:0;
-  $('#nT .et').innerHTML=st=='coming'?esc(e||'بالطريق')+'<small>'+(D<1?Math.round(D*100)*10+' متر':D.toFixed(1)+' كم')+'</small>':st=='arrived'?'<span style="font-size:21px">ناطرك بمكانك</span>':x.dest_lat&&x.dest_lat!=0?'<small>رايحين على</small><span style="font-size:21px">'+esc(x.dest_name)+'</span>':'<span style="font-size:21px">الأجرة حسب العداد</span>';
+  $('#nT .et').innerHTML=st=='coming'?esc(e||'بالطريق')+'<small>'+(D<1?Math.round(D*100)*10+' متر':D.toFixed(1)+' كم')+'</small>':st=='arrived'?'<span style="font-size:21px">ناطرك بمكانك</span>':x.dest_lat&&x.dest_lat!=0?'<small>رايحين على</small><span style="font-size:21px">'+esc(x.dest_name||'الوجهة')+'</span>':'<span style="font-size:21px">الأجرة حسب العداد</span>';
   $('#nT .bt').innerHTML='<div style="display:flex;align-items:center;gap:14px;margin-bottom:12px">'+who(x)+'<div style="text-align:left">'+car(x)+'</div></div><div class="al"></div>'+fare(x)+acts(x);
   setTimeout(fit,50);
 };
