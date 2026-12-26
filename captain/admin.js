@@ -647,48 +647,6 @@ var PAGES = {
     body.innerHTML = '';
     h('h3', 'بلاغات الطوارئ (' + list.length + ')');
     h('p', 'زبون أو كابتن كبس زر الطوارئ وقت الرحلة. تواصل معه بسرعة.', 'mut');
-    // إشعارات الطوارئ (Web Push)
-    var pushBox = h('div', null, 'card');
-    pushBox.style.cssText = 'padding:12px;margin:12px 0';
-    var pushSt = h('span', '⏳ جاري الفحص...', null, pushBox);
-    (async function () {
-      try {
-        if (!('serviceWorker' in navigator && 'PushManager' in window)) { pushSt.textContent = '❌ متصفحك ما بيدعم الإشعارات'; return; }
-        var sr = await sb.rpc('sos_push_status');
-        if (sr.error) { pushSt.textContent = '❌ ' + sr.error.message; return; }
-        if (sr.data) {
-          pushSt.textContent = '✅ إشعارات الطوارئ شغّالة';
-          var tb = document.createElement('button');
-          tb.textContent = 'جرّب الإشعار';
-          tb.style.cssText = 'margin-right:12px;padding:6px 14px;border:1px solid #aaa;border-radius:6px;background:transparent;color:inherit;cursor:pointer';
-          pushBox.appendChild(tb);
-          tb.onclick = async function () { tb.disabled = true; var t = await sb.rpc('sos_push_test'); tb.disabled = false; if (t.error) alert(t.error.message); };
-        } else {
-          pushSt.textContent = '❌ إشعارات الطوارئ مطفية';
-          var eb = document.createElement('button');
-          eb.textContent = 'فعّل الإشعارات';
-          eb.style.cssText = 'margin-right:12px;padding:6px 14px;border:0;border-radius:6px;background:#d92d20;color:#fff;cursor:pointer;font-weight:700';
-          pushBox.appendChild(eb);
-          eb.onclick = async function () {
-            try {
-              eb.disabled = true; eb.textContent = '⏳';
-              if (Notification.permission === 'default') await Notification.requestPermission();
-              if (Notification.permission !== 'granted') { eb.textContent = 'الإشعارات ممنوعة بالمتصفح'; return; }
-              var c = await sb.from('app_config').select('value').eq('key', 'push_public_key').maybeSingle();
-              if (!c.data || !c.data.value) { eb.textContent = 'مفتاح الإشعارات مش موجود'; return; }
-              var key = atob(c.data.value.replace(/-/g, '+').replace(/_/g, '/')), ka = new Uint8Array(key.length);
-              for (var i = 0; i < key.length; i++) ka[i] = key.charCodeAt(i);
-              var reg = await navigator.serviceWorker.ready, s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: ka });
-              var j = s.toJSON();
-              var sv = await sb.rpc('push_save', { p_app: 'admin', p_kind: 'web', p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
-              if (sv.error) { eb.textContent = '❌ ' + sv.error.message; return; }
-              pushSt.textContent = '✅ إشعارات الطوارئ شغّالة';
-              eb.remove();
-            } catch (e) { eb.textContent = '❌ ' + (e.message || e); eb.disabled = false; }
-          };
-        }
-      } catch (e) { pushSt.textContent = '❌ ' + (e.message || e); }
-    })();
     if (!list.length) h('p', 'ما في بلاغات 👍', 'mut');
     list.forEach(function (x) {
       var c = h('div', null, 'card');
