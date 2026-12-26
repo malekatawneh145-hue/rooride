@@ -14,7 +14,9 @@ window.normJoPhone = function (v) {
     + '#ab input{width:100%;box-sizing:border-box;padding:16px;margin-bottom:12px;border:1px solid #ccc;border-radius:16px;font-size:17px;text-align:center}'
     + '#ab button{width:100%;padding:16px;margin-bottom:12px;border-radius:16px;font-size:18px;cursor:pointer;border:1px solid ' + O + ';background:#fff;color:' + O + '}'
     + '#ab button.p{background:' + O + ';color:#fff}'
-    + '#ab .m{text-align:center;min-height:22px;margin-bottom:8px;font-size:15px}';
+    + '#ab .m{text-align:center;min-height:22px;margin-bottom:8px;font-size:15px}'
+    + '#ab .sub{text-align:center;font-size:13px;color:#5B606A;margin-top:16px}'
+    + '#ab .sub a{color:' + O + '}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var box = document.createElement('div'); box.id = 'ab';
@@ -22,7 +24,6 @@ window.normJoPhone = function (v) {
 
   function inp(id, ph, type) { return '<input id="' + id + '" placeholder="' + ph + '" type="' + (type || 'text') + '">'; }
   function $(id) { return box.querySelector('#' + id); }
-  // رسائل Supabase بالإنجليزي -> عربي
   var AR = [[/already registered|already been registered|already exists/i, 'هالإيميل مسجّل قبل، جرّب تسجّل دخول أو "نسيت كلمة السر"'],
     [/password should be at least|weak_password|password is too weak|weak password/i, 'كلمة السر ضعيفة، لازم 8 أحرف على الأقل'],
     [/same password|different from the old/i, 'كلمة السر الجديدة لازم تكون غير القديمة'],
@@ -39,14 +40,103 @@ window.normJoPhone = function (v) {
 
   function uncover() { var c = document.getElementById('cvr'); if (c) c.remove(); }
 
-  function login() {
+  // === الشاشة الرئيسية: دخول بالرقم ===
+  function phoneEntry() {
     view('<img class="yl-logo" src="icon-192.png" alt="" style="object-fit:cover">RooRide<div class="yl-tag" style="font-size:15px;font-weight:500;margin:6px 0 0">مشوارك أسهل، بسعر واضح</div>',
+      '<p style="text-align:center;font-size:15px;margin:0 0 16px">أدخل رقمك وبنبعتلك رمز على واتساب</p>'
+      + inp('ph', '07XXXXXXXX', 'tel')
+      + '<button class="p" id="go">ابعتلي رمز</button>'
+      + '<div class="sub"><a href="#" id="eml">ادخل بالإيميل</a></div>');
+    var phi = $('ph');
+    phi.setAttribute('inputmode', 'tel');
+    phi.setAttribute('maxlength', '13');
+    phi.setAttribute('dir', 'ltr');
+    $('eml').onclick = function (e) { e.preventDefault(); emailLogin(); };
+    $('go').onclick = async function () {
+      var raw = phi.value, norm = normJoPhone(raw);
+      if (!norm) return msg('الرقم لازم يكون أردني مثل 0791234567');
+      var intl = '+962' + norm.slice(1);
+      var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الإرسال…';
+      var r;
+      try {
+        r = await sb.auth.signInWithOtp({ phone: intl, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } });
+      } catch (e) {
+        r = { error: { message: 'network ' + (e && e.message || '') } };
+      }
+      go.disabled = false; go.textContent = t0;
+      if (r.error) {
+        var em = String(r.error.message || '');
+        if (/ما قدرنا نبعت|unable to send/i.test(em)) return msg('ما قدرنا نبعت الرمز، جرّب بعدين أو ادخل بالإيميل');
+        return msg(em);
+      }
+      phoneOtp(intl);
+    };
+  }
+
+  // === شاشة الرمز ===
+  function phoneOtp(phone) {
+    var display = '0' + phone.replace('+962', '');
+    view('أكّد رقمك',
+      '<p style="text-align:center;font-size:15px;line-height:1.8;margin:0 0 16px">بعتنالك رمز على واتساب<br><b style="direction:ltr;unicode-bidi:embed">' + display + '</b></p>'
+      + inp('otp', 'الرمز', 'text')
+      + '<button class="p" id="go">تأكيد</button>'
+      + '<button id="resend" disabled>إعادة إرسال (<span id="cd">60</span>)</button>'
+      + '<button id="back" style="border:none">تغيير الرقم</button>');
+    var o = $('otp');
+    o.setAttribute('inputmode', 'numeric');
+    o.setAttribute('maxlength', '6');
+    o.setAttribute('autocomplete', 'one-time-code');
+    o.focus();
+
+    // عداد 60 ثانية لإعادة الإرسال
+    var left = 60, cdEl = $('cd'), resend = $('resend');
+    var timer = setInterval(function () {
+      left--;
+      if (left <= 0) { clearInterval(timer); resend.disabled = false; resend.textContent = 'إعادة إرسال الرمز'; return; }
+      cdEl.textContent = left;
+    }, 1000);
+
+    $('back').onclick = function () { clearInterval(timer); phoneEntry(); };
+    $('go').onclick = async function () {
+      var t = o.value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
+      if (!t || t.length < 6) return msg('اكتب الرمز المكوّن من 6 أرقام');
+      var go = $('go'); go.disabled = true; msg('جاري التحقق...', true);
+      var r;
+      try { r = await sb.auth.verifyOtp({ phone: phone, token: t, type: 'sms' }); }
+      catch (e) { r = { error: { message: 'network' } }; }
+      go.disabled = false;
+      if (r.error) return msg('الرمز غلط أو انتهت مدته، جرّب مرة ثانية');
+      clearInterval(timer);
+      box.style.display = 'none';
+    };
+    resend.onclick = async function () {
+      if (resend.disabled) return;
+      resend.disabled = true;
+      var r;
+      try { r = await sb.auth.signInWithOtp({ phone: phone, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } }); }
+      catch (e) { r = { error: { message: 'network' } }; }
+      if (r.error) { resend.disabled = false; return msg(r.error.message); }
+      msg('بعتنالك رمز جديد', true);
+      left = 60; cdEl = $('cd');
+      resend.innerHTML = 'إعادة إرسال (<span id="cd">60</span>)';
+      cdEl = $('cd');
+      timer = setInterval(function () {
+        left--;
+        if (left <= 0) { clearInterval(timer); resend.disabled = false; resend.textContent = 'إعادة إرسال الرمز'; return; }
+        cdEl.textContent = left;
+      }, 1000);
+    };
+  }
+
+  // === دخول بالإيميل (فولباك) ===
+  function emailLogin() {
+    view('<img class="yl-logo" src="icon-192.png" alt="" style="object-fit:cover">RooRide',
       inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
-      + '<button class="p" id="go">دخول</button><button id="new">إنشاء حساب جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>');
-    if ($('lng')) $('lng').onclick = function () { if (window.setLang) setLang((window.ylLang || 'ar') === 'en' ? 'ar' : 'en'); };
+      + '<button class="p" id="go">دخول</button><button id="new">إنشاء حساب جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button>'
+      + '<div class="sub"><a href="#" id="phn">ادخل بالرقم</a></div>');
+    $('phn').onclick = function (e) { e.preventDefault(); phoneEntry(); };
     $('fg').onclick = forgot;
     $('go').onclick = async function () {
-      // الزر بيتعطّل وقت الدخول، وغلط النت ما بيطلع "كلمة السر غلط"
       var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الدخول…';
       var r;
       try { r = await sb.auth.signInWithPassword({ email: $('e').value.trim(), password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } }); }
@@ -68,7 +158,7 @@ window.normJoPhone = function (v) {
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
       + '<div style="text-align:center;font-size:13px;color:#5B606A;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#E50920">شروط الاستخدام والخصوصية</a></div>');
-    $('back').onclick = login;
+    $('back').onclick = emailLogin;
     $('go').onclick = async function () {
       var fn = $('fn').value.trim(), ln = $('ln').value.trim(), em = $('e').value.trim();
       var a = $('p1').value, b = $('p2').value, ph = normJoPhone($('ph').value);
@@ -86,7 +176,6 @@ window.normJoPhone = function (v) {
       });
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
       if (r.error) return msg(r.error.message);
-      // ما منكشف إذا الإيميل مسجّل قبل (نفس الشاشة دايماً)
       if (r.data.session) { box.style.display = 'none'; return; }
       sent(em);
     };
@@ -104,7 +193,7 @@ window.normJoPhone = function (v) {
     o.setAttribute('inputmode', 'numeric');
     o.setAttribute('maxlength', '8');
     o.setAttribute('autocomplete', 'one-time-code');
-    $('back').onclick = login;
+    $('back').onclick = emailLogin;
     $('go').onclick = async function () {
       var t = o.value.replace(/\s/g, '');
       if (!t) return msg('اكتب الرمز');
@@ -125,7 +214,7 @@ window.normJoPhone = function (v) {
       '<p style="text-align:center">اكتب إيميلك وبنبعتلك رابط لتغيّرها</p>'
       + inp('e', 'الإيميل', 'email')
       + '<button class="p" id="go">إرسال الرابط</button><button id="back">رجوع</button>');
-    $('back').onclick = login;
+    $('back').onclick = emailLogin;
     $('go').onclick = async function () {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
@@ -146,7 +235,7 @@ window.normJoPhone = function (v) {
       + '<button id="ragain">إرسال الرابط من جديد</button>'
       + '<button id="rback">رجوع لتسجيل الدخول</button>');
     $('rem').textContent = em;
-    $('rback').onclick = login;
+    $('rback').onclick = emailLogin;
     $('ragain').onclick = async function () {
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
       $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
@@ -173,7 +262,6 @@ window.normJoPhone = function (v) {
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
       var r = await sb.auth.updateUser({ password: a });
-      // إذا السيرفر طلب تأكيد الهوية (تغيير كلمة السر الآمن): منبعت رمز على الإيميل ومنطلبه
       if (r.error && /reauthenticat|nonce/i.test(r.error.message || '')) {
         await sb.auth.reauthenticate();
         var code = window.ylPrompt ? await ylPrompt('بعتنالك رمز على إيميلك لتأكيد تغيير كلمة السر. اكتبه هون:') : null;
@@ -189,25 +277,18 @@ window.normJoPhone = function (v) {
 
   var recovering = !!window.rrRecovery;
 
-  function sentOld(em) {
-    view('تأكد من إيميلك ' + ylIco('mail',20),
-      '<p style="text-align:center;line-height:1.8">بعتنا رابط تأكيد على<br><b>' + em + '</b><br>اضغط الرابط وراح يرجعك للموقع وتدخل تلقائي.<br><small>إذا ما وصل شوف مجلد Spam</small></p>'
-      + '<button id="back">رجوع لتسجيل الدخول</button>');
-    $('back').onclick = login;
-  }
-
   sb.auth.onAuthStateChange(function (ev, session) {
     if (ev === 'PASSWORD_RECOVERY') { recovering = true; newpass(); return; }
     if (ev === 'SIGNED_OUT' && !recovering) {
       recovering = false; window.activeRide = false; document.body.classList.remove('ride-on');
       ['rr_saved','rr_saved_names','rr_recent','rr_pn','rr_ride'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
-      box.style.display = ''; login(); return;
+      box.style.display = ''; phoneEntry(); return;
     }
     if (session && !recovering) box.style.display = 'none';
   });
 
   sb.auth.getSession().then(function (r) {
-    if (r.data.session) { if (window.rrRecovery) newpass(); else if (!recovering) box.style.display = 'none'; } else { recovering = false; login(); }
+    if (r.data.session) { if (window.rrRecovery) newpass(); else if (!recovering) box.style.display = 'none'; } else { recovering = false; phoneEntry(); }
     uncover();
   });
 })();
