@@ -24,5 +24,5 @@ jobs:
       - name: Check Supabase API
         run: |
           status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 'https://mdeelwztmnwrgvkuhtlr.supabase.co/rest/v1/')
-          echo "Supabase: $status (any response = up)"
-          [ "$status" -gt 0 ] || exit 1
+          echo "Supabase: $status"
+          [ "$status" -ge 200 ] && [ "$status" -lt 500 ] || exit 1

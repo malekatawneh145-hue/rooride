@@ -182,17 +182,22 @@ async function sosCheck() {
   }
 }
 
-var monLast = null;
+var monLast = null, monOff = false;
 async function monCheck() {
+  if (monOff) return;
   try {
-    var r = await sb.from('monitor_alerts').select('id,alert_type,target,message,at').order('at', { ascending: false }).limit(1).maybeSingle();
-    if (r.error || !r.data) return;
-    if (monLast === r.data.id) return;
-    monLast = r.data.id;
+    var q = monLast ? sb.from('monitor_alerts').select('id,alert_type,target,message,at').gt('id', monLast).order('id', { ascending: true }) : sb.from('monitor_alerts').select('id,alert_type,target,message,at').order('id', { ascending: false }).limit(1);
+    var r = await q;
+    if (r.error) { monOff = true; return; }
+    if (!r.data || !r.data.length) return;
     var ATYPES = { uptime_down: 'الموقع وقع', uptime_up: 'الموقع رجع', error_spike: 'أخطاء كثيرة' };
-    var msg = (ATYPES[r.data.alert_type] || r.data.alert_type) + (r.data.target ? ' — ' + r.data.target : '');
-    try { if (window.Notification && Notification.permission === 'granted') new Notification('RooRide Monitor', { body: msg, tag: 'rr-mon-' + r.data.id }); } catch (e) {}
-  } catch (e) {}
+    r.data.forEach(function(d) {
+      if (!monLast) { monLast = d.id; return; }
+      monLast = d.id;
+      var msg = (ATYPES[d.alert_type] || d.alert_type) + (d.target ? ' — ' + d.target : '');
+      try { navigator.serviceWorker.ready.then(function(reg) { reg.showNotification('RooRide Monitor', { body: msg, tag: 'rr-mon-' + d.id }); }); } catch (e) {}
+    });
+  } catch (e) { monOff = true; }
 }
 
 // مسح ملفات الحساب (صور وأوراق) قبل مسح بياناته. بس لصاحب التطبيق
@@ -675,9 +680,13 @@ var PAGES = {
     });
   },
   errors: async function () {
+    var results = await Promise.all([
+      sb.rpc('monitoring_summary').then(function(r){return r.error?null:r.data}).catch(function(){return null}),
+      sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100)
+    ]);
+    var mon = results[0], errData = results[1];
     body.innerHTML = '';
     h('h3', 'المراقبة والأخطاء');
-    var mon = await sb.rpc('monitoring_summary').then(function(r){return r.error?null:r.data}).catch(function(){return null});
     if (mon) {
       var tiles = h('div', null, 'tiles');
       var t1 = h('div', null, 'tile', tiles); h('b', mon.errors_today, null, t1); t1.appendChild(document.createTextNode('أخطاء اليوم'));
@@ -696,9 +705,9 @@ var PAGES = {
         });
       }
     } else {
-      h('p', 'المراقبة مش مفعّلة بعد (بده تنزيل ملف SQL)', 'mut');
+      h('p', 'المراقبة لسا مش مفعّلة', 'mut');
     }
-    var r = await sb.from('client_errors').select('at,app,msg,src,line,url,ua,user_id,stack').order('at', { ascending: false }).limit(100);
+    var r = errData;
     if (r.error) throw r.error;
     h('h3', 'آخر الأخطاء (' + r.data.length + ')');
     h('p', 'كل خطأ بيصير بالتطبيقين بينسجل هون لحاله. الخطأ نفسه ما بيتكرر من نفس الشخص خلال 10 دقايق. الأقدم من 30 يوم بينمسح.', 'mut');
