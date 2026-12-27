@@ -15,6 +15,7 @@ window.capMap = function (box, load) {
       return put({ t: 'mark', ll: ll, el: el, w: w, h: h, ax: ax, ay: ay, setLatLng: function (n) { this.ll = n; if (this.on) this.on.move(n); } });
     },
     line: function (pts) { return put({ t: 'line', pts: pts, set: function (n) { this.pts = n; if (this.on && this.on.set) this.on.set(n); } }); },
+    dashline: function (pts) { return put({ t: 'dashline', pts: pts, set: function (n) { this.pts = n; if (this.on && this.on.set) this.on.set(n); } }); },
     // دواير: [lat, lng, نصف القطر بالمتر, الشفافية]
     circles: function (list) { return put({ t: 'circles', list: list }); },
     remove: function (x) { if (!x) return; items = items.filter(function (i) { return i !== x; }); if (x.on) x.on.off(); x.on = null; },
@@ -66,6 +67,7 @@ window.capMap = function (box, load) {
         return { move: function (ll) { k.setLngLat(P(ll)); }, off: function () { k.remove(); } };
       },
       line: function (x) { return layer({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.pts.map(P) } }, 'line', { 'line-color': '#1565F5', 'line-width': 6 }); },
+      dashline: function (x) { return layer({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: x.pts.map(P) } }, 'line', { 'line-color': '#1565F5', 'line-width': 4, 'line-dasharray': [6, 4] }); },
       circles: function (x) {
         return layer({ type: 'FeatureCollection', features: x.list.map(function (c) {
           var r = [], k = Math.PI / 180; for (var i = 0; i <= 32; i++) { var a = i / 16 * Math.PI; r.push([c[1] + c[2] * Math.cos(a) / (111320 * Math.cos(c[0] * k)), c[0] + c[2] * Math.sin(a) / 111320]); }
@@ -90,6 +92,7 @@ window.capMap = function (box, load) {
       fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
       line: function (x) { var k = L.polyline(x.pts, { color: '#1565F5', weight: 6 }), o = l(k); o.set = function (p) { k.setLatLngs(p); }; return o; },
+      dashline: function (x) { var k = L.polyline(x.pts, { color: '#1565F5', weight: 4, dashArray: '12,8' }), o = l(k); o.set = function (p) { k.setLatLngs(p); }; return o; },
       circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#E50920', fillOpacity: c[3], interactive: false }); }))); },
       resize: function () { m.invalidateSize(); }, zoom: function () { return m.getZoom(); },
       cam: function (ll, z, b, dy) { z = Math.round(z); var c = m.project(ll, z); c.y -= dy; m.setView(m.unproject(c, z), z, { animate: false }); }
