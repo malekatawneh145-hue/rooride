@@ -2,7 +2,7 @@
 (function () {
   var id = null, d = null, last = 0, sent = 0, hid0 = 0;
   function ua(r) { var m = r.exec(navigator.userAgent); return m ? m[1] : null; }
-  function gap(n) { if (d && last) { var g = Math.round((n - last) / 1000); if (g > d.gap) { d.gap = g; d.gap_hidden = d._h; } } }
+  function gap(n) { if (d && last) { var g = Math.round((n - last) / 1000); if (g > d.gap) { d.gap = g; d.gap_at = Math.round(last / 1000); d.gap_hidden = d._h; } } }
   // التطبيق تسكّر بنص المشوار وانفتح: منكمّل على نفس الأرقام، ووقت التسكير بينحسب سكوت
   function keep() { if (d) try { localStorage.setItem('rr_diag', JSON.stringify({ i: id, l: last, d: d })); } catch (e) {} }
   function old(i) { try { var o = JSON.parse(localStorage.getItem('rr_diag') || 'null'); return o && o.i === i && o.d && o.d._t ? o : null; } catch (e) { return null; } }
@@ -18,7 +18,8 @@
     if (document.hidden) { hid0 = Date.now(); if (d) { d._h = true; d.hides++; } } else if (hid0) { if (d) d._hs += Date.now() - hid0; hid0 = 0; }
   });
   setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; }, 1000);
-  setInterval(function () { if (d && window.capBattery) capBattery().then(function (b) { d._bat = b; }); }, 30000);
+  function pollBat() { if (d && window.capBattery) capBattery().then(function (b) { d._bat = b; }); }
+  setInterval(pollBat, 30000);
   window.rrDiag = {
     got: function (p) {
       if (!d) return; var n = Date.now(), a = p.coords.accuracy || 0; gap(n); last = n; d._h = document.hidden;
@@ -29,8 +30,9 @@
       if (i !== id) {
         if (d) send(); id = i; if (!i) { d = null; try { localStorage.removeItem('rr_diag'); } catch (e) {} return; }
         var n = Date.now(); last = n; if (hid0) hid0 = n; sent = n - 105000; // أول إرسال بعد 15 ثانية
-        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: 86, android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_hidden: false, hides: 0, opens: 1, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
+        d = { app: +ua(/RooApp\/(\d+)/) || 0, bgapk: /RooBg/.test(navigator.userAgent), build: 88, android: ua(/Android (\d+)/), fix_web: 0, fix_bg: 0, weak: 0, gap: 0, gap_at: null, gap_hidden: false, hides: 0, opens: 1, _t: n, _n: 0, _a: 0, _hs: 0, _h: document.hidden };
         var o = old(i); if (o) { for (var k in o.d) if (['app', 'bgapk', 'build', 'android', '_h'].indexOf(k) < 0) d[k] = o.d[k]; d.opens++; last = o.l; d._h = true; gap(n); last = n; d._h = document.hidden; }
+        pollBat();
         keep();
       } else if (d && Date.now() - sent > 120000) send();
     }
