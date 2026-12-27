@@ -11,12 +11,14 @@
     var n = Date.now(), x = {}; gap(n); for (var k in d) if (k[0] !== '_') x[k] = d[k];
     x.sec = Math.round((n - d._t) / 1000); x.acc = d._n ? Math.round(d._a / d._n) : null; x.hidden = Math.round((d._hs + (hid0 ? n - hid0 : 0)) / 1000);
     x.bg = window.capBgOn ? (d._on ? 'on' : capBgNeed() ? 'no_consent' : 'off') : 'none'; x.gps = window.capGpsState ? capGpsState() : null;
+    if (d._bat) { x.powerSave = d._bat.powerSave; x.ignOpt = d._bat.ignoringOptimizations; }
     sent = n; sb.rpc('trip_diag_save', { p_trip: id, p_data: x }).then(function () {}, function () {});
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { hid0 = Date.now(); if (d) { d._h = true; d.hides++; } } else if (hid0) { if (d) d._hs += Date.now() - hid0; hid0 = 0; }
   });
-  setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; }, 1000); // اشتغل بأي لحظة بالمشوار
+  setInterval(function () { if (d && window.capBgOn && capBgOn()) d._on = true; }, 1000);
+  setInterval(function () { if (d && window.capBattery) capBattery().then(function (b) { d._bat = b; }); }, 30000);
   window.rrDiag = {
     got: function (p) {
       if (!d) return; var n = Date.now(), a = p.coords.accuracy || 0; gap(n); last = n; d._h = document.hidden;
@@ -41,8 +43,10 @@
   var P = window.Capacitor && Capacitor.Plugins, D = P && P.RooDiag;
   if (!D) return;
 
+  var locAsked = false;
   window.capLocEnable = function () {
-    return D.checkLocation().then(function (r) { return r.enabled; }).catch(function () { return false; });
+    if (locAsked) return Promise.resolve(true);
+    return D.checkLocation().then(function (r) { if (r.enabled) locAsked = true; return r.enabled; }).catch(function () { return false; });
   };
 
   window.capBattery = function () {
@@ -62,11 +66,8 @@
     capBattery().then(function (b) {
       if (b.powerSave && !warned) {
         warned = true;
-        if (window.ylSheet) {
-          ylSheet('تنبيه البطارية', 'وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.', [
-            { t: 'فتح الإعدادات', fn: function () { capBatterySettings(); } },
-            { t: 'فهمت', fn: function () {} }
-          ]);
+        if (window.ylAsk) {
+          ylAsk('وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.\n\nبدك تفتح الإعدادات؟', 'فتح الإعدادات', 'فهمت').then(function (yes) { if (yes) capBatterySettings(); });
         }
       }
     });
