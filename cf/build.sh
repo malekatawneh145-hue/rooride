@@ -144,6 +144,7 @@ cat > "$OUT/_headers" << 'EOF'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
 EOF
 
 echo "Built $SITE → $OUT/ ($(find "$OUT" -type f | wc -l) files)"
