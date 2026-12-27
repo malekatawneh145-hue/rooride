@@ -69,13 +69,6 @@
 
   function updatePriceUI(){
     var fare=window.routeFareNow?window.routeFareNow():null;
-    if(fare==null&&window.pickupLatLng&&window.destLatLng&&!window.noDestination){
-      window.tripPrice=null;
-      window.paymentMethod='cash';
-      var el=document.getElementById('ylFareVal');
-      if(el)el.textContent='عم نحسب السعر';
-      return;
-    }
     if(fare==null)fare=calcFare();
     window.tripPrice=fare;
     window.paymentMethod='cash';
@@ -237,7 +230,7 @@
       var moved=cur&&mine&&(Math.abs((cur.lat!=null?cur.lat:cur[0])-mine[0])>1e-6||Math.abs((cur.lng!=null?cur.lng:cur[1])-mine[1])>1e-6);
       if(moved){stop();return}
       if(a>=best)return;best=a;
-      var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(a)};
+      var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);window._pickGps={at:Date.now()};
       if(me){me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(a)}
       if(window.map)window.map.setView(ll,window.map.getZoom());
       if($('msg'))$('msg').textContent=a>100?'موقعك تقريبي (± '+Math.round(a)+' متر). اسحب الخريطة لتحط الدبوس بمكانك بالزبط':'تم تحديد موقعك بدقة';
@@ -256,7 +249,7 @@
         // مكانه بنص الجزء اللي مبيّن من الخريطة، مش تحت لوحة "وين رايح؟"
         var hm=document.getElementById('ylHome'),hh=hm?hm.getBoundingClientRect().height:0,mm=window.map,ct=hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
         if(!locateMe.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateMe.done=1;}
-      window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(p.coords.accuracy||0)};
+      window.setPick(ll);window._pickGps={at:Date.now()};
       var pickEl=$('pickupInput');
       if(pickEl&&!pickEl.value){
         pickEl.value='موقعي الحالي';

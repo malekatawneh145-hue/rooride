@@ -76,12 +76,10 @@
  window.resetOrderExtras=function(){Object.assign(X,{passengers:1,bags:0,note:'',rider_name:'',rider_phone:''});paint();};
  // تأكيد مكان الانطلاق قبل الطلب
  window.confirmPickup=function(name){return new Promise(function(done){
-  var gps=window._pickGps,lowAcc=gps&&gps.acc>100;
-  var s=ylSheet(lowAcc?'موقعك تقريبي':'تأكيد مكان الانطلاق'),c=s.c;
-  if(lowAcc){var warn=document.createElement('p');warn.style.cssText='margin:0 0 8px;font-size:15px;color:#c00';warn.textContent='الموقع مش دقيق (± '+gps.acc+' متر). حرّك الخريطة وحط الدبوس بمكانك بالزبط.';c.appendChild(warn);}
+  var s=ylSheet('تأكيد مكان الانطلاق'),c=s.c;
   var p=document.createElement('p');p.style.cssText='margin:0 0 4px;font-size:16px';p.textContent='الكابتن رح يجي لعند:';
   var b=document.createElement('b');b.style.cssText='display:block;font-size:18px;margin-bottom:6px';b.textContent=name||'موقعك الحالي';var ll=window.pickupLatLng;if(window.realPlaceName&&ll){if(/^(موقعي الحالي|موقعك الحالي)$/.test(b.textContent))b.textContent=window.nearHood?nearHood(ll[0],ll[1]):b.textContent;realPlaceName(name,ll[0],ll[1]).then(function(n){if(n)b.textContent=n;});}
-  var ok=document.createElement('button');ok.type='button';ok.className='ok';ok.textContent=lowAcc?'الدبوس بمكاني، اطلب':'أكيد، اطلب';
+  var ok=document.createElement('button');ok.type='button';ok.className='ok';ok.textContent='أكيد، اطلب';
   var ch=document.createElement('button');ch.type='button';ch.className='sec';ch.textContent='غيّر مكان الانطلاق';
   c.append(p,b,ok,ch);
   ok.onclick=function(){s.close();done(true);};

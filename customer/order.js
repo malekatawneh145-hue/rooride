@@ -14,7 +14,7 @@
   w.querySelector('.c').onclick=function(){w.remove();window.Back&&Back.pop('askPh');ok(null)};
   w.querySelector('.s').onclick=function(){var p=normJoPhone(i.value);if(!p){w.querySelector('.e').textContent='اكتب رقم أردني صحيح مثل 0791234567';return}w.remove();window.Back&&Back.pop('askPh');ok(p)};
  })}
- function here(){return new Promise(function(ok){navigator.geolocation.getCurrentPosition(function(p){ok({ll:[p.coords.latitude,p.coords.longitude],acc:Math.round(p.coords.accuracy||0)})},function(){ok(null)},{enableHighAccuracy:true,timeout:8000})})}
+ function here(){return new Promise(function(ok){navigator.geolocation.getCurrentPosition(function(p){ok([p.coords.latitude,p.coords.longitude])},function(){ok(null)},{enableHighAccuracy:true,timeout:8000})})}
  // مهلة لكل طلب للسيرفر: النت الضعيف ما بيعلّق الزر للأبد
  function T(pr,ms){return Promise.race([pr,new Promise(function(_,no){setTimeout(function(){no(new Error('timeout'))},ms||15000)})])}
  // سطر الزبون بقاعدة البيانات: بينعمل أول مرة بيحتاجه (أول طلب أو كود دعوة). بيرجّع null إذا ما كتب رقم موبايل
@@ -63,15 +63,15 @@
   if(window.ylAskNotify)ylAskNotify();
   var nod=window.noDestination===true,b=window.destLatLng;
   var a=window.pickupLatLng;
-  if(a&&window._pickGps&&Date.now()-window._pickGps.at>120000){var fresh=await here();if(fresh&&window.pickupLatLng===a){a=fresh.ll;window.setPick(a);window._pickGps={at:Date.now(),acc:fresh.acc};var pe=document.getElementById('pickupInput');if(pe)pe.value='موقعي الحالي';}}
+  if(a&&window._pickGps&&Date.now()-window._pickGps.at>120000){var fresh=await here();if(fresh&&window.pickupLatLng===a){a=fresh;window.setPick(a);window._pickGps={at:Date.now()};var pe=document.getElementById('pickupInput');if(pe)pe.value='موقعي الحالي';}}
   a=window.pickupLatLng||a;
-  if(!a){var h=await here();if(h){a=h.ll;window._pickGps={at:Date.now(),acc:h.acc};}}
+  if(!a)a=await here();
   if(!a){btn.disabled=false;return say('حدد موقعك أول')}
   if(!nod&&!b){btn.disabled=false;return say('حدد وجهتك أو اختار بدون وجهة')}
   var q0=document.getElementById('q'),p0=q0&&[].slice.call(q0.parentNode.querySelectorAll('input')).find(function(i){return i!==q0});
   if(window.confirmPickup&&!(await confirmPickup((p0&&p0.value)||'موقعك الحالي'))){btn.disabled=false;return}
   // السعر لازم يكون من أسعار اللوحة قبل ما ينبعت الطلب
-  if(!nod&&!(window.FARE&&window.tripPrice>0)){say('عم نحسب السعر...');if(await rrFareReady(12000)){if(!window.tripPrice&&window.rrRouteReady){var got=await rrRouteReady(6000);if(!got&&window.applyTierAndFare){applyTierAndFare(window.selectedTier||'economy');var fv2=document.getElementById('ylFareVal');if(fv2&&window.tripPrice>0)fv2.textContent='تقريباً '+rrMoney(window.tripPrice)+(window.ylLang==='en'?' JOD':' دينار')}}}if(!nod&&!(window.FARE&&window.tripPrice>0)){btn.disabled=false;return say('ما وصلنا السعر. تأكد من النت واطلب كمان مرة')}}
+  if(!nod&&!(window.FARE&&window.tripPrice>0)){say('عم نحسب السعر...');if(await rrFareReady(12000))await new Promise(function(k){setTimeout(k,1500)});if(!nod&&!(window.FARE&&window.tripPrice>0)){btn.disabled=false;return say('ما وصلنا السعر. تأكد من النت واطلب كمان مرة')}}
   say('عم نبعت الطلب...');
   try{
    var q=document.getElementById('q');
@@ -97,7 +97,6 @@
    // غلط نت: يمكن الطلب وصل فعلاً. منشيّك قبل ما نقول "ما زبط"
    if(/timeout|fetch|network|load failed/i.test(em)&&window.ylTick){say('عم نتأكد إذا وصل طلبك...');try{await T(Promise.resolve(ylTick()),10000)}catch(x){}if(window.activeRide){say('');return}}
    if(em.indexOf('active_order')>-1&&window.ylTick)ylTick(); // بيبيّن طلبه الشغّال
-   if(/customers_phone_key/.test(em)){say('');if(window.ylSheet){var ds=ylSheet('الرقم مسجّل'),dc=ds.c;dc.innerHTML='<p style="font-size:16px;margin:0 0 12px">هالرقم مسجّل بحساب ثاني.<br><span style="font-size:14px;color:#888">إذا الرقم إلك، احكي مع خدمة العملاء</span></p><button class="sec" type="button">أدخل رقم ثاني</button>';dc.querySelector('.sec').onclick=function(){ds.close();askPhone().then(function(ph){if(!ph)return;sb.auth.updateUser({data:{phone:ph}}).then(function(r){if(r.error){say(r.error.message||'ما زبط، جرّب كمان مرة');return}say('اطلب كمان مرة')})})}}else say('هالرقم مسجّل بحساب ثاني')}
-   else say((window.promoErr&&promoErr(em))||(em.indexOf('too_many_orders')>-1?'طلبت كتير بآخر ساعة، جرّب بعد شوي':em.indexOf('driver_on_trip')>-1?'إنت بنص رحلة ككابتن، خلّصها وبعدين اطلب':em.indexOf('active_order')>-1?'عندك طلب شغّال، استنى لينتهي أو ألغيه':em.indexOf('customer_blocked')>-1?'حسابك موقوف، تواصل مع خدمة العملاء':(window.ylErr?ylErr(e):'صار خطأ، جرّب كمان مرة')))}
+   say((window.promoErr&&promoErr(em))||(/customers_phone_key/.test(em)?'هالرقم مسجّل بحساب ثاني. إذا الرقم إلك، احكي مع خدمة العملاء':em.indexOf('too_many_orders')>-1?'طلبت كتير بآخر ساعة، جرّب بعد شوي':em.indexOf('driver_on_trip')>-1?'إنت بنص رحلة ككابتن، خلّصها وبعدين اطلب':em.indexOf('active_order')>-1?'عندك طلب شغّال، استنى لينتهي أو ألغيه':em.indexOf('customer_blocked')>-1?'حسابك موقوف، تواصل مع خدمة العملاء':(window.ylErr?ylErr(e):'صار خطأ، جرّب كمان مرة')))}
  };
 })();

@@ -10,7 +10,6 @@ window.FARE=null;var FARE=null; function estMin(km){km=Math.max(km,0);return Mat
   try{sb.rpc('fare_now').then(function(r2){if(r2.data&&r2.data.km!=null&&!r2.error){var d2=r2.data;gotFare({opening_fee:+d2.open,min_fare:+d2.min,free_km:+d2.free,per_km:+d2.km,wait_free_minutes:+d2.wfree,wait_per_minute:+d2.wmin,time_mode:d2.mode,night_on:!!d2.night});next(true)}else{fallFS()}},function(){fallFS()});}catch(e){fallFS()}
  })(0);
  window.rrFareReady=function(ms){return new Promise(function(ok){var t=Date.now();(function w(){if(window.FARE)return ok(true);if(Date.now()-t>ms)return ok(false);setTimeout(w,200)})()})};
- window.rrRouteReady=function(ms){return new Promise(function(ok){var t=Date.now();(function w(){if(window.routeFareNow&&window.routeFareNow()!=null)return ok(true);if(Date.now()-t>ms)return ok(false);setTimeout(w,300)})()})};
  var info=document.createElement('div');
  info.id='ylInfo';
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);
