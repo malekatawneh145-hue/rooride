@@ -49,13 +49,13 @@ window.normJoPhone = function (v) {
       // الزر بيتعطّل وقت الدخول، وغلط النت ما بيطلع "كلمة السر غلط"
       var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الدخول…';
       var r;
-      try { r = await sb.auth.signInWithPassword({ email: $('e').value.trim(), password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } }); }
+      try { r = await sb.auth.signInWithPassword({ email: $('e').value.trim(), password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } }); }
       catch (e) { r = { error: { message: 'network ' + (e && e.message || '') } }; }
       go.disabled = false; go.textContent = t0;
       if (r.error) {
         var em = String(r.error.message || '');
-        msg((window.ylCaptchaErr && ylCaptchaErr(em)) || (/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
-          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em)));
+        msg(/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
+          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em));
       }
       else box.style.display = 'none';
     };
@@ -79,7 +79,7 @@ window.normJoPhone = function (v) {
       msg('جاري الإنشاء...', true);
       var r = await sb.auth.signUp({
         email: em, password: a,
-        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined),
+        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined),
           data: { first_name: fn, last_name: ln, name: fn + ' ' + ln, phone: ph },
           emailRedirectTo: location.origin + location.pathname
         }
@@ -114,7 +114,7 @@ window.normJoPhone = function (v) {
       box.style.display = 'none';
     };
     $('resend').onclick = async function () {
-      var r = await sb.auth.resend({ type: 'signup', email: em, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined), emailRedirectTo: location.origin + location.pathname } });
+      var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
       if (r.error) return msg(r.error.message);
       msg('أرسلنا رابط جديد', true);
     };
@@ -130,7 +130,7 @@ window.normJoPhone = function (v) {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
-      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
+      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
       go.disabled = false;
       if (r.error) return msg(r.error.message);
       resetOtp(em);
@@ -148,7 +148,7 @@ window.normJoPhone = function (v) {
     $('rem').textContent = em;
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
-      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
+      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
       $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('rok').onclick = async function () {

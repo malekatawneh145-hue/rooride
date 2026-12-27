@@ -18,7 +18,7 @@
   var tickN=0,moving=false,hooked=false;
   function hook(){if(hooked||!window.map||!map.on)return;hooked=true;map.on('movestart',function(){moving=true});map.on('moveend',function(){moving=false})}
   setInterval(async function(){
-    if(!window.map||!window.map.on||!window.sb||!getIcon()||document.hidden)return;
+    if(!window.map||!window.sb||!getIcon()||document.hidden)return;
     hook();
     // توفير الإنترنت: منحدّث السيارات القريبة كل 10 ثواني بدل 2
     if(window.ylSaveData&&(tickN++%5))return;

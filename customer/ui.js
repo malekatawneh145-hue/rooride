@@ -179,8 +179,8 @@
     if(pin)window.setDest(ll);
   }
 
-  function bindMapClick(m){
-    m.on('click',function(e){
+  if(window.map){
+    window.map.on('click',function(e){
       var ll=[e.latlng.lat,e.latlng.lng];
       if(pending){
         saved[pending]=ll;
@@ -202,8 +202,6 @@
       }
     });
   }
-  if(window.map&&window.map.on)bindMapClick(window.map);
-  else{var prev=window.onMapReady;window.onMapReady=function(m){if(prev)prev(m);if(m&&m.on)bindMapClick(m)};}
 
   // الزبون رفض إذن الموقع (أو ما قدرنا نجيبه): شرح بسيط + يحدد مكانه بإيده
   var helpShown=false;
@@ -434,11 +432,8 @@
   // قائمة الأحياء كبيرة (370KB): منجيبها بس لما الزبون يبلش يبحث، أو بعد ما يفتح التطبيق بـ 5 ثواني
   var hoodsP=null;
   window.loadHoods=function(){
-    if(!hoodsP)hoodsP=Promise.all([
-      fetch('hoods.json?v=3.40').then(function(r){return r.json()}),
-      fetch('irbid_poi.json?v=3.40').then(function(r){return r.json()}).catch(function(){return[]})
-    ]).then(function(a){
-      a[0].concat(a[1]).forEach(function(h){
+    if(!hoodsP)hoodsP=fetch('hoods.json?v=3.86').then(function(r){return r.json()}).then(function(d){
+      d.forEach(function(h){
         if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
       });
     }).catch(function(){hoodsP=null;});
@@ -449,7 +444,7 @@
   function hkm(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y));}
   window.nearHood=function(lat,lng){
     var best=null,bd=40;
-    HOODS.forEach(function(h){if(h.p)return;var d=hkm(lat,lng,h.lat,h.lon);if(d<bd){bd=d;best=h;}});
+    HOODS.forEach(function(h){var d=hkm(lat,lng,h.lat,h.lon);if(d<bd){bd=d;best=h;}});
     if(!best)return 'مكان على الخريطة';
     var city=best.c&&best.c!==best.n?'، '+best.c:'';
     if(bd>3)return 'قرب '+(best.c||best.n);
@@ -562,7 +557,6 @@
     var cname=city&&city.n;
     // الترتيب: كل شي بمدينته أول، وبعده برّا المدينة من الأقرب للأبعد
     var inside=[],outside=[],seen=[];
-    var ptl={hospital:'مستشفى',university:'جامعة',school:'مدرسة',bank:'بنك',restaurant:'مطعم',mosque:'مسجد',mall:'مول',pharmacy:'صيدلية',cafe:'مقهى',market:'سوبرماركت',street:'شارع',roundabout:'دوار',complex:'مجمع',park:'حديقة',fuel:'محطة وقود',government:'حكومة'};
     HOODS.concat(FAR).forEach(function(h){
       var t=nz(h.n),i=t.indexOf(k);if(i<0)return;
       var own=!!cname&&h.c===cname;
@@ -570,7 +564,7 @@
       var ws=h.n.split(/\s+/).some(function(w,n,a){var r=a.slice(n).join(' ');return nz(r).indexOf(k)===0||(n&&w[0]==='و'&&nz(r.slice(1)).indexOf(k)===0)});
       if(!own&&(k.length<2||!ws))return;
       if(seen.some(function(x){return x.t===t&&Math.abs(x.h.lat-h.lat)+Math.abs(x.h.lon-h.lon)<0.03}))return;
-      var x={h:h,t:t,ws:ws,full:t===k,s:(t===k?0:i===0?1:3)+(h.p?1:0),d:here?hkm(here[0],here[1],h.lat,h.lon):0,display_name:h.n+'، '+(h.p?ptl[h.p]||h.c:h.c||'الأردن'),lat:h.lat,lon:h.lon};
+      var x={h:h,t:t,ws:ws,full:t===k,s:(t===k?0:i===0?1:3)+(h.p?1:0),d:here?hkm(here[0],here[1],h.lat,h.lon):0,display_name:h.n+'، '+(h.c||'الأردن'),lat:h.lat,lon:h.lon};
       seen.push(x);(own?inside:outside).push(x);
     });
     // الحروف بنص الكلمة ("مزة" جوّا "حمزة") بس إذا ما في شي أوضح
@@ -621,9 +615,7 @@
   pick.addEventListener('input',function(){window.runSearch(pick);});
   $('q').addEventListener('keydown',function(e){if(e.key==='Enter')window.runSearch($('q'));});
   pick.addEventListener('keydown',function(e){if(e.key==='Enter')window.runSearch(pick);});
-  function bindMoveHide(m){m.on('movestart',function(){window.hideSuggestions();});}
-  if(window.map&&window.map.on)bindMoveHide(window.map);
-  else{var pm2=window.onMapReady;window.onMapReady=function(m){if(pm2)pm2(m);if(m&&m.on)bindMoveHide(m)};}
+  if(window.map)window.map.on('movestart',function(){window.hideSuggestions();});
 
   buildSheetControls();
   setTimeout(function(){locateMe(true);}, 800);

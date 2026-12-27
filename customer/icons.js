@@ -29,14 +29,6 @@
   // سيارة الكابتن من فوق: نفس رسمة تطبيق الكابتن
   window.ylCarTop='<div class="yl-ct" style="width:64px;height:64px;display:grid;place-items:center"><svg width="34" height="66" viewBox="0 0 34 66" style="transition:transform .6s;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))"><path d="M17 2c8 0 12 3 13 10 1 8 1 34 0 43-1 6-5 9-13 9s-12-3-13-9C3 46 3 20 4 12 5 5 9 2 17 2z" fill="#fff" stroke="#b4b9ba"/><path d="M6 22c3-5 19-5 22 0l-2.5 8h-17z" fill="#2a3134"/><path d="M8 50h18l2 6c-4 3-18 3-22 0z" fill="#2a3134"/><rect x="8.5" y="31" width="17" height="18" rx="3" fill="#eceeee"/><path d="M5 26v24M29 26v24" stroke="#2a3134" stroke-width="2"/><path d="M6 7l5-2M28 7l-5-2" stroke="#f0c95a" stroke-width="2.2" stroke-linecap="round"/><path d="M6 61l5 1M28 61l-5 1" stroke="#CE1126" stroke-width="2.2" stroke-linecap="round"/></svg></div>';
   // بيلفّ السيارة لجهة المشي (من آخر مكان للمكان الجديد). الحركة الصغيرة رجفة GPS، منتجاهلها
-  // السيارة عالشارع: وجهها مع الشارع نفسه من a لـ b
-  window.ylCarHead=function(marker,a,b,to){
-    var el=marker.getElement&&marker.getElement(),s=el&&el.querySelector('.yl-ct svg'),dy=(b[0]-a[0])*111320,dx=(b[1]-a[1])*111320*Math.cos(b[0]*Math.PI/180);
-    if(!s||Math.hypot(dx,dy)<.5)return;
-    var h=Math.atan2(dx,dy)*180/Math.PI,d=marker._dir==null?999:((h-marker._dir)%360+540)%360-180;marker._from=to;
-    if(Math.abs(d)<6)return;marker._dir=marker._dir==null?h:marker._dir+d;
-    s.style.transform='rotate('+Math.round(marker._dir)+'deg)';
-  };
   window.ylCarTurn=function(marker,to){
     var el=marker.getElement&&marker.getElement(),s=el&&el.querySelector('.yl-ct svg');if(!s)return;
     var f=marker._from||(marker._from=to),dy=(to[0]-f[0])*111320,dx=(to[1]-f[1])*111320*Math.cos(to[0]*Math.PI/180);
