@@ -34,3 +34,41 @@
     }
   };
 })();
+
+// native features (RooApp only): location enable dialog, battery warning, location status
+(function () {
+  if (!/RooApp/.test(navigator.userAgent)) return;
+  var P = window.Capacitor && Capacitor.Plugins, D = P && P.RooDiag;
+  if (!D) return;
+
+  window.capLocEnable = function () {
+    return D.checkLocation().then(function (r) { return r.enabled; }).catch(function () { return false; });
+  };
+
+  window.capBattery = function () {
+    return D.batteryStatus().catch(function () { return { powerSave: false, ignoringOptimizations: true }; });
+  };
+  window.capBatterySettings = function () {
+    D.openBatterySettings().catch(function () {});
+  };
+
+  window.capLocStatus = function () {
+    return D.locationStatus().catch(function () { return { gpsEnabled: false, networkEnabled: false }; });
+  };
+
+  var warned = false;
+  window.capBatteryWarn = function () {
+    if (warned) return;
+    capBattery().then(function (b) {
+      if (b.powerSave && !warned) {
+        warned = true;
+        if (window.ylSheet) {
+          ylSheet('تنبيه البطارية', 'وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.', [
+            { t: 'فتح الإعدادات', fn: function () { capBatterySettings(); } },
+            { t: 'فهمت', fn: function () {} }
+          ]);
+        }
+      }
+    });
+  };
+})();

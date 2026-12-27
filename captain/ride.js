@@ -171,7 +171,7 @@ window.rideHome = async function (sb, driver) {
   };
   function setOnline(y) {
     online = y;
-    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
+    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); window.capLocEnable && capLocEnable(); window.capBatteryWarn && capBatteryWarn(); }
     else if (lock) { lock.release(); lock = null; }
     localStorage.setItem('rr_cap_online', online ? '1' : '0');
     if (window.ylPushDuty) ylPushDuty(online);
@@ -1107,7 +1107,7 @@ window.rideHome = async function (sb, driver) {
     gpsHigh = high;
     if (gpsId != null) navigator.geolocation.clearWatch(gpsId);
     gpsId = navigator.geolocation.watchPosition(gotPos, function (e) {
-      window.capGpsErr = e && e.code; capGpsProbe(true);
+      window.capGpsErr = e && e.code; if (window.tripDiag) tripDiag('gps_err_' + (e && e.code)); capGpsProbe(true);
     }, high ? { enableHighAccuracy: true, maximumAge: 5000 } : { enableHighAccuracy: false, maximumAge: 120000 });
   };
   // حالة الموقع: ok شغّال · wait عم ندوّر · weak إشارة ضعيفة · off الـ GPS مطفي بالموبايل · denied التطبيق ممنوع
