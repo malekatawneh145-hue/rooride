@@ -22,7 +22,7 @@ body[data-scr=home] #nBar,body[data-scr=me] #nBar{display:grid}
 .nw .wal{display:flex;align-items:center;gap:14px;background:#1B2030;color:#fff;border-radius:16px;padding:14px 16px;margin:14px 0 4px}.nw .wal b{display:block;font-size:26px;line-height:1.2;font-weight:800}
 .nw .li button{display:flex!important;align-items:center;gap:14px;width:100%;min-height:52px;font-weight:700;font-size:16px;border-bottom:1px solid var(--line)!important}.nw .li button span{flex:1}
 #ylHome{visibility:hidden!important;pointer-events:none!important;height:var(--ab,360px)!important;overflow:hidden!important}
-body[data-scr=home] .npk{display:none}
+body[data-scr=home] .npk,body.has-goal .npk{display:none}
 .leaflet-bottom{bottom:var(--ab,0)!important}
 body[data-scr=pay] #nP,body[data-scr=find] #nS,body[data-scr=drv] #nD,body[data-scr=me] #nA{display:flex}
 body[data-scr=track] #nT{display:block}
