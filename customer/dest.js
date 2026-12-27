@@ -145,12 +145,14 @@
     barEl.style.display='none';
   }
 
-  if(window.map){
-    window.map.on('move',function(){
+  function bindPickerMove(m){
+    m.on('move',function(){
       if(!pickerMode||saveKind())return;
       showAddr();
     });
   }
+  if(window.map&&window.map.on)bindPickerMove(window.map);
+  else{var pm=window.onMapReady;window.onMapReady=function(m){if(pm)pm(m);if(m&&m.on)bindPickerMove(m)};}
 
   document.getElementById('confirmMapPinBtn').onclick=function(){
     if(!pickerMode||!window.map){stopMapPicker();return;}
