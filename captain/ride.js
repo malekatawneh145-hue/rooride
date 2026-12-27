@@ -434,16 +434,13 @@ window.rideHome = async function (sb, driver) {
   }
   var lastSendOk = 0;
 
-  function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, rj) { setTimeout(function () { rj(new Error('timeout')); }, ms); })]); }
   async function freshLoc() {
     var ok = await capFresh(5000);
     if (!ok || !me) return false;
-    try {
-      var r = await withTimeout(sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }), 6000);
-      if (r.error) return false;
-      lastSendOk = Date.now();
-      return true;
-    } catch (e) { return false; }
+    var r = await withTimeout(sb.rpc('update_my_location', { p_lat: me[0], p_lng: me[1] }), 6000);
+    if (r.error) return false;
+    lastSendOk = Date.now();
+    return true;
   }
 
   // المسافة بين الكابتن والزبون: "350 متر" أو "1.2 كم"، ووقت تقريبي (25 كم/س جوا المدينة)
@@ -778,13 +775,15 @@ window.rideHome = async function (sb, driver) {
             shown = null; return;
           }
         }
-        var r;
-        try { r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000); }
-        catch (e) { btn.textContent = 'قبول الرحلة'; btn.disabled = false; accepting = false; showBill('ما وصل الجواب. تأكد إن النت شغّال وجرّب كمان مرة'); shown = null; return; }
+        var r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000);
         if (r.error && r.error.message && r.error.message.indexOf('location_stale') > -1) {
           btn.textContent = 'عم نحدّث موقعك...';
           var sent2 = await freshLoc();
-          if (sent2) try { r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000); } catch (e) { r = { error: { message: 'timeout' } }; }
+          if (sent2) r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000);
+        }
+        if (r.error && r.error.message === 'timeout') {
+          var cr = await withTimeout(sb.rpc('current_ride'), 8000);
+          if (cr.data && cr.data.trip_id) { ping('orders'); ping('ride'); refresh(); accepting = false; return; }
         }
         ping('orders'); ping('ride');
         if (r.error) {
