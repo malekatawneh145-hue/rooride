@@ -880,7 +880,6 @@ async function driverCard(d, st, pct, parent) {
   h('span', d.approval === 'approved' ? 'مقبول' : d.approval === 'rejected' ? 'مرفوض' : d.approval === 'suspended' ? 'موقوف' : 'بانتظار المراجعة',
     'tag ' + (d.approval === 'approved' ? 't-finished' : d.approval === 'pending' ? 't-pending' : 't-cancelled'), top);
   h('div', 'الهاتف: ' + (d.phone || '-') + ' · السيارة: ' + (d.car_type || '-') + ' ' + (d.plate || ''), 'mut', box);
-  if (d.edited_at && d.approval === 'suspended') h('div', '⚠️ غيّر بياناته وهو موقوف (' + when(d.edited_at) + '). راجعها قبل ما ترجّعه.', null, box).style.color = '#ff8a8a';
   if (st) h('div', 'رحلات: ' + st.trips + ' · دخل: ' + money(st.revenue) + ' · عمولة (' + pct + '%): ' + money(st.commission) +
     ' · تقييم: ' + (st.rating != null ? st.rating + ' ⭐' : '-') + ' · ' + (d.status === 'available' ? '🟢 متصل' : d.status === 'busy' ? '🟡 برحلة' : '⚫ غير متصل'), null, box);
   var rv = h('div', '', null, box); rv.style.color = '#ffcf6b';
@@ -923,10 +922,9 @@ async function driverCard(d, st, pct, parent) {
   }
   function action(label, value, cls) {
     h('button', label, 'sm ' + cls, box).onclick = async function () {
-      if (value === 'approved' && !(await ylAsk(label + '؟'))) return;
+      if (value !== 'rejected' && !(await ylAsk(label + '؟'))) return;
       var patch = { approval: value };
       if (value === 'rejected') { var why = await ylPrompt('شو سبب الرفض؟ (بيوصل للكابتن)', 'الأوراق مش واضحة'); if (why == null) return; patch.reject_reason = why.trim().slice(0, 200); }
-      if (value === 'suspended') { var whyS = await ylPrompt('شو سبب الإيقاف؟ (بيوصل للكابتن، وفيك تتركه فاضي)', ''); if (whyS == null) return; patch.reject_reason = whyS.trim().slice(0, 200) || null; }
       var u = await sb.from('drivers').update(patch).eq('id', d.id).select();
       if (u.error || !u.data.length) return alert(u.error ? (/owner_only/.test(u.error.message) ? 'قبول وإيقاف الكباتن بس لصاحب التطبيق' : u.error.message) : 'ما تعدّل إشي، افحص الصلاحيات');
       show();
