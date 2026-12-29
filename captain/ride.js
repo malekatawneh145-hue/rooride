@@ -819,7 +819,7 @@ window.rideHome = async function (sb, driver) {
     add(w, 'div', 'فعّله لتستلم الطلبات. الطلب بيروح لأقرب كابتن، وبدون موقعك ما منعرف وينك.', 'rmut');
     if (window.rrPerm && rrPerm.can) {
       if (st === 'denied' && window.capGpsWhy === 'blocked') {
-        add(p, 'div', 'اكبس الزر، وبعدها: الأذونات ← الموقع ← السماح.', 'rmut');
+        add(p, 'div', 'اكبس الزر، وبعدها: الأذونات ← الموقع ← السماح.', 'rmut').style.textAlign = 'center';
         var sb2 = add(p, 'button', 'افتح إعدادات التطبيق', 'big'); sb2.type = 'button'; sb2.style.cssText = 'min-height:54px;padding:12px;margin-top:14px;font-weight:800';
         sb2.onclick = function () { rrPerm.settings(function () { window.capGpsWhy = null; window.capGpsErr = 0; capGpsProbe(true); }); };
       } else askBtn(p, 'فعّل الموقع', 1);
