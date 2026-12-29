@@ -6,10 +6,9 @@
 <title>RooRide Jo — مشاويرك في إربد</title>
 <meta name="description" content="RooRide — تطبيق مشاوير في إربد. اطلب سيارة بضغطة زر، سعر واضح قبل الطلب، تابع الكابتن لحظة بلحظة، وادفع كاش. خدمة أردنية من إربد ولأهل إربد." />
 <link rel="icon" href="customer/favicon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet" />
 <style>
+  @font-face{font-family:Cairo;src:url(customer/vendor/fonts/cairo-arabic-0.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+  @font-face{font-family:Cairo;src:url(customer/vendor/fonts/cairo-latin-1.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
   :root{
     --red:#e01a2b; --red-ink:#b3121d; --red-soft:#fdecee;
     --green:#15a35a; --green-soft:#e8f6ee;
@@ -27,7 +26,7 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{
-    font-family:'Tajawal',system-ui,'Segoe UI',sans-serif;
+    font-family:Cairo,system-ui,'Segoe UI',sans-serif;
     background:var(--bg); color:var(--ink);
     line-height:1.75; -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
@@ -35,7 +34,7 @@
   h1,h2,h3,h4{line-height:1.2;font-weight:900;color:var(--ink)}
   a{color:inherit;text-decoration:none}
   .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
-  .en{font-family:'Sora',sans-serif;direction:ltr;unicode-bidi:isolate}
+  .en{font-family:Cairo,sans-serif;direction:ltr;unicode-bidi:isolate}
   .accent-red{color:var(--red)} .accent-green{color:var(--green)} .accent-gold{color:var(--gold)}
   section{position:relative}
 
@@ -47,12 +46,12 @@
   .mark{width:46px;height:46px;border-radius:13px;background:var(--navy);display:grid;place-items:center;
     box-shadow:var(--shadow-s);flex:none}
   .brand-tx{display:flex;flex-direction:column;line-height:1.05}
-  .brand-tx b{font-family:'Sora';font-weight:800;font-size:20px;letter-spacing:.3px;color:var(--ink)}
+  .brand-tx b{font-family:Cairo;font-weight:800;font-size:20px;letter-spacing:.3px;color:var(--ink)}
   .brand-tx span{font-size:12.5px;color:var(--muted);font-weight:700}
   nav.links{display:flex;align-items:center;gap:6px}
   nav.links a{padding:9px 14px;border-radius:11px;font-weight:700;font-size:15px;color:var(--ink-2);transition:.2s}
   nav.links a:hover{background:var(--bg3);color:var(--red)}
-  .nav-cta{display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;
+  .nav-cta{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;
     padding:11px 20px;border-radius:12px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(224,26,43,.28);transition:.2s}
   .nav-cta:hover{background:var(--red-ink);transform:translateY(-1px)}
   .burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line-2);
@@ -141,7 +140,7 @@
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:st}
   .step{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-l);padding:28px 24px;position:relative}
   .step .num{counter-increment:st;position:absolute;top:-18px;inset-inline-start:24px;width:46px;height:46px;border-radius:14px;
-    background:var(--red);color:#fff;display:grid;place-items:center;font-family:'Sora';font-weight:800;font-size:20px;box-shadow:0 8px 18px rgba(224,26,43,.3)}
+    background:var(--red);color:#fff;display:grid;place-items:center;font-family:Cairo;font-weight:800;font-size:20px;box-shadow:0 8px 18px rgba(224,26,43,.3)}
   .step .num::after{content:counter(st)}
   .step h4{font-size:18.5px;margin:22px 0 8px}
   .step p{color:var(--muted);font-size:15px;font-weight:500}
@@ -178,7 +177,7 @@
   .cap-steps ol{list-style:none;counter-reset:cs;display:grid;gap:16px}
   .cap-steps li{counter-increment:cs;display:flex;gap:15px;align-items:flex-start;color:#dde1ea;font-weight:600;font-size:15.5px}
   .cap-steps li::before{content:counter(cs);flex:none;width:32px;height:32px;border-radius:10px;background:var(--gold);color:#1b2130;
-    font-family:'Sora';font-weight:800;display:grid;place-items:center}
+    font-family:Cairo;font-weight:800;display:grid;place-items:center}
   .cap-note{margin-top:20px;font-size:13.5px;color:#aab1c2;font-weight:600}
 
   /* ---------- DOWNLOAD ---------- */
@@ -192,7 +191,7 @@
   .gplay:hover{background:#000;transform:translateY(-2px)}
   .gplay.soon,.gplay.soon:hover{background:#5c6474;transform:none;cursor:default}
   .gplay small{display:block;font-weight:600;font-size:11px;color:#b9bfcc}
-  .gplay b{font-size:16px;font-family:'Sora'}
+  .gplay b{font-size:16px;font-family:Cairo}
 
   /* ---------- FAQ ---------- */
   .faq-wrap{max-width:860px;margin:0 auto}
@@ -220,8 +219,8 @@
   .crow:last-child{border-bottom:none}
   .crow .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none}
   .crow small{display:block;color:var(--muted);font-size:13px;font-weight:600}
-  .crow b{font-size:16px;font-family:'Sora';direction:ltr;unicode-bidi:plaintext}
-  .crow b.ar{font-family:'Tajawal'}
+  .crow b{font-size:16px;font-family:Cairo;direction:ltr;unicode-bidi:plaintext}
+  .crow b.ar{font-family:Cairo}
 
   /* ---------- LEGAL ---------- */
   .legal-wrap{max-width:900px;margin:0 auto}
@@ -241,7 +240,7 @@
   /* ---------- FOOTER ---------- */
   footer{background:var(--navy);color:#cfd4e0;padding:56px 0 30px}
   .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .foot-brand b{font-family:'Sora';font-size:22px;color:#fff;font-weight:800}
+  .foot-brand b{font-family:Cairo;font-size:22px;color:#fff;font-weight:800}
   .foot-brand p{margin-top:12px;color:#aab1c2;font-size:15px;max-width:320px;font-weight:500}
   .foot-col h5{color:#fff;font-size:16px;margin-bottom:16px;font-weight:800}
   .foot-col a{display:block;color:#aab1c2;font-size:14.5px;padding:6px 0;transition:.2s;font-weight:600}
@@ -294,7 +293,7 @@
     <a class="brand" href="#top" aria-label="RooRide">
       <span class="mark" aria-hidden="true">
         <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
-          <text x="15" y="16" text-anchor="middle" font-family="Sora,sans-serif" font-weight="800" font-size="12" fill="#fff">Roo</text>
+          <text x="15" y="16" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="12" fill="#fff">Roo</text>
           <path d="M7 21 L15 25 L23 21" stroke="#e01a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M7 21 L15 25" stroke="#15a35a" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
@@ -311,7 +310,7 @@
     </nav>
     <a href="#app" class="nav-cta">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 15l2-6h12l2 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="15.5" r="1.3" fill="#fff"/><circle cx="16.5" cy="15.5" r="1.3" fill="#fff"/></svg>
-      اطلب رحلتك
+      شوف التطبيق
     </a>
     <button class="burger" aria-label="القائمة" onclick="document.getElementById('mm').classList.toggle('show')"><span></span></button>
   </div>
@@ -335,7 +334,7 @@
       <div class="hero-cta rv">
         <a href="#app" class="btn btn-red">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 16l2-6h12l2 6v3H4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.3" fill="#fff"/><circle cx="16.5" cy="16.5" r="1.3" fill="#fff"/></svg>
-          اطلب رحلة الآن
+          شوف التطبيق
         </a>
         <a href="#download" class="btn btn-ghost">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="#14151c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -353,9 +352,9 @@
       <div class="phone">
         <div class="screen"><img src="img/customer-1-home.webp" alt="الشاشة الرئيسية لتطبيق RooRide — خريطة إربد واطلب سيارة" /></div>
       </div>
-      <div class="float f1"><span class="ic ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.1-7-10a7 7 0 1114 0c0 4.9-7 10-7 10z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="#15a35a"/></svg></span><span>كابتن قريب منك<small>وصل خلال دقائق</small></span></div>
+      <div class="float f1"><span class="ic ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.1-7-10a7 7 0 1114 0c0 4.9-7 10-7 10z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="#15a35a"/></svg></span><span>كابتن قريب منك<small>بتشوفه على الخريطة</small></span></div>
       <div class="float f2"><span class="ic ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 16l2-6h12l2 6" stroke="#e01a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.4" fill="#e01a2b"/><circle cx="16.5" cy="16.5" r="1.4" fill="#e01a2b"/></svg></span><span><span class="en">1.26</span> د.أ<small>السعر التقريبي</small></span></div>
-      <div class="float f3"><span class="ic ic-gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 19l-4.8 2.5.9-5.4L4.2 8.3l5.4-.8z" fill="#d79a1e"/></svg></span><span>كابتن موثوق<small>تقييم عالٍ</small></span></div>
+      <div class="float f3"><span class="ic ic-gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 19l-4.8 2.5.9-5.4L4.2 8.3l5.4-.8z" fill="#d79a1e"/></svg></span><span>كابتن موثوق<small>بتشوف تقييمه قبل ما يوصل</small></span></div>
     </div>
   </div>
 </section>
@@ -388,7 +387,7 @@
       <div class="card rv">
         <div class="cic ic-gold"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="#d79a1e" stroke-width="2"/><path d="M3 9h18" stroke="#d79a1e" stroke-width="2"/><path d="M7 15h4" stroke="#d79a1e" stroke-width="2" stroke-linecap="round"/></svg></div>
         <h3>سعر واضح قبل الطلب</h3>
-        <p>يظهرلك السعر التقريبي قبل التأكيد، والسعر النهائي بيكون حسب العداد — بدون مفاجآت.</p>
+        <p>يظهرلك السعر التقريبي قبل التأكيد، والسعر النهائي حسب العداد: المسافة والوقت، وممكن يطلع أكثر أو أقل.</p>
       </div>
       <div class="card rv">
         <div class="cic ic-green"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15a35a" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#15a35a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -471,7 +470,7 @@
             <li><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#15a35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> أوقات عمل مرنة — شغّل التطبيق أو وقّفه وقت ما بدك.</li>
             <li><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#15a35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> أرباح واضحة — تابع رحلاتك ودخلك أول بأول من التطبيق.</li>
             <li><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#15a35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> طلبات من كل إربد — قريبة منك وبتعرف شوارعها.</li>
-            <li><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#15a35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> دعم متواصل — فريقنا جاهز لأي استفسار.</li>
+            <li><span class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="#15a35a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span> دعم عبر الواتساب والإيميل.</li>
           </ul>
         </div>
         <div class="cap-steps">
@@ -536,14 +535,14 @@
 
     <div class="faq-list" id="faq-rider">
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أطلب رحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>افتح التطبيق، موقعك بيتحدّد تلقائياً أو تقدر تدخله يدوياً، اكتب وجهتك، راجع السعر التقريبي وطريقة الدفع، وأكّد الطلب. بيوصلك أقرب كابتن متاح.</p></div></div>
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف يُحسب سعر الرحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>يظهرلك سعر تقريبي قبل تأكيد الطلب حسب المسافة. السعر النهائي بيكون حسب العداد عند انتهاء الرحلة.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف يُحسب سعر الرحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>يظهرلك سعر تقريبي قبل تأكيد الطلب حسب المسافة. السعر النهائي حسب العداد: المسافة والوقت الفعليين، فممكن يطلع أكثر أو أقل من التقريبي.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أدفع؟</h4><span class="chev">▾</span></div><div class="qa"><p>الدفع كاش للكابتن عند الوصول. وتقدر تستخدم كود خصم قبل تأكيد الرحلة إذا كان عندك.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>هل أقدر أتابع الكابتن؟</h4><span class="chev">▾</span></div><div class="qa"><p>أكيد. بتشوف موقع الكابتن على الخريطة والوقت المتوقّع لوصوله، وتقدر تتواصل معه مباشرة عبر الاتصال أو الواتساب أو الرسالة من داخل التطبيق.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>في زر طوارئ؟</h4><span class="chev">▾</span></div><div class="qa"><p>نعم، يوجد زر طوارئ متاح أثناء الرحلة لأي موقف طارئ. سلامتك أولويتنا.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>وين الخدمة متوفرة؟</h4><span class="chev">▾</span></div><div class="qa"><p>خدمة RooRide متوفرة داخل مدينة إربد ومناطقها.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>أقدر أضيف ملاحظة أو أطلب لشخص ثاني؟</h4><span class="chev">▾</span></div><div class="qa"><p>نعم، من شاشة تفاصيل الرحلة تقدر تضيف ملاحظة للكابتن أو تطلب الرحلة لشخص ثاني.</p></div></div>
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>أقدر ألغي الرحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>تقدر تلغي الطلب قبل وصول الكابتن. حاول تلغي بأسرع وقت احتراماً لوقت الكابتن.</p></div></div>
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أحذف حسابي؟</h4><span class="chev">▾</span></div><div class="qa"><p>لحذف حسابك وبياناتك، تواصل مع إدارة RooRide عبر الواتساب أو البريد الإلكتروني ويتم التعامل مع طلبك. <a href="delete-account/" style="color:var(--red);font-weight:800">كل التفاصيل هون</a>.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>أقدر ألغي الرحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>تقدر تلغي قبل ما تبلش الرحلة، حتى لو الكابتن وصل. حاول تلغي بأسرع وقت احتراماً لوقت الكابتن.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أحذف حسابي؟</h4><span class="chev">▾</span></div><div class="qa"><p>من القائمة بالتطبيق ← "حذف حسابي"، أو ابعتلنا على rooridejo@gmail.com. <a href="delete-account/" style="color:var(--red);font-weight:800">كل التفاصيل هون</a>.</p></div></div>
     </div>
 
     <div class="faq-list" id="faq-captain" style="display:none">
@@ -552,7 +551,7 @@
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أستقبل الطلبات؟</h4><span class="chev">▾</span></div><div class="qa"><p>بعد الموافقة وشحن الرصيد، شغّل استقبال الطلبات. بيوصلك الطلب مع المسافة والسعر، واسحب لقبول الرحلة.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أتحكّم بساعات عملي؟</h4><span class="chev">▾</span></div><div class="qa"><p>إنت اللي بتقرّر. شغّل استقبال الطلبات لمّا تكون جاهز، ووقّفه وقت ما بدك تاخد استراحة. لا التزامات ولا ساعات محددة.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أشوف أرباحي؟</h4><span class="chev">▾</span></div><div class="qa"><p>من شاشة الأرباح بالتطبيق تتابع رحلاتك اليومية والأسبوعية وإحصائياتك ودخلك بشفافية.</p></div></div>
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أشحن رصيدي؟</h4><span class="chev">▾</span></div><div class="qa"><p>تواصل مع فريق الدعم وحدّد المبلغ، ويُضاف الرصيد لحسابك. الرصيد يُخصم منه مع كل رحلة.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أشحن رصيدي؟</h4><span class="chev">▾</span></div><div class="qa"><p>تواصل مع فريق الدعم وحدّد المبلغ، ويُضاف الرصيد لحسابك. مع كل رحلة بتنخصم من الرصيد عمولة التطبيق.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>هل أقدر أرفض طلب معيّن؟</h4><span class="chev">▾</span></div><div class="qa"><p>نعم تقدر.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أتواصل مع الدعم؟</h4><span class="chev">▾</span></div><div class="qa"><p>تواصل مع فريق دعم الكباتن عبر الواتساب أو البريد الإلكتروني الموجودين في قسم التواصل.</p></div></div>
     </div>
@@ -569,18 +568,18 @@
     <div class="about-grid">
       <div class="about-tx rv">
         <p><strong>RooRide</strong> خدمة تنقّل أردنية هدفها توفير تجربة مشاوير سهلة وموثوقة وواضحة لأهل إربد. نؤمن إنه المشوار المريح بيبدأ من الثقة.</p>
-        <p>بنربط الركاب بكباتن موثوقين من إربد، بتطبيق بسيط بالعربي، سعر واضح قبل الطلب، وتتبّع مباشر لحد الوصول — وبدعم متواصل جاهز لأي استفسار.</p>
-        <p>تركيزنا على <strong>إربد</strong> بيخلّينا أقرب لك: كباتن بيعرفوا المدينة، ووصول أسرع، وخدمة على مقاس أهل البلد.</p>
+        <p>بنربط الركاب بكباتن موثوقين من إربد، بتطبيق بسيط بالعربي، سعر واضح قبل الطلب، وتتبّع مباشر لحد الوصول، ودعم عبر الواتساب والإيميل.</p>
+        <p>تركيزنا على <strong>إربد</strong> بيخلّينا أقرب لك: كباتن بيعرفوا المدينة، وخدمة على مقاس أهل البلد.</p>
       </div>
       <div class="contact-card rv">
         <h3>تواصل معنا</h3>
         <div class="crow">
           <span class="ic ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2a9 9 0 00-7.7 13.6L3 22l6.6-1.7A9 9 0 1012 2z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><path d="M8.6 8.2c.4 2.2 2.9 4.7 5.1 5.1l1.2-1.1 1.9.8.3 2c-2.8.7-6.9-3.1-7.6-6l2-.2z" fill="#15a35a"/></svg></span>
-          <span><small>واتساب</small><b>+962 78 197 2621</b></span>
+          <span><small>واتساب</small><b><a href="https://wa.me/962781972621">+962 78 197 2621</a></b></span>
         </div>
         <div class="crow">
           <span class="ic ic-red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="#e01a2b" stroke-width="2"/><path d="M4 7l8 6 8-6" stroke="#e01a2b" stroke-width="2" stroke-linejoin="round"/></svg></span>
-          <span><small>البريد الإلكتروني</small><b>rooridejo@gmail.com</b></span>
+          <span><small>البريد الإلكتروني</small><b><a href="mailto:rooridejo@gmail.com">rooridejo@gmail.com</a></b></span>
         </div>
         <div class="crow">
           <span class="ic ic-gold"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.1-7-10a7 7 0 1114 0c0 4.9-7 10-7 10z" stroke="#d79a1e" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.4" fill="#d79a1e"/></svg></span>
@@ -607,7 +606,7 @@
       <h3>١. القبول والموافقة</h3>
       <p>باستخدامك تطبيق RooRide أو تسجيلك فيه، فإنك توافق على هذه الشروط وتلتزم بها. إذا كنت لا توافق على أي بند، يرجى التوقف عن الاستخدام.</p>
       <h3>٢. أهلية الاستخدام</h3>
-      <p>يُشترط أن يكون المستخدم بالغاً وفق القانون الأردني ويمتلك أهلية قانونية كاملة لاستخدام الخدمة.</p>
+      <p>يُشترط أن يكون المستخدم بعمر 18 سنة أو أكثر ويمتلك أهلية قانونية كاملة لاستخدام الخدمة.</p>
       <h3>٣. الحساب والمسؤولية</h3>
       <p>أنت مسؤول عن سرية بيانات حسابك وصحة معلوماتك وجميع الأنشطة عبر حسابك، وإخطارنا عند الاشتباه بأي استخدام غير مصرّح.</p>
       <h3>٤. التزامات الراكب</h3>
@@ -615,7 +614,7 @@
         <li>تقديم معلومات دقيقة عند الطلب.</li>
         <li>معاملة الكابتن باحترام.</li>
         <li>عدم حمل أي أغراض غير مشروعة أو خطرة.</li>
-        <li>دفع قيمة الرحلة كاملةً وفق السعر الظاهر.</li>
+        <li>دفع قيمة الرحلة كاملةً حسب الفاتورة النهائية.</li>
       </ul>
       <h3>٥. التزامات الكابتن</h3>
       <ul>
@@ -625,9 +624,9 @@
         <li>معاملة الركاب باحترام وتقديم خدمة آمنة.</li>
       </ul>
       <h3>٦. الأسعار والمدفوعات</h3>
-      <p>يظهر السعر التقريبي قبل التأكيد، والسعر النهائي يُحتسب حسب العداد. الدفع كاش للكابتن عند الوصول.</p>
+      <p>يظهر السعر التقريبي قبل التأكيد، والسعر النهائي يُحتسب حسب العداد من المسافة والوقت الفعليين، وقد يكون أكثر أو أقل من التقريبي. الدفع كاش للكابتن عند الوصول.</p>
       <h3>٧. الإلغاء</h3>
-      <p>يحق للراكب إلغاء الرحلة قبل وصول الكابتن. يُرجى تجنّب الإلغاء المتكرر احتراماً لوقت الكباتن.</p>
+      <p>يحق للراكب إلغاء الرحلة قبل أن تبدأ، حتى لو وصل الكابتن. يُرجى تجنّب الإلغاء المتكرر احتراماً لوقت الكباتن.</p>
       <h3>٨. تعليق الحساب</h3>
       <p>تحتفظ الإدارة بحق تعليق أو إنهاء أي حساب عند مخالفة الشروط أو تقديم معلومات مزيّفة أو السلوك المسيء.</p>
       <h3>٩. حدود المسؤولية</h3>
@@ -655,7 +654,7 @@
         <li>حل النزاعات ومعالجة الشكاوى.</li>
       </ul>
       <h3>٣. مشاركة البيانات</h3>
-      <p>لا نبيع بياناتك لأي طرف ثالث. نشارك فقط ما يلزم بين الراكب والكابتن لتسهيل الرحلة، أو عند طلب قانوني رسمي، أو لحماية السلامة في الطوارئ.</p>
+      <p>لا نبيع بياناتك لأي طرف ثالث. نشارك فقط ما يلزم بين الراكب والكابتن لتسهيل الرحلة، ومع مزوّدي الخدمة اللازمين لتشغيل التطبيق (مثل Supabase للتخزين، وFirebase للإشعارات، وCloudflare للاستضافة، ومزوّدي الخرائط)، أو عند طلب قانوني رسمي، أو لحماية السلامة في الطوارئ.</p>
       <h3>٤. بيانات الموقع</h3>
       <p>من الراكب: مكان الانطلاق والوجهة. ومن الكابتن: موقعه وهو متصل أو برحلة، وبالخلفية كمان وقت العمل، ليشوفه الراكب ولحساب المسافة.</p>
       <h3>٥. أمان البيانات</h3>
@@ -664,10 +663,10 @@
       <ul>
         <li>الوصول: طلب نسخة من بياناتك.</li>
         <li>التصحيح: تعديل البيانات غير الدقيقة.</li>
-        <li>الحذف: طلب حذف حسابك وبياناتك عبر التواصل مع الإدارة.</li>
+        <li>الحذف: من القائمة بالتطبيق ← "حذف حسابي"، أو عبر البريد الإلكتروني.</li>
       </ul>
       <p><a href="privacy/" style="color:var(--red);font-weight:800">سياسة الخصوصية الكاملة</a> · <a href="delete-account/" style="color:var(--red);font-weight:800">طريقة حذف الحساب</a>. إذا اختلف الملخّص عن السياسة الكاملة، المعتمد هو السياسة الكاملة.</p>
-      <p>للتواصل بخصوص الخصوصية: واتساب +962 78 197 2621 · البريد rooridejo@gmail.com</p>
+      <p>للتواصل بخصوص الخصوصية: واتساب <a class="en" href="https://wa.me/962781972621">+962 78 197 2621</a> · البريد <a class="en" href="mailto:rooridejo@gmail.com">rooridejo@gmail.com</a></p>
       <div class="legal-upd">آخر تحديث: كانون الأول ٢٠٢٦</div>
     </div>
   </div>
@@ -691,8 +690,8 @@
       </div>
       <div class="foot-col">
         <h5>تواصل</h5>
-        <a href="#contact">واتساب: <span class="en">+962 78 197 2621</span></a>
-        <a href="#contact"><span class="en">rooridejo@gmail.com</span></a>
+        <a href="https://wa.me/962781972621">واتساب: <span class="en">+962 78 197 2621</span></a>
+        <a href="mailto:rooridejo@gmail.com"><span class="en">rooridejo@gmail.com</span></a>
         <a href="customer/terms.html">شروط الاستخدام</a>
         <a href="privacy/">سياسة الخصوصية</a>
         <a href="delete-account/">حذف الحساب</a>
