@@ -137,7 +137,9 @@ window.normJoPhone = function (v) {
     $('rem').textContent = em;
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
+      var b = this, t0 = b.textContent; b.disabled = true; b.textContent = (window.ylLang === 'en' ? 'One moment…' : 'لحظة...');
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
+      b.disabled = false; b.textContent = t0;
       $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('rok').onclick = async function () {
@@ -255,7 +257,9 @@ window.normJoPhone = function (v) {
     $('otpem').textContent = em;
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
+      var b = this, t0 = b.textContent; b.disabled = true; b.textContent = (window.ylLang === 'en' ? 'One moment…' : 'لحظة...');
       var r = await sb.auth.resend({ type: 'signup', email: em, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined), emailRedirectTo: location.origin + location.pathname } });
+      b.disabled = false; b.textContent = t0;
       $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('okc').onclick = async function () {
