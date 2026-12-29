@@ -28,8 +28,8 @@
     app.replaceChildren(h('form', { className: 'login', noValidate: true, onsubmit: async function (ev) {
       ev.preventDefault(); if (!em.value.trim() || !pw.value) { e.textContent = 'اكتب الإيميل وكلمة السر'; return; }
       busy(b, true, 'لحظة...'); e.textContent = '';
-      var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
-      if (r.error) { busy(b, false, 'دخول'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : 'الإيميل أو كلمة السر غلط'; return; }
+      var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(b) : undefined) } });
+      if (r.error) { busy(b, false, 'دخول'); e.textContent = (window.ylCaptchaErr && ylCaptchaErr(r.error.message)) || (isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : 'الإيميل أو كلمة السر غلط'); return; }
       gate();
     } }, h('img', { src: 'icon-192.png', alt: '' }), h('h1', {}, 'RooRide شحن'), h('p', { className: 'mut', style: 'margin:0' }, 'لصاحب التطبيق فقط'), em, pw, e, b));
   }
