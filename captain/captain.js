@@ -276,7 +276,7 @@ window.normJoPhone = function (v) {
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
-  function startPending(d) { var s = document.createElement('script'); s.src = 'pending.js?v=1.11'; s.onload = function () { pendingHome(sb, d); }; s.onerror = function () { d.approval === 'suspended' ? msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718') : msgScreen('حسابك قيد المراجعة', 'بتبلّش الشغل بعد موافقة الإدارة.', '#171717'); }; document.body.appendChild(s); }
+  function startPending(d) { var s = document.createElement('script'); s.src = 'pending.js?v=1.12'; s.onload = function () { pendingHome(sb, d); }; s.onerror = function () { d.approval === 'suspended' ? msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718') : msgScreen('حسابك مقفول حتى موافقة الإدارة', '', '#171717'); }; document.body.appendChild(s); }
   // مش مقبول بس عنده رحلة شغّالة: بيكمّلها عادي، وبعدها بيوقف
   async function liveTrip() {
     var r; try { r = await Promise.race([sb.rpc('current_ride'), new Promise(function (ok) { setTimeout(function () { ok({ error: 1 }); }, 8000); })]); } catch (e) { r = { error: e }; }
