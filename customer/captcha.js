@@ -3,7 +3,7 @@
 // المفتاح السري (secret) بينحط بـ Supabase بس (Authentication > Attack Protection)، أبداً مش هون.
 (function () {
   var SITE_KEY = ''; // مثال: '0x4AAAAAAA...' (بيعطيه Cloudflare، مش سري)
-  var loading = null, widget = null, box = null, bad = false;
+  var loading = null, widget = null, box = null;
   function load() {
     if (window.turnstile) return Promise.resolve();
     if (loading) return loading;
@@ -30,13 +30,11 @@
         widget = null;
       }
       var lang = (window.ylLang && ylLang !== 'ar') ? ylLang : 'ar';
-      bad = false;
-      if (widget == null) widget = window.turnstile.render(box, { sitekey: SITE_KEY, language: lang, appearance: 'interaction-only', 'error-callback': function () { bad = true; return true; } });
+      if (widget == null) widget = window.turnstile.render(box, { sitekey: SITE_KEY, language: lang, appearance: 'interaction-only' });
       else window.turnstile.reset(widget);
       for (var i = 0; i < 60; i++) { // لحد 30 ثانية
         var t = window.turnstile.getResponse(widget);
         if (t) return t;
-        if (bad) { try { window.turnstile.remove(widget); } catch (e) {} widget = null; break; }
         await new Promise(function (r) { setTimeout(r, 500); });
       }
     } catch (e) { if (window.logErr) logErr('captcha: ' + (e && e.message || e)); }
