@@ -276,6 +276,13 @@ window.normJoPhone = function (v) {
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
+  function startPending(d) { var s = document.createElement('script'); s.src = 'pending.js?v=1.12'; s.onload = function () { pendingHome(sb, d); }; s.onerror = function () { d.approval === 'suspended' ? msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718') : msgScreen('حسابك مقفول حتى موافقة الإدارة', '', '#171717'); }; document.body.appendChild(s); }
+  // مش مقبول بس عنده رحلة شغّالة: بيكمّلها عادي، وبعدها بيوقف
+  async function liveTrip() {
+    var r; try { r = await Promise.race([sb.rpc('current_ride'), new Promise(function (ok) { setTimeout(function () { ok({ error: 1 }); }, 8000); })]); } catch (e) { r = { error: e }; }
+    if (!r.error) return !!(r.data && r.data.trip_id);
+    try { return !!JSON.parse(localStorage.getItem('rr_cap_ride')); } catch (e) { return false; } // نت ضعيف: آخر رحلة محفوظة بالموبايل
+  }
   function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=54.06'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
@@ -315,16 +322,16 @@ window.normJoPhone = function (v) {
       return;
     }
     try { localStorage.setItem('rr_cap_driver', JSON.stringify(d && d.approval === 'approved' ? d : null)); } catch (e) {}
-    if (d.approval === 'approved') {
+    if (d.approval === 'approved' || await liveTrip()) {
       startRide(d);
     } else if (d.approval === 'suspended') {
-      msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718');
+      startPending(d);
     } else if (!d.id_url || !d.license_url || !d.vehicle_url) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
       docsForm(u, '<p style="text-align:center;color:#B90718">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
     } else {
-      msgScreen('طلبك قيد المراجعة', 'استلمنا أوراقك وبنراجعها. رح تقدر تشتغل بعد موافقة الإدارة.', '#171717');
+      startPending(d);
     }
   }
 

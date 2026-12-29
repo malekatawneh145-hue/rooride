@@ -382,7 +382,7 @@
         async function render() {
           pb.innerHTML = '<div class="mut">جاري التحميل…</div>';
           var r = await sb().rpc('my_earnings_full', { p_period: period });
-          if (r.error) { pb.innerHTML = '<div class="mut">ما قدرنا نجيب الأرباح: ' + esc(r.error.message) + '</div>'; return; }
+          if (r.error) { pb.innerHTML = '<div class="mut">' + (/not_approved|not_driver/.test(r.error.message) ? 'الأرباح بتبيّن لما يكون حسابك مقبول.' : 'ما قدرنا نجيب الأرباح: ' + esc(r.error.message)) + '</div>'; return; }
           var e = r.data || {}, orders = e.orders || {}, inc = e.income || {}, wal = e.wallet || {}, chart = e.chart7 || [];
           // كل رحلة كمّلها أو انلغت أكيد وصلته وقبلها. إذا السجل أقل منها (قبل التصليح) فالنسبة مش معروفة
           var oDone = (+orders.completed || 0) + (+orders.cancelled || 0), oSh = +orders.shown || 0, oFull = oSh > 0 && oSh >= oDone;
@@ -529,6 +529,7 @@
       var go; try { go = sessionStorage.getItem('rr_cm_pg'); } catch (e) {}
       if (go && pages[go] && !window.capOnTrip) { setOpen(true); curGo = go; pages[go](); }
     }
+    window.cmPreview = function () { window.cmOk = true; fab.style.display = 'grid'; restore(); };
     // الزر بيظهر بس لما الكابتن يكون مسجل دخول
     function gate(s) { if (s) { load().then(function () { if (cap.is_approved === true) { window.cmOk = true; fab.style.display = 'grid'; restore(); } else if (window.cmOk === undefined) { fab.style.display = 'none'; } }); } else { window.cmOk = undefined; fab.style.display = 'none'; setOpen(false); pn.classList.remove('show'); } }
     sb().auth.getSession().then(function (r) { gate(r.data && r.data.session); });
