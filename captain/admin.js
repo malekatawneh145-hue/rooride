@@ -777,9 +777,18 @@ var PAGES = {
     var pct = h('input'); pct.type = 'number'; pct.min = 0; pct.max = 50; pct.value = c.commission_percent || 0;
     h('label', 'رقم خدمة العملاء (واتساب)', 'f');
     var ph = h('input'); ph.type = 'tel'; ph.dir = 'ltr'; ph.value = c.support_phone || '';
-    h('label', 'وقّف الطلبات عن الكابتن لما رصيده يصير هالمبلغ أو أقل، لحد ما يشحن. فاضي = ما منوقّف حدا', 'f');
-    var wl = h('input'); wl.type = 'number'; wl.min = 0; wl.step = 'any'; wl.dir = 'ltr';
+    h('label', 'وقّف الطلبات عن الكابتن لما رصيده يصير هالمبلغ أو أقل، لحد ما يشحن. بالدينار: 99 قرش تحت الصفر = ⁦-0.99⁩', 'f');
+    var wl = h('input'); wl.type = 'number'; wl.min = -5; wl.max = 5; wl.step = '0.01'; wl.dir = 'ltr';
     wl.value = c.wallet_stop || '';
+    var wlHint = h('div', '', 'mut');
+    function wlBad() { var v = wl.value.trim(), n = Number(v); return wl.validity.badInput || (v !== '' && !(n >= -5 && n <= 5)); }
+    wl.oninput = function () {
+      var v = wl.value.trim(), n = Number(v);
+      wlHint.textContent = wlBad() ? '⚠️ لازم رقم بين -5 و5 دينار. 99 قرش بتنكتب 0.99' : v === '' ? 'فاضي: ما منوقّف حدا، مهما صار رصيده بالسالب.'
+        : n < 0 ? 'بيضل يستقبل طلبات بالسالب، وبيوقف لما يصير عليه ' + rrMoney(-n) + ' أو أكتر.' : n === 0 ? 'بيوقف لما رصيده يصير صفر أو بالسالب.' : 'بيوقف لما يصير معه ' + rrMoney(n) + ' أو أقل.';
+      wlHint.style.color = wlBad() ? '#B3372B' : '';
+    };
+    wl.oninput();
     var rvBox = h('div'), rvIn = null, rvOld = '';
     sb.rpc('admin_review_settings').then(function (r) {
       if (r.error || !r.data) return;
@@ -788,6 +797,7 @@ var PAGES = {
     var msg = h('div', '', null); msg.id = 'msg';
     var save = h('button', 'حفظ', 'p');
     save.onclick = async function () {
+      if (wlBad()) { msg.textContent = 'ما انحفظ: حد رصيد الكابتن لازم بين -5 و5 دينار'; wl.focus(); return; }
       if (!(await ylAsk('أكيد؟ الأسعار الجديدة بتنطبق على كل الطلبات الجاية'))) return;
       save.disabled = true;
       var n = function (k) { return Number(F[k].value); };
@@ -797,9 +807,9 @@ var PAGES = {
         p_commission_percent: Number(pct.value) || 0, p_support_phone: ph.value.trim()
       });
       if (!r.error && rvIn && rvIn.value.trim() !== rvOld) { r = await sb.rpc('admin_set_review', { p_early_pct: rvIn.value.trim() === '' ? null : Number(rvIn.value) }); if (!r.error) rvOld = rvIn.value.trim(); }
-      if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Math.max(0, Number(wl.value) || 0) });
+      if (!r.error) r = await sb.rpc('admin_set_wallet_limit', { p_max_debt: wl.value.trim() === '' ? null : Number(wl.value) });
       save.disabled = false;
-      msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط (لازم موجب، والعمولة أقل من 50%)' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');
+      msg.textContent = r.error ? (r.error.message.indexOf('bad_value') > -1 ? 'في رقم غلط: الأسعار لازم موجبة، والعمولة أقل من 50%، وحد الرصيد بين -5 و5' : r.error.message) : 'انحفظ ✅' + (!ph.value.trim() && c.support_phone ? ' (رقم خدمة العملاء ما انمسح، ضلّ ' + c.support_phone + '. لتغيّره اكتب الجديد)' : '');
     };
   }
 };
@@ -880,6 +890,7 @@ async function driverCard(d, st, pct, parent) {
   h('span', d.approval === 'approved' ? 'مقبول' : d.approval === 'rejected' ? 'مرفوض' : d.approval === 'suspended' ? 'موقوف' : 'بانتظار المراجعة',
     'tag ' + (d.approval === 'approved' ? 't-finished' : d.approval === 'pending' ? 't-pending' : 't-cancelled'), top);
   h('div', 'الهاتف: ' + (d.phone || '-') + ' · السيارة: ' + (d.car_type || '-') + ' ' + (d.plate || ''), 'mut', box);
+  if (d.edited_at && d.approval === 'suspended') h('div', '⚠️ غيّر بياناته وهو موقوف (' + when(d.edited_at) + '). راجعها قبل ما ترجّعه.', null, box).style.color = '#B3372B';
   if (st) h('div', 'رحلات: ' + st.trips + ' · دخل: ' + money(st.revenue) + ' · عمولة (' + pct + '%): ' + money(st.commission) +
     ' · تقييم: ' + (st.rating != null ? st.rating + ' ⭐' : '-') + ' · ' + (d.status === 'available' ? '🟢 متصل' : d.status === 'busy' ? '🟡 برحلة' : '⚫ غير متصل'), null, box);
   var rv = h('div', '', null, box); rv.style.color = '#ffcf6b';

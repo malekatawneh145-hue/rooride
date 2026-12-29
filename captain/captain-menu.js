@@ -316,7 +316,7 @@
         if (ws.balance != null) { bal = ws.balance; paint(); }
         var tl = { topup: 'شحن رصيد', trip_fee: 'عمولة رحلة', referral_bonus: 'مكافأة دعوة', promo_refund: 'فرق كود خصم زبون', adjust: 'تصحيح من الإدارة', captain_promo: 'كود خصم' };
         pb.innerHTML = '<div class="wcard' + (low ? ' low' : '') + '"><span class="t">الرصيد الحالي</span><span class="v"><bdi dir="ltr">' + money(bal) + '</bdi></span>' +
-          (ws.stop == null ? '' : '<div class="n">' + (low ? 'رصيدك خلص، وما بتوصلك طلبات. اشحن ليصير أكتر من ' + money(ws.stop) + '.' : 'لما يصير رصيدك ' + money(ws.stop) + ' أو أقل، بتوقف عنك الطلبات لحد ما تشحن.') + '</div>') + '</div>' +
+          (ws.stop == null ? '' : '<div class="n">' + (+ws.stop < 0 ? (low ? 'صار عليك ' + money(-bal) + '، وما بتوصلك طلبات. اشحن لترجع توصلك.' : 'بتضل توصلك طلبات حتى لو صار رصيدك بالسالب، وبتوقف لما يصير عليك ' + money(-ws.stop) + '.') : (low ? 'رصيدك خلص، وما بتوصلك طلبات. اشحن ليصير أكتر من ' + money(ws.stop) + '.' : 'لما يصير رصيدك ' + money(ws.stop) + ' أو أقل، بتوقف عنك الطلبات لحد ما تشحن.')) + '</div>') + '</div>' +
           '<button type="button" class="act ' + (low ? 'gold' : 'dk') + '" id="cmTop" style="margin-bottom:12px">اشحن رصيدك</button>' +
           '<div class="card"><b>عندك كود شحن؟</b><div style="display:flex;gap:8px;margin-top:10px"><input type="text" id="cmPc" placeholder="اكتب الكود" aria-label="كود الشحن" dir="ltr" autocomplete="off" style="text-transform:uppercase;flex:1;min-width:0">' +
           '<button type="button" class="act gold" id="cmPcGo" style="width:auto;margin:0;padding:0 22px">فعّل</button></div></div>' +
