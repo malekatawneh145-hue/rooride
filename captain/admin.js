@@ -24,7 +24,11 @@ function login(note) {
   var btn = h('button', 'دخول', 'p');
   var msg = h('p', note || '', 'mut');
   btn.onclick = async function () {
-    var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
+    btn.disabled = true; btn.textContent = 'جاري الدخول…'; msg.textContent = '';
+    var r;
+    try { r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } }); }
+    catch (e) { r = { error: e || {} }; }
+    btn.disabled = false; btn.textContent = 'دخول';
     if (r.error) msg.textContent = (window.ylCaptchaErr && ylCaptchaErr(r.error.message)) || 'الإيميل أو كلمة السر غلط';
     else start();
   };
