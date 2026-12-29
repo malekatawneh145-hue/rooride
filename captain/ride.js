@@ -847,7 +847,7 @@ window.rideHome = async function (sb, driver) {
     var c = add(p, 'div', '', 'rcard');
     add(c, 'b', 'رصيد محفظتك خلص').style.cssText = 'display:block;font-size:17px';
     var r = add(c, 'div', '', 'rrow'); add(r, 'span', 'رصيدك هلأ'); add(r, 'b', rrMoney(+w.balance || 0)).dir = 'ltr';
-    add(c, 'div', +w.stop < 0 ? 'صار عليك ' + rrMoney(-w.balance || 0) + '. اشحن محفظتك لترجع توصلك الطلبات.' : 'اشحن محفظتك لترجع توصلك الطلبات. لازم يصير رصيدك أكتر من ' + rrMoney(+w.stop || 0) + '.');
+    add(c, 'div', 'اشحن محفظتك لترجع توصلك الطلبات. لازم يصير رصيدك أكتر من ' + rrMoney(+w.stop || 0) + '.');
     [['تواصل معنا للشحن', 'support', 1], ['عندي كود شحن', 'wallet', 0]].forEach(function (x) {
       var b = add(c, 'button', x[0]); b.type = 'button';
       b.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;min-height:48px;border-radius:14px;font:800 15px Cairo,sans-serif;' + (x[2] ? 'border:0;background:var(--brand);color:#fff' : 'border:1.5px solid var(--line);background:none;color:var(--ink)');
