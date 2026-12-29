@@ -171,7 +171,7 @@ window.rideHome = async function (sb, driver) {
   };
   function setOnline(y) {
     online = y;
-    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); window.capLocEnable && capLocEnable(); window.capBatteryWarn && capBatteryWarn(); }
+    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
     else if (lock) { lock.release(); lock = null; }
     localStorage.setItem('rr_cap_online', online ? '1' : '0');
     if (window.ylPushDuty) ylPushDuty(online);
