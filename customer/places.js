@@ -2,7 +2,7 @@
 (function(){
  function rd(k,d){try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}}
  function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
- var uid=null;
+ var uid=null,prevUid=null;try{prevUid=localStorage.getItem('rr_places_uid')}catch(e){}
  async function pull(){
   var r=await sb.from('saved_places').select('k,name,lat,lng');
   if(r.error||!Array.isArray(r.data))return;
@@ -41,6 +41,7 @@
    s.close();if(window.savePlaceOnMap)savePlaceOnMap(k)};
   s.c.append(i,b);setTimeout(function(){i.focus()},100);
  };
- sb.auth.getSession().then(function(r){var u=r.data.session&&r.data.session.user;if(u){uid=u.id;hook();pull()}});
- sb.auth.onAuthStateChange(function(ev,ses){var u=ses&&ses.user;if(u&&u.id!==uid){uid=u.id;hook();pull()}});
+ function setUid(id){if(prevUid&&prevUid!==id){wr('rr_saved',{});wr('rr_saved_names',{});}uid=id;prevUid=id;try{localStorage.setItem('rr_places_uid',id)}catch(e){}}
+ sb.auth.getSession().then(function(r){var u=r.data.session&&r.data.session.user;if(u){setUid(u.id);hook();pull()}});
+ sb.auth.onAuthStateChange(function(ev,ses){if(ev==='SIGNED_OUT'){uid=null;wr('rr_saved',{});wr('rr_saved_names',{});try{localStorage.removeItem('rr_places_uid')}catch(e){}return}var u=ses&&ses.user;if(u&&u.id!==uid){setUid(u.id);hook();pull()}});
 })();
