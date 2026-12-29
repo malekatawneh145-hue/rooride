@@ -77,7 +77,7 @@
     if (await logged()) promo(u);
   });
   // كرت صغير بيشرح ليش، قبل ما يطلع سؤال الموبايل. بيرجع بعد أسبوع إذا كبس "بعدين"
-  function card() {
+  function card(shut) { // shut: مرفوضة نهائياً، وأندرويد ما بيسمح نسأل غير من الإعدادات
     if (document.getElementById('ylPushCard')) return;
     var w = document.createElement('div'); w.id = 'ylPushCard'; w.setAttribute('role', 'status');
     w.style.cssText = 'position:fixed;top:calc(70px + env(safe-area-inset-top));left:12px;right:12px;z-index:' + (APP === 'captain' ? 10000 : 9400) + ';max-width:480px;margin:0 auto;background:#fff;color:#171717;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-family:Cairo,sans-serif';
@@ -85,16 +85,18 @@
     add('b', 'فعّل الإشعارات', 'display:block;font-size:16px');
     add('div', APP === 'captain' ? 'بيوصلك الطلب الجديد حتى لو الشاشة مطفية.' : 'بتعرف لما الكابتن يوصل، وبتوصلك الخصومات، حتى لو التطبيق مسكّر.', 'font-size:14px;color:#50504C;margin:2px 0 10px');
     var r = add('div', '', 'display:flex;gap:8px'), B = 'min-height:44px;border:0;border-radius:12px;font:800 15px Cairo,sans-serif;cursor:pointer;';
-    add('button', 'فعّلها', B + 'flex:1;background:#E50920;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); ylAskNotify(); };
+    add('button', shut ? 'افتح الإعدادات' : 'فعّلها', B + 'flex:1;background:#E50920;color:#fff', r).onclick = function () { w.remove(); set('rr_push_later', Date.now()); if (shut) rrPerm.settings(sync); else ylAskNotify(); };
     add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#171717', r).onclick = function () { set('rr_push_later', Date.now()); w.remove(); };
     document.body.appendChild(w);
   }
   var tries = 0;
   async function start() {
-    if (await sync() || (await perm()) !== 'default' || Date.now() - (+get('rr_push_later') || 0) < 7 * 864e5) return;
+    if (await sync()) return;
+    var st = await perm(), shut = st === 'denied' && !!NAT && !!window.rrPerm && rrPerm.can;
+    if ((st !== 'default' && !shut) || Date.now() - (+get('rr_push_later') || 0) < 7 * 864e5) return;
     // ما منزعجه بنص رحلة أو فوق نافذة مفتوحة: منرجع نجرّب بعد شوي
     var busy = !(await logged()) || document.body.classList.contains('ride-on') || [].some.call(document.querySelectorAll('[role=dialog]'), function (d) { return d.getClientRects().length; });
-    if (!busy) card(); else if (++tries < 40) setTimeout(start, 15000);
+    if (!busy) card(shut); else if (++tries < 40) setTimeout(start, 15000);
   }
   setTimeout(start, 6000);
   if (window.sb) sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_IN') setTimeout(sync, 1000); });

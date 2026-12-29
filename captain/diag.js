@@ -45,10 +45,8 @@
   var P = window.Capacitor && Capacitor.Plugins, D = P && P.RooDiag;
   if (!D) return;
 
-  var locAsked = false;
   window.capLocEnable = function () {
-    if (locAsked) return Promise.resolve(true);
-    return D.checkLocation().then(function (r) { if (r.enabled) locAsked = true; return r.enabled; }).catch(function () { return false; });
+    return D.checkLocation().then(function (r) { return r.enabled; }).catch(function () { return false; });
   };
 
   window.capBattery = function () {

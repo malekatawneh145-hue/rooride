@@ -9,12 +9,13 @@
   var cap = APP === 'captain';
   // لكل إذن: كيف منعرف إنه مفعّل، وكيف منطلبه
   var STEPS = [
-    ['pin', 'فعّل الموقع', cap ? 'لتوصلك الطلبات القريبة. بدونه ما بيوصلك ولا طلب.' : 'ليعرف الكابتن وين يجيك.', P.Geolocation, 'location', function () { return P.Geolocation.requestPermissions({ permissions: ['location', 'coarseLocation'] }); }],
+    ['pin', 'فعّل الموقع', cap ? 'لتوصلك الطلبات القريبة. بدونه ما بيوصلك ولا طلب.' : 'ليعرف الكابتن وين يجيك.', P.Geolocation, 'location', function () { return window.rrPerm && rrPerm.can ? rrPerm.loc() : P.Geolocation.requestPermissions({ permissions: ['location', 'coarseLocation'] }); }],
     ['bell', 'فعّل الإشعارات', cap ? 'بيرن الموبايل لما يجي طلب، حتى والتطبيق مسكّر.' : 'لتعرف لما الكابتن يقبل ويوصل، حتى والتطبيق مسكّر.', P.PushNotifications, 'receive', function () { return window.ylAskNotify ? ylAskNotify() : P.PushNotifications.requestPermissions(); }],
     ['cam', 'فعّل الكاميرا', cap ? 'لتصوّر وثائقك وصورتك.' : 'لتصوّر صورة لحسابك.', P.Camera, 'camera', function () { return P.Camera.requestPermissions({ permissions: ['camera'] }); }],
     ['pic', 'فعّل الاستديو والملفات', cap ? 'لتختار صور وثائقك من موبايلك.' : 'لتختار صورة حسابك من موبايلك.', P.Camera, 'photos', function () { return P.Camera.requestPermissions({ permissions: ['photos'] }); }]
   ].filter(function (x) { return x[3]; });
-  async function on(x) { try { return (await x[3].checkPermissions())[x[4]] === 'granted'; } catch (e) { return false; } }
+  // الموقع: لازم الإذن والـ GPS نفسه شغّال
+  async function on(x) { if (x[0] === 'pin' && window.rrPerm && rrPerm.can) return rrPerm.ready(); try { return (await x[3].checkPermissions())[x[4]] === 'granted'; } catch (e) { return false; } }
   function show() {
     var w = document.createElement('div'); w.id = 'rrPerms'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'rrPermsT');
     w.style.cssText = 'position:fixed;inset:0;z-index:2147482000;background:rgba(16,17,17,.6);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl;font-family:Cairo,sans-serif';

@@ -817,6 +817,14 @@ window.rideHome = async function (sb, driver) {
     var ic = add(w, 'span'); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/><path d="M3 3l18 18"/></svg>';
     add(w, 'b', st === 'off' ? 'موقعك مطفي' : 'التطبيق ممنوع من الموقع');
     add(w, 'div', 'فعّله لتستلم الطلبات. الطلب بيروح لأقرب كابتن، وبدون موقعك ما منعرف وينك.', 'rmut');
+    if (window.rrPerm && rrPerm.can) {
+      if (st === 'denied' && window.capGpsWhy === 'blocked') {
+        add(p, 'div', 'اكبس الزر، وبعدها: الأذونات ← الموقع ← السماح.', 'rmut');
+        var sb2 = add(p, 'button', 'افتح إعدادات التطبيق', 'big'); sb2.type = 'button'; sb2.style.cssText = 'min-height:54px;padding:12px;margin-top:14px;font-weight:800';
+        sb2.onclick = function () { rrPerm.settings(function () { window.capGpsWhy = null; window.capGpsErr = 0; capGpsProbe(true); }); };
+      } else askBtn(p, 'فعّل الموقع', 1);
+      return;
+    }
     askBtn(p, 'فعّل الموقع', 1);
     if (!gpsHelp) return;
     var h = add(p, 'div', '', 'rcard'); add(h, 'b', 'كيف بفعّله؟');
@@ -895,7 +903,7 @@ window.rideHome = async function (sb, driver) {
           state(p, 'إنت غير متصل', 'ما بتوصلك طلبات لحد ما تتصل.', 1);
         };
       } else if (!data && capGpsOff()) {
-        data = 'gps:' + capGpsState() + gpsHelp; render = function () { gpsPanel(capGpsState()); };
+        data = 'gps:' + capGpsState() + gpsHelp + (window.capGpsWhy || ''); render = function () { gpsPanel(capGpsState()); };
       } else if (!data) {
         gpsHelp = false;
         var o = await withTimeout(sb.rpc('available_orders', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }), 15000);
@@ -1144,7 +1152,11 @@ window.rideHome = async function (sb, driver) {
   };
   // زر "فعّل الموقع": بيطلب الإذن من جديد وبيجرّب. بيرجّع الحالة بعد المحاولة
   window.capGpsAsk = async function () {
-    if (plug) try { await plug.requestPermissions(); } catch (e) {}
+    window.capGpsWhy = null;
+    if (window.rrPerm && rrPerm.can) { // نافذة أندرويد بضغطة وحدة، بلا إعدادات
+      var why = await rrPerm.loc();
+      if (why !== 'ok') { window.capGpsWhy = why; setGps(why === 'off' ? 'off' : 'denied'); return gps; }
+    } else if (plug) try { await plug.requestPermissions(); } catch (e) {}
     await new Promise(function (ok) {
       if (!navigator.geolocation) return ok();
       var t = setTimeout(ok, 6000);
