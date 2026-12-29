@@ -2,7 +2,7 @@
 // مسكّرة لحد ما ينحط مفتاح الموقع (site key) هون، ومعه بينضاف challenges.cloudflare.com للـ CSP بالصفحات.
 // المفتاح السري (secret) بينحط بـ Supabase بس (Authentication > Attack Protection)، أبداً مش هون.
 (function () {
-  var SITE_KEY = ''; // مثال: '0x4AAAAAAA...' (بيعطيه Cloudflare، مش سري)
+  var SITE_KEY = '0x4AAAAAAHHq0-K_Mxb6qD4W'; // مثال: '0x4AAAAAAA...' (بيعطيه Cloudflare، مش سري)
   var loading = null, widget = null, box = null, bad = false;
   function load() {
     if (window.turnstile) return Promise.resolve();
