@@ -62,16 +62,22 @@
     return D.locationStatus().catch(function () { return { gpsEnabled: false, networkEnabled: false }; });
   };
 
+  // مرة كل فتحة، ومش فوق رحلة. تقييد البطارية للتطبيق: مرة كل أسبوع
   var warned = false;
+  function snoozed() { try { return Date.now() - (+localStorage.getItem('rr_bat_ask') || 0) < 7 * 864e5; } catch (e) { return false; } }
   window.capBatteryWarn = function () {
-    if (warned) return;
+    if (warned || !window.ylAsk || window.capOnTrip || document.hidden || document.querySelector('.yl-dlg')) return;
     capBattery().then(function (b) {
-      if (b.powerSave && !warned) {
+      if (warned || window.capOnTrip || document.querySelector('.yl-dlg')) return;
+      if (b.powerSave) {
         warned = true;
-        if (window.ylAsk) {
-          ylAsk('وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.\n\nبدك تفتح الإعدادات؟', 'فتح الإعدادات', 'فهمت').then(function (yes) { if (yes) capBatterySettings(); });
-        }
+        ylAsk('وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.\n\nبدك تفتح الإعدادات؟', 'فتح الإعدادات', 'فهمت').then(function (yes) { if (yes) capBatterySettings(); });
+      } else if (b.ignoringOptimizations === false && D.openAppSettings && !snoozed()) {
+        warned = true; try { localStorage.setItem('rr_bat_ask', Date.now()); } catch (e) {}
+        ylAsk('الموبايل ممكن يوقف التطبيق والشاشة مطفية، فيضيع عليك طلب أو كيلومترات.\n\nافتح الإعدادات، اكبس البطارية، واختار "غير مقيّد".', 'فتح الإعدادات', 'بعدين').then(function (yes) { if (yes) D.openAppSettings().catch(function () {}); });
       }
     });
   };
+  // أغلب الكباتن بيفتحوا وهم متصلين من قبل، فما بيكبسوا "ابدأ"
+  setInterval(function () { if (!warned && window.capOnline && window.capOnTrip === false) capBatteryWarn(); }, 10000);
 })();
