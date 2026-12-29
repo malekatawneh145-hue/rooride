@@ -529,6 +529,7 @@
       var go; try { go = sessionStorage.getItem('rr_cm_pg'); } catch (e) {}
       if (go && pages[go] && !window.capOnTrip) { setOpen(true); curGo = go; pages[go](); }
     }
+    window.cmPreview = function () { window.cmOk = true; fab.style.display = 'grid'; restore(); };
     // الزر بيظهر بس لما الكابتن يكون مسجل دخول
     function gate(s) { if (s) { load().then(function () { if (cap.is_approved === true) { window.cmOk = true; fab.style.display = 'grid'; restore(); } else if (window.cmOk === undefined) { fab.style.display = 'none'; } }); } else { window.cmOk = undefined; fab.style.display = 'none'; setOpen(false); pn.classList.remove('show'); } }
     sb().auth.getSession().then(function (r) { gate(r.data && r.data.session); });
