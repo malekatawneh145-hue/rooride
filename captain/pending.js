@@ -19,7 +19,7 @@ window.pendingHome = function (sb, d) {
   if (sus) box.className = 'sus';
   q('.rwait b').textContent = T('غير متصل', 'Offline');
   box.querySelector('b').textContent = sus ? T('حسابك موقوف عن العمل', 'Your account is suspended') : T('حسابك قيد المراجعة', 'Your account is under review');
-  box.querySelector('span').textContent = sus ? (why ? T('السبب: ', 'Reason: ') + why + '\n' : '') + T('تواصل مع الإدارة.', 'Contact the admin.')
+  box.querySelector('span').textContent = sus ? (why && !/^(عدّلت|غيّرت) /.test(why) ? T('السبب: ', 'Reason: ') + why + '\n' : '') + T('تواصل مع الإدارة.', 'Contact the admin.')
     : (/^(عدّلت|غيّرت) /.test(why) ? T('لأنك عدّلت بياناتك. ', 'Because you changed your details. ') : '') + T('بتبلّش الشغل بعد موافقة الإدارة، وبيفتح معك لحاله.', 'You start working once the admin approves, and it opens by itself.');
   q('#pcall').textContent = T('تواصل مع الإدارة', 'Contact the admin');
   q('#pgo').textContent = T('🔒 استقبال الطلبات مقفول', '🔒 Receiving requests is locked');
