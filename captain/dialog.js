@@ -84,6 +84,18 @@
       window.ylToast('اكبس رجوع كمان مرة لتطلع');
       needGuard = true; clearTimeout(gT); gT = setTimeout(function () { if (needGuard) guard(); }, 2000);
     });
+    // بتطبيق أندرويد الكبسة الثانية ما بتطلّع لحالها. minimize متل زر البيت: ما بيوقّف موقع الكابتن بنص رحلة
+    var app = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App;
+    if (app && app.addListener && app.minimizeApp) {
+      var onBack = function () {
+        if (!needGuard) { history.back(); return; }
+        clearTimeout(gT); guard(); app.minimizeApp();
+      };
+      app.addListener('backButton', onBack);
+      // المستمع بيضل عند أندرويد بعد ما تتغير الصفحة، وبيبلع الرجوع بصفحة الشروط
+      window.addEventListener('pagehide', function () { app.removeAllListeners(); });
+      window.addEventListener('pageshow', function (e) { if (e.persisted) app.addListener('backButton', onBack); });
+    }
   }
   // أي alert() باقي بيطلع بنافذة التطبيق (ما بيوقّف الكود متل المتصفح، فاللي بعده بيكمّل)
   window.alert = function (t) { window.ylMsg(t); };
