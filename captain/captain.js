@@ -47,13 +47,13 @@ window.normJoPhone = function (v) {
       // الزر بيتعطّل وقت الدخول، وغلط النت ما بيطلع "كلمة السر غلط"
       var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الدخول…';
       var r;
-      try { r = await sb.auth.signInWithPassword({ email: $('e').value.trim(), password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } }); }
+      try { r = await sb.auth.signInWithPassword({ email: $('e').value.trim(), password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } }); }
       catch (e) { r = { error: { message: 'network ' + (e && e.message || '') } }; }
       go.disabled = false; go.textContent = t0;
       if (r.error) {
         var em = String(r.error.message || '');
-        msg(/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
-          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em));
+        msg((window.ylCaptchaErr && ylCaptchaErr(em)) || (/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
+          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em)));
       }
     };
     $('new').onclick = signup;
@@ -79,7 +79,7 @@ window.normJoPhone = function (v) {
       msg('جاري الإنشاء...', true);
       var r = await sb.auth.signUp({
         email: em, password: a,
-        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
+        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
       });
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
       if (r.error) return msg(r.error.message);
@@ -119,7 +119,7 @@ window.normJoPhone = function (v) {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
-      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
+      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
       go.disabled = false;
       if (r.error) return msg(r.error.message);
       resetOtp(em);
@@ -137,7 +137,9 @@ window.normJoPhone = function (v) {
     $('rem').textContent = em;
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
-      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+      var b = this, t0 = b.textContent; b.disabled = true; b.textContent = (window.ylLang === 'en' ? 'One moment…' : 'لحظة...');
+      var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
+      b.disabled = false; b.textContent = t0;
       $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('rok').onclick = async function () {
@@ -255,7 +257,9 @@ window.normJoPhone = function (v) {
     $('otpem').textContent = em;
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
-      var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
+      var b = this, t0 = b.textContent; b.disabled = true; b.textContent = (window.ylLang === 'en' ? 'One moment…' : 'لحظة...');
+      var r = await sb.auth.resend({ type: 'signup', email: em, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined), emailRedirectTo: location.origin + location.pathname } });
+      b.disabled = false; b.textContent = t0;
       $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('okc').onclick = async function () {

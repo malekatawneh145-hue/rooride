@@ -219,8 +219,8 @@
           if (newP === oldP) return say('كلمة السر الجديدة لازم تكون غير القديمة');
           var btn = this; btn.disabled = true; btn.textContent = 'عم يتغيّر…';
           try {
-            var chk = await sb().auth.signInWithPassword({ email: cap.email, password: oldP });
-            if (chk.error) throw new Error('old_wrong');
+            var chk = await sb().auth.signInWithPassword({ email: cap.email, password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
+            if (chk.error) throw new Error((window.ylCaptchaErr && ylCaptchaErr(chk.error.message)) ? 'captcha_fail' : 'old_wrong');
             var up = await sb().auth.updateUser({ password: newP });
             if (up.error && /reauthenticat|nonce/i.test(up.error.message || '')) {
               await sb().auth.reauthenticate();
@@ -232,7 +232,7 @@
             $('#cmPwOld').value = $('#cmPwNew').value = $('#cmPwNew2').value = '';
             say('تم تغيير كلمة السر');
           } catch (e) {
-            say(e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : (window.ylErr ? ylErr(e) : 'ما قدرنا نغيّر كلمة السر'));
+            say(e.message === 'captcha_fail' ? 'ما قدرنا نتحقق إنك مش روبوت، جرّب كمان مرة' : e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : (window.ylErr ? ylErr(e) : 'ما قدرنا نغيّر كلمة السر'));
           } finally { btn.disabled = false; btn.textContent = 'تغيير كلمة السر'; }
         };
         $('#cmSave').onclick = async function () {
