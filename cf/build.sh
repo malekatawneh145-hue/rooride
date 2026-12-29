@@ -15,6 +15,7 @@ case "$SITE" in
     cp -r customer "$OUT/customer"
     cp -r captain "$OUT/captain"
     cp index.html "$OUT/"
+    cp -r img "$OUT/img"
     cp robots.txt "$OUT/" 2>/dev/null || true
     cp -r privacy "$OUT/privacy" 2>/dev/null || true
     cp -r delete-account "$OUT/delete-account" 2>/dev/null || true
