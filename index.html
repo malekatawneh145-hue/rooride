@@ -43,7 +43,8 @@
     backdrop-filter:saturate(1.3) blur(14px);border-bottom:1px solid var(--line)}
   .nav-in{display:flex;align-items:center;justify-content:space-between;height:74px}
   .brand{display:flex;align-items:center;gap:12px}
-  .mark{width:46px;height:46px;border-radius:12px;box-shadow:var(--shadow-s);flex:none}
+  .mark{width:46px;height:46px;border-radius:13px;background:var(--navy);display:grid;place-items:center;
+    box-shadow:var(--shadow-s);flex:none}
   .brand-tx{display:flex;flex-direction:column;line-height:1.05}
   .brand-tx b{font-family:Cairo;font-weight:800;font-size:20px;letter-spacing:.3px;color:var(--ink)}
   .brand-tx span{font-size:12.5px;color:var(--muted);font-weight:700}
@@ -293,7 +294,13 @@
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top" aria-label="RooRide">
-      <img class="mark" src="customer/icon-192.png?v=2" width="46" height="46" alt="">
+      <span class="mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+          <text x="15" y="16" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="12" fill="#fff">Roo</text>
+          <path d="M7 21 L15 25 L23 21" stroke="#e01a2b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 21 L15 25" stroke="#15a35a" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+      </span>
       <span class="brand-tx"><b>RooRide</b><span>مشاويرك في إربد</span></span>
     </a>
     <nav class="links">
@@ -671,7 +678,7 @@
   <div class="wrap">
     <div class="foot-grid">
       <div class="foot-brand">
-        <img src="customer/icon-192.png?v=2" width="56" height="56" alt="" loading="lazy" style="display:block;margin-bottom:12px"><b>RooRide</b>
+        <b>RooRide</b>
         <p>خدمة تنقّل أردنية من إربد ولأهل إربد. مشاويرك بضغطة زر، بسعر واضح وكابتن موثوق.</p>
       </div>
       <div class="foot-col">
