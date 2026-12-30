@@ -214,24 +214,18 @@
 
   // الزبون رفض إذن الموقع (أو ما قدرنا نجيبه): شرح بسيط + يحدد مكانه بإيده
   var helpShown=false;
-  // denied: true/false من المتصفح، أو off/refused/blocked من التطبيق (loc.js)
-  function locationHelp(denied,tap){
-    var nat=typeof denied==='string';
+  function locationHelp(denied){
     // منستنى لنعرف إذا في رحلة شغّالة (لحد 6 ثواني)، ووقت الرحلة ما منغطيها
     if(window.activeRide===true)return;
     if(window.activeRide==null&&(locationHelp.n=(locationHelp.n||0)+1)<13){setTimeout(function(){locationHelp(denied)},500);return}
-    if(helpShown||!window.ylSheet||(window.pickupLatLng&&!tap))return;var lg=document.getElementById('ab');if(lg&&lg.getClientRects().length){setTimeout(function(){locationHelp(denied)},1500);return}helpShown=true;
-    var s=ylSheet(denied==='off'?'موقعك مطفي':denied?'الموقع مسكّر':'ما قدرنا نلاقي موقعك');
+    if(helpShown||!window.ylSheet||window.pickupLatLng)return;var lg=document.getElementById('ab');if(lg&&lg.getClientRects().length){setTimeout(function(){locationHelp(denied)},1500);return}helpShown=true;
+    var s=ylSheet(denied?'الموقع مسكّر':'ما قدرنا نلاقي موقعك');
     var p=document.createElement('p');p.style.cssText='margin:0 0 12px;font:600 15px Cairo,sans-serif;color:var(--muted);white-space:pre-line';
-    p.textContent=nat?(denied==='blocked'?'اكبس الزر، وبعدها: الأذونات ← الموقع ← السماح.':'مشان الكابتن يعرف وين يجي. ضغطة وحدة وبيشتغل.'):denied?'مشان الكابتن يعرف وين يجي، فعّل الموقع للتطبيق:\n• من إعدادات المتصفح ← الأذونات ← الموقع ← سماح\n• أو حدد مكانك على الخريطة بإيدك هلأ':'تأكد إن الـ GPS شغّال بالموبايل، أو حدد مكانك على الخريطة.';
+    p.textContent=denied?'مشان الكابتن يعرف وين يجي، فعّل الموقع للتطبيق:\n• من إعدادات المتصفح ← الأذونات ← الموقع ← سماح\n• أو حدد مكانك على الخريطة بإيدك هلأ':'تأكد إن الـ GPS شغّال بالموبايل، أو حدد مكانك على الخريطة.';
     var a=document.createElement('button');a.type='button';a.className='ok';a.textContent='حدد مكاني على الخريطة';
     a.onclick=function(){s.close();if(window.pickPickupOnMap)pickPickupOnMap();};
     var b=document.createElement('button');b.type='button';b.className='sec';b.textContent='جرّب كمان مرة';
     b.onclick=function(){s.close();helpShown=false;locateMe(false);};
-    if(nat){
-      a.className='sec';b.className='ok';b.textContent=denied==='blocked'?'افتح إعدادات التطبيق':denied==='off'?'شغّل الموقع':'اسمح بالموقع';
-      if(denied==='blocked')b.onclick=function(){rrPerm.settings(function(){rrPerm.ready().then(function(y){if(!y)return;s.close();helpShown=false;locateNow(false)})})};
-      s.c.append(p,b,a);return}
     s.c.append(p,a,b);
   }
   // القراءة الأولى للـ GPS ممكن تكون بعيدة كيلو أو أكتر: منضل نحسّنها 20 ثانية، إلا إذا الزبون حرّك الدبوس بإيده
@@ -253,37 +247,15 @@
     var t=setTimeout(stop,20000);
     function stop(){clearTimeout(t);if(refine.w!=null){navigator.geolocation.clearWatch(refine.w);refine.w=null}}
   }
-  // بالتطبيق الجديد: منشغّل الموقع ومناخد الإذن من هون بضغطة، وبعدها منحدد المكان
   function locateMe(silent){
     if(!navigator.geolocation)return;
-    var P=window.rrPerm;if(!P||!P.can)return locateNow(silent);
-    if(!silent)helpShown=false;
-    P.ready().then(function(y){
-      if(y)return locateNow(silent);
-      if(!silent)return askLoc();
-      // أول ما يفتح: مرة وحدة، بس وهو داخل على حسابه، ومش برحلة، وبعد ما خلص شاشة الأذونات الأولى
-      var n=0;(function w(){
-        if(window.activeRide===true)return locateNow(true);
-        if(window.activeRide==null&&++n<13)return setTimeout(w,500);
-        // شاشة الأذونات الأولى (perms.js) بتسأل هي: منستناها، وما منطلع نافذة فوقها
-        try{if(!localStorage.getItem('rr_perms_1'))return setTimeout(function(){if(!window.pickupLatLng)locateMe(true)},1000)}catch(e){}
-        window.sb.auth.getSession().then(function(r){if(r.data.session&&!window.pickupLatLng)askLoc();else locateNow(true)},function(){locateNow(true)});
-      })();
-    });
-    function askLoc(){P.loc().then(function(r){
-      if(r==='ok')return locateNow(silent);
-      if(!silent&&$('msg'))$('msg').textContent='';
-      if(!window.pickupLatLng||!silent)locationHelp(r,!silent);
-    })}
-  }
-  function locateNow(silent){
     if(!silent&&$('msg'))$('msg').textContent='جاري تحديد موقعك...';
     navigator.geolocation.getCurrentPosition(function(p){
       var ll=[p.coords.latitude,p.coords.longitude];
       if(window.map&&!(silent&&window.activeRide)){ // برحلة: الخريطة على السيارة والزبون (status.js)
         // مكانه بنص الجزء اللي مبيّن من الخريطة، مش تحت لوحة "وين رايح؟"
         var hm=document.getElementById('ylHome'),hh=hm?hm.getBoundingClientRect().height:0,mm=window.map,ct=hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
-        if(!locateNow.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateNow.done=1;}
+        if(!locateMe.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateMe.done=1;}
       window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(p.coords.accuracy||0)};
       var pickEl=$('pickupInput');
       if(pickEl&&!pickEl.value){

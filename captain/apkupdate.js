@@ -22,15 +22,12 @@
     var r = add('div', '', 'display:flex;gap:8px'), B = 'min-height:44px;border:0;border-radius:12px;font:800 15px Cairo,sans-serif;cursor:pointer;';
     // رابط برّا الموقع: الـ APK بيفتحه بالمتصفح وبينزل من هناك. الكرت بيضل حتى يشوف باقي الخطوات
     var a = add('a', 'اكبس للتحديث', B + 'flex:1;background:#E50920;color:#fff;display:flex;align-items:center;justify-content:center;text-decoration:none', r); a.href = url;
-    a.onclick = function (e) { if (!unsent() && !window.capOnTrip) return; e.preventDefault(); if (window.ylMsg) ylMsg(T('خلّص رحلتك وخلي النت شغّال دقيقة، وبعدها حدّث.')); };
     add('button', 'بعدين', B + 'padding:0 18px;background:#EFEFED;color:#171717', r).onclick = function () { try { localStorage.setItem('rr_apk_later', Date.now()); } catch (e) {} w.remove(); };
     document.body.appendChild(w);
   }
   // #ab: شاشة الدخول (بتغطّي الكرت)
-  // نهاية رحلة ما انبعتت: التحديث أو تغيير عنوان التطبيق بيضيّعها
-  function unsent() { try { return APP === 'captain' && (JSON.parse(localStorage.getItem('rr_cap_q') || '[]') || []).length > 0; } catch (e) { return true; } }
   function busy() {
-    return unsent() || window.activeRide || window.capOnTrip || document.body.classList.contains('ride-on') || document.getElementById('ylPushCard') ||
+    return window.activeRide || window.capOnTrip || document.body.classList.contains('ride-on') || document.getElementById('ylPushCard') ||
       [].some.call(document.querySelectorAll('[role=dialog],#ab'), function (d) { return d.getClientRects().length; });
   }
   async function check() {

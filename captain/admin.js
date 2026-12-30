@@ -921,26 +921,9 @@ async function driverCard(d, st, pct, parent) {
     if (s.error) { h('span', doc[0] + ': خطأ  ', 'mut', links); continue; }
     var a = h('a', 'عرض ' + doc[0], null, links); a.href = s.data.signedUrl; a.target = '_blank'; a.style.marginLeft = '14px';
   }
-  // مقارنة الوجه: الهوية والسيلفي جنب بعض
-  if ('selfie_url' in d) {
-    var own = function (p) { return p && d.auth_id && String(p).indexOf(d.auth_id + '/') === 0 && String(p).indexOf('..') < 0; };
-    if (!own(d.selfie_url)) h('div', '⚠️ ما في سيلفي مع الهوية', 'mut', box);
-    else {
-      h('div', '🪪 قارن الوجهين. السيلفي انرفع: ' + (d.selfie_at ? when(d.selfie_at) : '-'), 'mut', box);
-      var cmp = h('div', null, null, box); cmp.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px;align-items:start';
-      for (var im of [['الهوية', d.id_url], ['السيلفي الحي', d.selfie_url]]) {
-        var cell = h('div', null, null, cmp); h('div', im[0], 'mut', cell);
-        if (!own(im[1])) { h('div', '-', 'mut', cell); continue; }
-        var sg = await sb.storage.from('captain-docs').createSignedUrl(im[1], 3600);
-        if (sg.error) { h('div', 'خطأ', 'mut', cell); continue; }
-        var lk = h('a', null, null, cell); lk.href = sg.data.signedUrl; lk.target = '_blank'; lk.rel = 'noopener';
-        var pic = h('img', null, null, lk); pic.src = sg.data.signedUrl; pic.alt = im[0]; pic.loading = 'lazy'; pic.style.cssText = 'width:100%;max-height:260px;object-fit:contain;background:#000;border-radius:10px;display:block';
-      }
-    }
-  }
   function action(label, value, cls) {
     h('button', label, 'sm ' + cls, box).onclick = async function () {
-      if (value === 'approved' && !(await ylAsk('selfie_url' in d && !d.selfie_url ? 'هالكابتن ما صوّر سيلفي مع الهوية. توافق عليه بدونه؟' : 'selfie_url' in d ? 'تأكدت إن وجهه بالسيلفي نفس وجه الهوية، وعمل الحركة المكتوبة؟' : label + '؟'))) return;
+      if (value === 'approved' && !(await ylAsk(label + '؟'))) return;
       var patch = { approval: value };
       if (value === 'rejected') { var why = await ylPrompt('شو سبب الرفض؟ (بيوصل للكابتن)', 'الأوراق مش واضحة'); if (why == null) return; patch.reject_reason = why.trim().slice(0, 200); }
       if (value === 'suspended') { var whyS = await ylPrompt('شو سبب الإيقاف؟ (بيوصل للكابتن، وفيك تتركه فاضي)', ''); if (whyS == null) return; patch.reject_reason = whyS.trim().slice(0, 200) || null; }
