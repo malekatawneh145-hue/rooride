@@ -293,6 +293,7 @@ var PAGES = {
       list.innerHTML = '';
       var r = await sb.rpc('admin_customers', { p_q: q.value.trim() || null });
       if (r.error) { h('p', r.error.message, null, list); return; }
+      r.data = r.data.filter(function (c) { return !/^deleted-/.test(c.phone || '') && !/@deleted\.invalid$/.test(c.email || ''); }); // المحذوفين ما بيبيّنوا
       h('p', r.data.length + ' زبون', 'mut', list);
       r.data.forEach(function (c) {
         var box = h('div', null, 'card', list);
@@ -340,6 +341,16 @@ var PAGES = {
           if (u.error) return alert(u.error.message);
           load();
         };
+        // حذف نهائي، وبيقدر يسجّل من جديد بنفس الرقم أو الإيميل. الإيقاف غير: الحساب بيضل بس ما بيطلب
+        if (c.auth_id) { var db = h('button', '🗑️ حذف الحساب', 'sm no', box); db.onclick = async function () {
+          if (!(await ylAsk('حذف حساب ' + (c.name || 'الزبون') + ' ' + (c.phone || c.email || '') + ' نهائياً؟\n\nاسمه ورقمه وإيميله بينمسحوا وما بيرجعوا، وبيقدر يعمل حساب جديد بنفس الرقم أو الإيميل.' + (c.blocked ? '\n\n⚠️ هالحساب موقوف. إذا حذفته بيقدر يرجع يسجّل.' : ''), 'احذف', 'لا'))) return;
+          db.disabled = true;
+          var u; try { u = await sb.rpc('owner_delete_customer', { p_auth: c.auth_id }); } catch (e) { u = { error: { message: String(e) } }; }
+          db.disabled = false;
+          if (u.error) { var m = u.error.message || ''; return alert(/has_balance/.test(m) ? 'عنده رصيد بالمحفظة. رجّعله ياه أو صفّره أول.' : /active_trip/.test(m) ? 'عنده طلب أو رحلة شغّالة. استنى لتخلص.' : /owner_only/.test(m) ? 'هاي لصاحب التطبيق بس' : /is_driver/.test(m) ? 'هاد مسجّل ككابتن كمان، فما بينحذف من هون.' : /is_admin/.test(m) ? 'هاد حساب إدارة، ما بينحذف.' : 'ما زبط، جرّب كمان مرة'); }
+          try { await purgeFiles(c.auth_id); } catch (e) { alert('الحساب انحذف، بس صورته ما انمسحت. امسحها من "طلبات حذف".'); }
+          ylToast('انحذف الحساب'); load();
+        }; }
       });
     }
     var t; q.oninput = function () { clearTimeout(t); t = setTimeout(load, 400); };
