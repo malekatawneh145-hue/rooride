@@ -49,7 +49,7 @@ async function mfaGate() {
       if (r.error) { m.textContent = 'الرمز غلط أو انتهى، جرّب الرمز الجديد'; return; }
       done(true);
     };
-    h('button', 'خروج', 'sm').onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
+    h('button', 'خروج', 'sm').onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   });
 }
 
@@ -91,12 +91,16 @@ async function mfaSetup() {
 async function start() {
   if (!(await mfaGate())) return;
   var a = await sb.rpc('is_admin');
-  if (a.error || !a.data) { try{await sb.auth.signOut()}catch(e){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} return login(a.error ? a.error.message : 'هاد الحساب مش أدمن'); }
+  // خطأ نت أو سيرفر: ما منطلّعه من حسابه، بس منخليه يعيد
+  if (a.error) {
+    app.innerHTML = ''; body = h('main', null, null, app); h('h2', 'لوحة الإدارة'); h('p', 'ما قدرنا نفتح اللوحة. تأكد من النت. إنت لسا داخل بحسابك.', 'mut'); h('button', 'جرّب كمان مرة', 'p').onclick = start; return;
+  }
+  if (!a.data) { try{await sb.auth.signOut({scope:'local'})}catch(e){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} return login('هاد الحساب مش أدمن'); }
   app.innerHTML = '';
   var hd = h('header', null, null, app);
   h('b', '🚕 لوحة الإدارة', null, hd);
   var out = h('button', 'خروج', 'sm', hd); out.style.width = 'auto';
-  out.onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
+  out.onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   var nav = h('nav', null, null, app);
   [['home', 'الرئيسية'], ['orders', 'الطلبات'], ['drivers', 'الكباتن'], ['customers', 'الزبائن'], ['ratings', 'التقييمات'], ['cancels', 'أسباب الإلغاء'], ['settings', 'الأسعار والإعدادات'], ['map', 'الخريطة'], ['wallets', 'المحافظ'], ['promos', 'أكواد الخصم'], ['push', 'إشعارات الموبايل'], ['sos', 'الطوارئ'], ['complaints', 'الشكاوي'], ['news', 'الإعلانات'], ['deletions', 'طلبات حذف'], ['audit', 'السجل'], ['mfa', 'الأمان'], ['errors', 'الأخطاء']].forEach(function (t) {
     var b = h('button', t[1], t[0] === tab ? 'on' : '', nav); b.dataset.t = t[0];
@@ -961,7 +965,7 @@ async function driverCard(d, st, pct, parent) {
   return box;
 }
 
-sb.auth.getSession().then(function (r) { r.data.session ? start() : login(); });
+sb.auth.getSession().then(function (r) { if (r.data.session) return start(); if (window.rrStay && rrStay(sb, 'rr-admin-auth', r)) return; login(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 // عملية شحن ما وصل ردها بتضل محفوظة برقمها لحد ما تنحسم، وما بتنعمل عملية غيرها قبلها

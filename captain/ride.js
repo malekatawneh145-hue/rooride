@@ -185,7 +185,7 @@ window.rideHome = async function (sb, driver) {
     try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
     alive = false;
     clearInterval(timer);
-    var so; try { so = await Promise.race([sb.auth.signOut(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){ so={error:e}; }
+    var so; try { so = await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){ so={error:e}; }
     if(!so||so.error) try { await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(function(r){setTimeout(r,3000)})]); } catch(e2){}
     try { localStorage.removeItem('rr-captain-auth'); } catch(e){}
     location.reload();
