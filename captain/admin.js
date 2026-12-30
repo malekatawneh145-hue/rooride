@@ -949,6 +949,12 @@ async function driverCard(d, st, pct, parent) {
       show();
     };
   }
+  if ('edit_open' in d) h('button', d.edit_open ? '🔓 التعديل مفتوح. اقفله' : '🔒 اسمح له يعدّل السيارة والأوراق', 'sm', box).onclick = async function () {
+    if (!d.edit_open && !(await ylAsk('بيقدر يغيّر سيارته وأوراقه. إذا كان مقبول وغيّر شي، بيرجع للمراجعة. وبيتقفل لحاله لما توافق عليه. تسمح؟'))) return;
+    var u = await sb.from('drivers').update({ edit_open: !d.edit_open }).eq('id', d.id).select();
+    if (u.error || !u.data.length) return alert(u.error ? u.error.message : 'ما تعدّل إشي، افحص الصلاحيات');
+    show();
+  };
   if (d.approval !== 'approved') action(d.approval === 'suspended' ? 'رجّعه' : 'موافقة', 'approved', 'ok');
   if (d.approval === 'pending') action('رفض', 'rejected', 'no');
   if (d.approval === 'approved') action('إيقاف الكابتن', 'suspended', 'no');
