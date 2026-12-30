@@ -229,7 +229,7 @@
     var em = (window._ylUser && window._ylUser.email) || pf.body.querySelector('#pfE').value;
     var btn = this; btn.disabled = true; btn.textContent = 'عم يتغيّر…';
     try {
-      var chk = await sb.auth.signInWithPassword({ [em ? 'email' : 'phone']: em || '+' + (window._ylUser.phone || ''), password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
+      var chk = await sb.auth.signInWithPassword({ email: em, password: oldP, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } });
       if (chk.error) throw new Error((window.ylCaptchaErr && ylCaptchaErr(chk.error.message)) ? 'captcha_fail' : 'old_wrong');
       var up = await sb.auth.updateUser({ password: newP });
       if (up.error && /reauthenticat|nonce/i.test(up.error.message || '')) {

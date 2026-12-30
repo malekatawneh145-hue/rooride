@@ -33,16 +33,7 @@ window.normJoPhone = function (v) {
     [/signups not allowed|signup.*disabled/i, 'التسجيل موقّف هلأ، جرّب بعدين']];
   function ar(t) { t = String(t || ''); if (/[\u0600-\u06FF]/.test(t)) return t; for (var i = 0; i < AR.length; i++) if (AR[i][0].test(t)) return AR[i][1]; return t ? 'صار خطأ، جرّب كمان مرة' : t; }
   function msg(t, ok) { var m = $('m'); m.textContent = ok ? t : ar(t); m.style.color = ok ? '#080' : '#d00'; }
-  // زر الرجوع بالموبايل: من أي شاشة دخول بيرجّع لتسجيل الدخول بدل ما يطلّع من التطبيق
-  var bk = false;
-  function backTo(fn) {
-    if (!window.Back) return;
-    if (!fn) { if (bk) { bk = false; Back.pop('auth'); } return; }
-    var f = function () { bk = false; fn(); };
-    if (bk) Back.swap('auth', 'auth', f); else { bk = true; Back.push('auth', f); }
-  }
   function view(title, html) {
-    backTo(title === 'RooRide' || recovering ? null : login);
     box.innerHTML = '<div class="w"><h2' + (title === 'RooRide' ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
     lift();
   }
@@ -62,7 +53,7 @@ window.normJoPhone = function (v) {
 
   function login() {
     view('RooRide',
-      (simOn ? inp('e', 'رقم الموبايل أو الإيميل') : inp('e', 'الإيميل', 'email')) + inp('p', 'كلمة السر', 'password')
+      inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
       + '<button class="p" id="go">دخول</button><button id="new">إنشاء حساب جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>');
     if ($('lng')) $('lng').onclick = function () { if (window.setLang) setLang((window.ylLang || 'ar') === 'en' ? 'ar' : 'en'); };
     $('fg').onclick = forgot;
@@ -70,59 +61,22 @@ window.normJoPhone = function (v) {
       // الزر بيتعطّل وقت الدخول، وغلط النت ما بيطلع "كلمة السر غلط"
       var go = $('go'), t0 = go.textContent; go.disabled = true; go.textContent = 'جاري الدخول…';
       var r;
-      var id = $('e').value.trim(), pn = id.indexOf('@') < 0 ? normJoPhone(id) : null;
-      try { r = await sb.auth.signInWithPassword({ [pn ? 'phone' : 'email']: pn ? '+962' + pn.slice(1) : id, password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } }); }
+      var id = $('e').value.trim();
+      try { r = await sb.auth.signInWithPassword({ email: id, password: $('p').value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) } }); }
       catch (e) { r = { error: { message: 'network ' + (e && e.message || '') } }; }
       go.disabled = false; go.textContent = t0;
       if (r.error) {
         var em = String(r.error.message || '');
-        if (/not confirmed/i.test(em) && !pn) return sent(id); // سجّل وما كتب الرمز: منرجّعه لشاشة الرمز
+        if (/not confirmed/i.test(em)) return sent(id); // سجّل وما كتب الرمز: منرجّعه لشاشة الرمز
         msg((window.ylCaptchaErr && ylCaptchaErr(em)) || (/not confirmed/i.test(em) ? 'لازم تأكد حسابك أول'
-          : /invalid login|invalid credentials|invalid_grant|phone_provider|phone logins/i.test(em) ? (pn ? 'الرقم أو كلمة السر غلط. إذا سجّلت بالإيميل، ادخل بالإيميل' : 'الإيميل أو كلمة السر غلط') : ar(em)));
+          : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em)));
       }
       else box.style.display = 'none';
     };
     $('new').onclick = signup;
   }
 
-  // حساب برقم الشريحة: التطبيق بيعرض الرقم والزبون بيكبس عليه. بلا رمز وبلا إيميل. مطفي من السيرفر لحد ما ينفتح
-  var HINT = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.RooDiag, simOn = false;
-  if (HINT && /RooSim/.test(navigator.userAgent)) sb.rpc('phone_signup_on').then(function (r) { simOn = r.data === true; var e = $('e'); if (simOn && e && $('p') && !e.value) { e.placeholder = window.ylT ? ylT('رقم الموبايل أو الإيميل') : 'رقم الموبايل أو الإيميل'; e.type = 'text'; } }, function () {});
   function signup() {
-    if (!simOn) return emailSignup();
-    view('حساب جديد', '<p style="text-align:center">أول إشي، خلينا نتأكد من رقمك</p>'
-      + '<button class="p" id="sim">أكّد رقمي</button><button id="em">سجّل بالإيميل</button><button id="back" style="border:none">رجوع</button>');
-    $('back').onclick = login; $('em').onclick = emailSignup;
-    $('sim').onclick = async function () {
-      var b = this; b.disabled = true; var n = null, no = false;
-      try { n = normJoPhone((await HINT.phoneHint()).phone); } catch (e) { no = /cancel/.test(String(e && e.message)); }
-      b.disabled = false;
-      if (n) return phoneForm(n);
-      if (no) return msg('اكبس على رقمك، أو سجّل بالإيميل');
-      view('ما قدرنا نعرف رقمك', '<p style="text-align:center">ولا يهمك، سجّل بالإيميل وبنبعتلك رمز</p><button class="p" id="em">سجّل بالإيميل</button><button id="back">رجوع</button>');
-      $('em').onclick = emailSignup; $('back').onclick = signup;
-    };
-  }
-  function phoneForm(n) {
-    view('كمّل حسابك', '<div class="pn" dir="ltr">✓ ' + n.replace(/^(\d{3})(\d{3})/, '$1 $2 ') + '</div>'
-      + '<div class="two">' + inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + '</div>' + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
-      + '<button class="p" id="go">إنشاء الحساب</button><button id="back" style="border:none">مش رقمي</button>'
-      + '<div style="text-align:center;font-size:13px;color:#5B606A;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#E50920">شروط الاستخدام والخصوصية</a></div>');
-    $('back').onclick = emailSignup;
-    $('go').onclick = async function () {
-      var fn = $('fn').value.trim(), ln = $('ln').value.trim(), a = $('p1').value;
-      if (!fn || !ln) return msg('عبّي كل الحقول');
-      if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
-      if (a !== $('p2').value) return msg('كلمتا السر غير متطابقتين');
-      var go = this; go.disabled = true; msg('جاري الإنشاء...', true);
-      var r; try { r = await sb.auth.signUp({ phone: '+962' + n.slice(1), password: a, options: { data: { first_name: fn, last_name: ln, name: fn + ' ' + ln, phone: n } } }); } catch (e) { r = { error: { message: 'network' } }; }
-      go.disabled = false;
-      if (r.error) return msg(/already/i.test(r.error.message) ? 'هالرقم مسجّل قبل. ادخل بحسابك أو احكي مع الدعم' : r.error.message);
-      if (r.data.session) box.style.display = 'none'; else msg('ما زبط التسجيل بالرقم، سجّل بالإيميل');
-    };
-  }
-
-  function emailSignup() {
     view('إنشاء حساب',
       '<div class="two">' + inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + '</div>' + inp('ph', 'رقم الموبايل (07XXXXXXXX)', 'tel') + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
@@ -185,13 +139,11 @@ window.normJoPhone = function (v) {
     view('نسيت كلمة السر',
       '<p style="text-align:center">اكتب إيميلك وبنبعتلك رمز لتغيّرها</p>'
       + inp('e', 'الإيميل', 'email')
-      + '<button class="p" id="go">ابعتلي الرمز</button><button id="back">رجوع</button>' + (simOn ? '<button id="hp" style="border:none">سجّلت برقمك؟ احكي مع الدعم</button>' : ''));
-    if ($('hp')) $('hp').onclick = function () { window.open('https://wa.me/962781972621', '_blank'); };
+      + '<button class="p" id="go">ابعتلي الرمز</button><button id="back">رجوع</button>');
     $('back').onclick = login;
     $('go').onclick = async function () {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
-      if (em.indexOf('@') < 0 && normJoPhone(em)) return msg('حساب الرقم بيرجع عن طريق الدعم. اكبس "احكي مع الدعم"');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
       // ما إله حساب: منحكيله بصراحة. إذا السيرفر ما جاوب (نت أو كثرة محاولات) منكمّل عادي
       var ex = null; try { ex = (await Promise.race([sb.rpc('account_exists', { p_email: em }), new Promise(function (k) { setTimeout(function () { k({}); }, 4000); })])).data; } catch (e) {}
@@ -206,7 +158,7 @@ window.normJoPhone = function (v) {
   function noAccount(em) {
     view('إنت مش مسجّل عنا', '<p style="text-align:center">ما في حساب بهالإيميل<br><b id="nem"></b><br><small>ممكن تكون مسجّل بإيميل ثاني</small></p>'
       + '<button class="p" id="nnew">إنشاء حساب جديد</button><button id="nfg">جرّب إيميل ثاني</button><button id="nback" style="border:none">رجوع لتسجيل الدخول</button>');
-    $('nem').textContent = em; $('nnew').onclick = function () { emailSignup(); $('e').value = em; }; $('nfg').onclick = forgot; $('nback').onclick = login;
+    $('nem').textContent = em; $('nnew').onclick = function () { signup(); $('e').value = em; }; $('nfg').onclick = forgot; $('nback').onclick = login;
   }
 
   function resetOtp(em) {
@@ -267,7 +219,7 @@ window.normJoPhone = function (v) {
       ['rr_saved','rr_saved_names','rr_recent','rr_pn','rr_ride'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
       box.style.display = ''; login(); return;
     }
-    if (session && !recovering) { box.style.display = 'none'; backTo(null); }
+    if (session && !recovering) box.style.display = 'none';
   });
 
   sb.auth.getSession().then(function (r) {

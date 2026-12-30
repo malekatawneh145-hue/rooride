@@ -34,16 +34,7 @@ window.normJoPhone = function (v) {
     [/signups not allowed|signup.*disabled/i, 'التسجيل موقّف هلأ، جرّب بعدين']];
   function ar(t) { t = String(t || ''); if (/[\u0600-\u06FF]/.test(t)) return t; for (var i = 0; i < AR.length; i++) if (AR[i][0].test(t)) return AR[i][1]; return t ? 'صار خطأ، جرّب كمان مرة' : t; }
   function msg(t, ok) { var m = $('m'); m.textContent = ok ? t : ar(t); m.style.color = ok ? '#080' : '#d00'; }
-  // زر الرجوع بالموبايل: من أي شاشة دخول بيرجّع لتسجيل الدخول بدل ما يطلّع من التطبيق
-  var bk = false;
-  function backTo(fn) {
-    if (!window.Back) return;
-    if (!fn) { if (bk) { bk = false; Back.pop('auth'); } return; }
-    var f = function () { bk = false; fn(); };
-    if (bk) Back.swap('auth', 'auth', f); else { bk = true; Back.push('auth', f); }
-  }
   function view(title, html, photo) {
-    backTo(photo === 1 && !recovering ? login : null);
     app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '"><h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
     if (photo) lift();
   }
@@ -115,7 +106,6 @@ window.normJoPhone = function (v) {
       + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('cc', 'لون السيارة') + inp('pl', 'رقم اللوحة')
       + '<button class="p" id="go">متابعة</button><button id="back">رجوع</button>');
     $('fn').value = m.first_name || ''; $('ln').value = m.last_name || ''; $('ph').value = m.phone || '';
-    backTo(home);
     $('back').onclick = home;
     $('go').onclick = async function () {
       var d = { role: 'driver', first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), car_color: $('cc').value.trim().slice(0, 30), plate: $('pl').value.trim() };
@@ -339,7 +329,6 @@ window.normJoPhone = function (v) {
     return false;
   }
   async function home() {
-    backTo(null);
     var gu = await Promise.race([sb.auth.getUser(), new Promise(function (ok) { setTimeout(function () { ok({ data: {}, error: { message: 'timeout' } }); }, 10000); })]);
     var u = gu.data && gu.data.user;
     if (!u && gu.error && (!navigator.onLine || /fetch|network|load failed|timeout/i.test(gu.error.message || '')) && await offlineStart()) return;
