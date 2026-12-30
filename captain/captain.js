@@ -153,9 +153,9 @@ window.normJoPhone = function (v) {
       var code = $('rotp').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
       if (!code) { $('rmsg').textContent = 'اكتب الرمز'; return; }
       $('rok').disabled = true;
-      var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' });
-      $('rok').disabled = false;
-      if (r.error) { $('rmsg').textContent = 'الرمز غلط أو انتهت مدته'; return; }
+      var b = $('rok'), r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }); } catch (e) { r = { error: e }; }
+      b.disabled = false; // الشاشة ممكن تكون تبدّلت لـ"كلمة السر الجديدة"
+      if (r.error) { if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
       newpass();
     };
   }
@@ -287,8 +287,11 @@ window.normJoPhone = function (v) {
       var code = $('otp').value
         .replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); })
         .replace(/\D/g, '');
-      var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' });
-      if (r.error) $('otpmsg').textContent = 'الرمز غلط أو انتهت مدته';
+      if (!code) { $('otpmsg').textContent = 'اكتب الرمز'; return; }
+      var b = this; b.disabled = true;
+      var r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' }); } catch (e) { r = { error: e }; }
+      b.disabled = false;
+      if (r.error) { if ($('otpmsg')) $('otpmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; }
       else home();
     };
   }

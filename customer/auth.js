@@ -53,7 +53,7 @@ window.normJoPhone = function (v) {
 
   function login() {
     view('RooRide',
-      (simOn || /RooSim/.test(navigator.userAgent) ? inp('e', 'رقم الموبايل أو الإيميل') : inp('e', 'الإيميل', 'email')) + inp('p', 'كلمة السر', 'password')
+      (simOn ? inp('e', 'رقم الموبايل أو الإيميل') : inp('e', 'الإيميل', 'email')) + inp('p', 'كلمة السر', 'password')
       + '<button class="p" id="go">دخول</button><button id="new">إنشاء حساب جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>');
     if ($('lng')) $('lng').onclick = function () { if (window.setLang) setLang((window.ylLang || 'ar') === 'en' ? 'ar' : 'en'); };
     $('fg').onclick = forgot;
@@ -78,7 +78,7 @@ window.normJoPhone = function (v) {
 
   // حساب برقم الشريحة: التطبيق بيعرض الرقم والزبون بيكبس عليه. بلا رمز وبلا إيميل. مطفي من السيرفر لحد ما ينفتح
   var HINT = window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && Capacitor.Plugins && Capacitor.Plugins.RooDiag, simOn = false;
-  if (HINT && /RooSim/.test(navigator.userAgent)) sb.rpc('phone_signup_on').then(function (r) { simOn = r.data === true; }, function () {});
+  if (HINT && /RooSim/.test(navigator.userAgent)) sb.rpc('phone_signup_on').then(function (r) { simOn = r.data === true; var e = $('e'); if (simOn && e && $('p') && !e.value) { e.placeholder = window.ylT ? ylT('رقم الموبايل أو الإيميل') : 'رقم الموبايل أو الإيميل'; e.type = 'text'; } }, function () {});
   function signup() {
     if (!simOn) return emailSignup();
     view('حساب جديد', '<p style="text-align:center">أول إشي، خلينا نتأكد من رقمك</p>'
@@ -160,8 +160,10 @@ window.normJoPhone = function (v) {
       var t = o.value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
       if (!t) return msg('اكتب الرمز');
       msg('جاري التحقق...', true);
-      var r = await sb.auth.verifyOtp({ email: em, token: t, type: 'signup' });
-      if (r.error) return msg('الرمز غلط أو منتهي، جرّب مرة ثانية');
+      var b = this; b.disabled = true;
+      var r; try { r = await sb.auth.verifyOtp({ email: em, token: t, type: 'signup' }); } catch (e) { r = { error: e }; }
+      b.disabled = false;
+      if (r.error) return msg(/fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته');
       box.style.display = 'none';
     };
     $('resend').onclick = async function () {
@@ -207,9 +209,9 @@ window.normJoPhone = function (v) {
       var code = $('rotp').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
       if (!code) { $('rmsg').textContent = 'اكتب الرمز'; return; }
       $('rok').disabled = true;
-      var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' });
-      $('rok').disabled = false;
-      if (r.error) { $('rmsg').textContent = 'الرمز غلط أو انتهت مدته'; return; }
+      var b = $('rok'), r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }); } catch (e) { r = { error: e }; }
+      b.disabled = false; // الشاشة ممكن تكون تبدّلت لـ"كلمة السر الجديدة"
+      if (r.error) { if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
       recovering = true;
       newpass();
     };
