@@ -325,6 +325,11 @@ var PAGES = {
             x.data.forEach(function (t) { var it = h('div', null, null, me); it.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--line)'; rateRow(t, it, false); });
           };
           if (c.email) { var rb = h('button', '🔑 رابط تغيير كلمة السر', 'sm', box); rb.onclick = function () { sendReset(c.email, false, rb); }; }
+          else if (c.auth_id) h('button', '🔑 كلمة سر مؤقتة', 'sm', box).onclick = async function () {
+            if (!(await ylAsk('حكيت مع صاحب الرقم ' + (c.phone || '') + ' وتأكدت إنه هو؟ كلمة سره القديمة بتبطل، وبيطلع من موبايله.'))) return;
+            var tp = await sb.rpc('owner_temp_password', { p_auth: c.auth_id });
+            alert(tp.error ? 'ما زبطت: ' + (/owner_only/.test(tp.error.message) ? 'هاي لصاحب التطبيق بس' : 'جرّب كمان مرة') : 'كلمة السر المؤقتة:\n' + tp.data + '\n\nاعطيه ياها، وخليه يغيّرها من حسابه.');
+          };
         })(c, box);
         var b = h('button', c.blocked ? 'فك الإيقاف' : 'إيقاف الحساب', 'sm ' + (c.blocked ? 'ok' : 'no'), box);
         b.onclick = async function () {
