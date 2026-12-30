@@ -63,23 +63,23 @@ window.normJoPhone = function (v) {
   function signup() {
     view('تسجيل كابتن جديد',
       inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + inp('ph', 'رقم الهاتف', 'tel')
-      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('pl', 'رقم اللوحة')
+      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('cc', 'لون السيارة') + inp('pl', 'رقم اللوحة')
       + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
       + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#B90718">شروط الاستخدام والخصوصية</a></div>');
     $('back').onclick = login;
     $('go').onclick = async function () {
-      var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
+      var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), car_color: $('cc').value.trim().slice(0, 30), plate: $('pl').value.trim() };
       var em = $('e').value.trim(), a = $('p1').value, b = $('p2').value;
-      if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.plate || !em) return msg('عبّي كل الحقول');
+      if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.car_color || !d.plate || !em) return msg('عبّي كل الحقول');
       if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
       if (a !== b) return msg('كلمتا السر غير متطابقتين');
       msg('جاري الإنشاء...', true);
       var r = await sb.auth.signUp({
         email: em, password: a,
-        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
+        options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, car_color: d.car_color, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
       });
       if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
       if (r.error) return msg(r.error.message);
@@ -94,13 +94,13 @@ window.normJoPhone = function (v) {
     var m = u.user_metadata || {};
     view('سجّل ككابتن',
       inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + inp('ph', 'رقم الهاتف', 'tel')
-      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('pl', 'رقم اللوحة')
+      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('cc', 'لون السيارة') + inp('pl', 'رقم اللوحة')
       + '<button class="p" id="go">متابعة</button><button id="back">رجوع</button>');
     $('fn').value = m.first_name || ''; $('ln').value = m.last_name || ''; $('ph').value = m.phone || '';
     $('back').onclick = home;
     $('go').onclick = async function () {
-      var d = { role: 'driver', first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), plate: $('pl').value.trim() };
-      if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.plate) return msg('عبّي كل الحقول');
+      var d = { role: 'driver', first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), car_color: $('cc').value.trim().slice(0, 30), plate: $('pl').value.trim() };
+      if (!d.first_name || !d.last_name || !d.phone || !d.car_type || !d.car_color || !d.plate) return msg('عبّي كل الحقول');
       if (!(d.phone = normJoPhone(d.phone))) return msg('رقم الموبايل لازم يكون أردني مثل 0791234567');
       msg('جاري الحفظ...', true);
       var r = await sb.auth.updateUser({ data: d });
@@ -185,7 +185,10 @@ window.normJoPhone = function (v) {
       id: user.id, auth_id: user.id, first_name: m.first_name, last_name: m.last_name,
       phone: normJoPhone(m.phone) || m.phone, car_type: m.car_type, plate: m.plate
     });
-    window.lastErr = ins.error ? ins.error.message : null; return !ins.error;
+    window.lastErr = ins.error ? ins.error.message : null;
+    // اللون مكانه جدول السيارة. إذا ما انحفظ بيقدر يكتبه مرة وحدة من الإعدادات
+    if (!ins.error && m.car_color) try { await sb.rpc('update_my_car', { p_type: m.car_type, p_color: m.car_color, p_plate: m.plate }); } catch (e) {}
+    return !ins.error;
   }
 
   // تصغير صورة الورقة قبل الرفع (أسرع وأوفر نت): أطول ضلع 1600 بكسل، JPEG
