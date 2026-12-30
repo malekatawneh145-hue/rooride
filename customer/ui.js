@@ -471,10 +471,13 @@
   window.loadHoods=function(){
     if(!hoodsP)hoodsP=Promise.all([
       fetch('hoods.json?v=3.40').then(function(r){return r.json()}),
-      fetch('irbid_poi.json?v=3.40').then(function(r){return r.json()}).catch(function(){return[]})
+      fetch('irbid_poi.json?v=4.00').then(function(r){return r.json()}).catch(function(){return[]})
     ]).then(function(a){
+      // نفس الاسم لأماكن مختلفة (فروع) بيضلوا، والبحث بيشيل القريبين من بعض
+      var had={};HOODS.forEach(function(x){had[x.n+'|'+x.c]=1});
       a[0].concat(a[1]).forEach(function(h){
-        if(!HOODS.some(function(x){return x.n===h.n&&x.c===h.c}))HOODS.push(h);
+        var k=h.n+'|'+h.c+(h.p?'|'+h.lat+','+h.lon:'');
+        if(!had[k]&&!had[h.n+'|'+h.c]){had[k]=1;HOODS.push(h)}
       });
     }).catch(function(){hoodsP=null;});
     return hoodsP;
@@ -535,7 +538,7 @@
   document.addEventListener('focusin',function(e){if(e.target&&e.target.tagName==='INPUT')window.loadHoods();});
 
   var nz=function(s){
-    return s.replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^حي\s+/,'').replace(/(^|\s)ال/g,'$1').replace(/[^\u0621-\u064A0-9,]/g,'');
+    return s.toLowerCase().replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^حي\s+/,'').replace(/(^|\s)ال/g,'$1').replace(/[^\u0621-\u064A0-9a-z,]/g,'');
   };
 
   // المدن الأردنية الرئيسية + bounding boxes (لحصر البحث)
@@ -585,7 +588,7 @@
     if(!hoodsP||!hoodsP.done){var lp=window.loadHoods();if(lp&&!lp.hooked){lp.hooked=1;lp.then(function(){lp.done=1;if(document.activeElement===inp&&inp.value.trim())window.runSearch(inp);});}}
     var val=(inp.value||'').trim();
     if(!val){openSearchMenu([],inp);return;}
-    var k=nz(val);
+    var k=nz(val);if(!k){openSearchMenu([],inp);return;}
     var city = window.ylCurrentCity();
     // ما في موقع ولا مدينة محفوظة: نطلب من الزبون يختارها (مرة وحدة)
     if(!city && !window.pickupLatLng && !window._ylCityAsked){
@@ -597,9 +600,9 @@
     var cname=city&&city.n;
     // الترتيب: كل شي بمدينته أول، وبعده برّا المدينة من الأقرب للأبعد
     var inside=[],outside=[],seen=[];
-    var ptl={hospital:'مستشفى',university:'جامعة',school:'مدرسة',bank:'بنك',restaurant:'مطعم',mosque:'مسجد',mall:'مول',pharmacy:'صيدلية',cafe:'مقهى',market:'سوبرماركت',street:'شارع',roundabout:'دوار',complex:'مجمع',park:'حديقة',fuel:'محطة وقود',government:'حكومة'};
+    var ptl={hospital:'مستشفى',university:'جامعة',school:'مدرسة',bank:'بنك',restaurant:'مطعم',mosque:'مسجد',mall:'مول',pharmacy:'صيدلية',cafe:'مقهى',market:'سوبرماركت',street:'شارع',roundabout:'دوار',complex:'مجمع',park:'حديقة',fuel:'محطة وقود',hotel:'فندق',clinic:'عيادة',lab:'مختبر',gym:'نادي رياضي',salon:'صالون',kg:'روضة',edu:'مركز تعليمي',library:'مكتبة',car:'خدمات سيارات',hall:'صالة مناسبات',shop:'محل',government:'حكومة'};
     HOODS.concat(FAR).forEach(function(h){
-      var t=nz(h.n),i=t.indexOf(k);if(i<0)return;
+      var t=h._t||(h._t=nz(h.n)),i=t.indexOf(k);if(i<0)return;
       var own=!!cname&&h.c===cname;
       // برّا المدينة: الكلمة لازم تكون بأول كلمة من الاسم، مش بنصها
       var ws=h.n.split(/\s+/).some(function(w,n,a){var r=a.slice(n).join(' ');return nz(r).indexOf(k)===0||(n&&w[0]==='و'&&nz(r.slice(1)).indexOf(k)===0)});
