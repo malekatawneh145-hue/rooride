@@ -10,8 +10,6 @@
     var u = (await sb.auth.getUser()).data.user;
     if (!u) return;
     try { if (localStorage.getItem(keyFor(u.id))) return; } catch (e) { return; }
-    // للحساب الجديد بس (أول 3 أيام): اللي عنده حساب من زمان ودخل من موبايل ثاني ما بيشوفها
-    if (Date.now() - new Date(u.created_at) > 3 * 864e5) return;
     // كمان ما نطلعها إذا الزبون عمل رحلة قبل
     var r = await sb.rpc('my_customer_trips');
     if (r.error) return;

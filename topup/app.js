@@ -46,7 +46,7 @@
   async function out() { await sb.auth.signOut({ scope: 'local' }); login(); }
   async function gate() {
     try {
-      var s = await sb.auth.getSession(); if (!s.data.session) { if (window.rrStay && rrStay(sb, 'rr-topup-auth', s)) return; return login(); }
+      var s = await sb.auth.getSession(); if (!s.data.session) return login();
       var l = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (l.data && l.data.nextLevel === 'aal2' && l.data.currentLevel !== 'aal2') { var f = await sb.auth.mfa.listFactors(), t = f.data && f.data.totp && f.data.totp[0]; if (t) return mfa(t.id); }
       if (!(await rpc('is_owner'))) { await sb.auth.signOut({ scope: 'local' }); return login('هالحساب ما إله صلاحية على تطبيق الشحن'); }

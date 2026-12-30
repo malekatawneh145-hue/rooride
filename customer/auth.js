@@ -219,7 +219,7 @@ window.normJoPhone = function (v) {
   });
 
   sb.auth.getSession().then(function (r) {
-    if (r.data.session) { if (window.rrRecovery) newpass(); else if (!recovering) box.style.display = 'none'; } else if (window.rrStay && rrStay(sb, 'rr-passenger-auth', r)) { /* النت ضعيف: ناطرين */ } else { recovering = false; login(); }
+    if (r.data.session) { if (window.rrRecovery) newpass(); else if (!recovering) box.style.display = 'none'; } else { recovering = false; login(); }
     uncover();
   });
 })();
