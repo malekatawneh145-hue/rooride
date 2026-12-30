@@ -61,8 +61,7 @@ window.normJoPhone = function (v) {
       go.disabled = false; go.textContent = t0;
       if (r.error) {
         var em = String(r.error.message || '');
-        if (/not confirmed/i.test(em)) return sent($('e').value.trim()); // سجّل وما كتب الرمز
-        msg(/not confirmed/i.test(em) ? 'لازم تأكد حسابك أول'
+        msg(/not confirmed/i.test(em) ? 'اضغط رابط التأكيد اللي وصلك على الإيميل أول'
           : /invalid login|invalid credentials|invalid_grant/i.test(em) ? 'الإيميل أو كلمة السر غلط' : ar(em));
       }
     };
@@ -121,9 +120,9 @@ window.normJoPhone = function (v) {
 
   function forgot() {
     view('نسيت كلمة السر',
-      '<p style="text-align:center">اكتب إيميلك وبنبعتلك رمز لتغيّرها</p>'
+      '<p style="text-align:center">اكتب إيميلك وبنبعتلك رابط لتغيّرها</p>'
       + inp('e', 'الإيميل', 'email')
-      + '<button class="p" id="go">ابعتلي الرمز</button><button id="back">رجوع</button>', 1);
+      + '<button class="p" id="go">إرسال الرابط</button><button id="back">رجوع</button>', 1);
     $('back').onclick = login;
     $('go').onclick = async function () {
       var em = $('e').value.trim();
@@ -137,25 +136,26 @@ window.normJoPhone = function (v) {
   }
 
   function resetOtp(em) {
-    view('اكتب الرمز 📩',
-      '<p style="text-align:center">بعتنا رمز على<br><b id="rem"></b><br><small style="opacity:.8">اكتبه هون وبعدها بتحط كلمة سر جديدة. إذا ما وصل شوف مجلد Spam</small></p>'
-      + '<input id="rotp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="الرمز">'
-      + '<div class="m" id="rmsg"></div><button class="p" id="rok">تأكيد</button>'
-      + '<button id="ragain">ابعتلي رمز جديد</button>'
-      + '<button id="rback" style="border:none">رجوع لتسجيل الدخول</button>', 1);
+    view('افتح إيميلك 📩',
+      '<p style="text-align:center">بعتنا رابط على<br><b id="rem"></b><br><small style="opacity:.8">افتحه وحط كلمة سر جديدة، وبعدين ارجع لهون وسجّل دخول. إذا ما وصل شوف مجلد Spam</small></p>'
+      + '<div hidden><input id="rotp" inputmode="numeric" autocomplete="one-time-code" placeholder="الصق الرمز هون">'
+      + '<button class="p" id="rok">تأكيد الرمز</button></div>'
+      + '<p id="rmsg" style="text-align:center"></p>'
+      + '<button id="ragain">إرسال الرابط من جديد</button>'
+      + '<button id="rback">رجوع لتسجيل الدخول</button>', 1);
     $('rem').textContent = em;
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
-      $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
+      $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('rok').onclick = async function () {
       var code = $('rotp').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
       if (!code) { $('rmsg').textContent = 'اكتب الرمز'; return; }
       $('rok').disabled = true;
-      var b = $('rok'), r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }); } catch (e) { r = { error: e }; }
-      b.disabled = false; // الشاشة ممكن تكون تبدّلت لـ"كلمة السر الجديدة"
-      if (r.error) { if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
+      var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' });
+      $('rok').disabled = false;
+      if (r.error) { $('rmsg').textContent = 'الرمز غلط أو انتهت مدته'; return; }
       newpass();
     };
   }
@@ -271,27 +271,25 @@ window.normJoPhone = function (v) {
   }
 
   function sent(em) {
-    view('اكتب الرمز 📩',
-      '<p style="text-align:center">بعتنا رمز على<br><b id="otpem"></b><br><small style="opacity:.8">إذا ما وصل شوف مجلد Spam. وإذا عندك حساب بهالإيميل من قبل ما رح يوصلك رمز: ارجع وادخل أو استعمل "نسيت كلمة السر"</small></p>' +
-      '<input id="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="الرمز">' +
-      '<div class="m" id="otpmsg"></div><button class="p" id="okc">تأكيد</button>' +
-      '<button id="again">ابعتلي رمز جديد</button>' +
-      '<button id="back" style="border:none">رجوع لتسجيل الدخول</button>', 1);
+    view('افتح إيميلك 📩',
+      '<p style="text-align:center">بعتنا رابط التأكيد على<br><b id="otpem"></b><br>اضغط الرابط وبيتفعّل حسابك، وبعدين سجّل دخول.<br><small style="opacity:.8">وإذا عندك حساب بهالإيميل من قبل ما رح يوصلك رابط: ارجع وادخل أو استعمل "نسيت كلمة السر"</small></p>' +
+      '<div hidden><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="الصق الرمز هون">' +
+      '<button id="okc">تأكيد</button></div>' +
+      '<p id="otpmsg" style="text-align:center"></p>' +
+      '<button id="again">إرسال الرابط من جديد</button>' +
+      '<button id="back">رجوع لتسجيل الدخول</button>', 1);
     $('otpem').textContent = em;
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
       var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
-      $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
+      $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رابط جديد';
     };
     $('okc').onclick = async function () {
       var code = $('otp').value
         .replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); })
         .replace(/\D/g, '');
-      if (!code) { $('otpmsg').textContent = 'اكتب الرمز'; return; }
-      var b = this; b.disabled = true;
-      var r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' }); } catch (e) { r = { error: e }; }
-      b.disabled = false;
-      if (r.error) { if ($('otpmsg')) $('otpmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; }
+      var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'email' });
+      if (r.error) $('otpmsg').textContent = 'الرمز غلط أو انتهت مدته';
       else home();
     };
   }
