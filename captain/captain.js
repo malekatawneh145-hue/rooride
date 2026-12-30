@@ -222,7 +222,7 @@ window.normJoPhone = function (v) {
       '<p style="text-align:center">ارفع صور واضحة للأوراق التالية</p>' +
       '<label>صورة الهوية</label><input type="file" id="f1" accept="image/*">' +
       '<label>صورة الرخصة</label><input type="file" id="f2" accept="image/*">' +
-      '<label>صورة ترخيص السيارة</label><input type="file" id="f3" accept="image/*">') +
+      '<label>رخصة السيارة</label><input type="file" id="f3" accept="image/*">') +
       '<label>صورتك مع هويتك (من الكاميرا بس)</label><button type="button" id="sf">📷 صوّر سيلفي مع الهوية</button><img id="sfp" alt="" hidden style="display:block;width:100%;border-radius:14px;margin:0 0 12px">' +
       '<p style="text-align:center;font-size:13px;color:#5B606A">منستعملها بس لنتأكد إنك صاحب الأوراق. بتشوفها الإدارة بس.</p>' +
       '<p id="msg" style="text-align:center"></p>' +
