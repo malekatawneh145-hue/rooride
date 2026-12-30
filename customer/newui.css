@@ -86,7 +86,7 @@ html #rrInv .ln{padding:13px 0;font-weight:700}html #rrInv .ln span:first-child{
 html #mp .ch{font-size:0!important;flex:none;padding:4px}html #mp .ch:after{content:"";display:block;width:8px;height:8px;border:solid #9AA0AB;border-width:2px 0 0 2px;transform:rotate(-45deg)}html.yl-dark #dest .opt button{background:#2A2E34!important;color:#EDEFF2!important;border-color:#30343A!important}
 /* الدخول: صورة الفتح نفسها ورا، والخانات بكرت أبيض تحت */
 html #ab{background:linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42)!important;align-items:flex-end;padding:0}
-html #ab::before{content:"";position:fixed;inset:0 0 auto;height:var(--sph,100vh);z-index:-1;background:url(splash.webp?v=20.00) center/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42);transform:translateY(var(--up,0))}
+html #ab::before{content:"";position:fixed;inset:0 0 auto;height:var(--sph,100vh);z-index:-1;background:url(splash.webp?v=20.10) center/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42);transform:translateY(var(--up,0))}
 html #ab .w{margin:auto 0 0;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:20px 20px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.22)}
 html #ab h2{margin:0 0 14px;font-size:22px}html #ab h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 html #ab input{padding:0 14px;height:54px;margin-bottom:10px;font-size:16px;background:#fff}html #ab input::placeholder{color:#5B606A;opacity:1}

@@ -39,7 +39,7 @@ html[dir=ltr] #cT{direction:ltr;padding:calc(10px + env(safe-area-inset-top)) 14
 
 #rpanel[data-st=trip] .rcard:not(:has(.rnote)){display:none}
 /* الدخول والتسجيل: صورة الفتح نفسها ورا، والخانات بكرت أبيض تحت */
-#app .phb{position:fixed;inset:0 0 auto;height:var(--sph,100vh);background:url(splash.webp?v=20.00) 24% 50%/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42)}
+#app .phb{position:fixed;inset:0 0 auto;height:var(--sph,100vh);background:url(splash.webp?v=20.10) 24% 50%/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42)}
 #app .phw{position:fixed;inset:0;overflow:auto;display:flex;justify-content:center}
 #app .w.ph{position:relative;margin:auto 0 0;width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:20px 20px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.22)}
 #app .ph h2{margin:0 0 14px;font-size:22px;text-align:center}#app .ph h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -60,3 +60,4 @@ body #app .w.ph .m:not(:empty){background:#fff;border-radius:12px;padding:8px 12
 /* لابتوب: الصورة كاملة بالنص بدل ما تنقص */
 @media (min-aspect-ratio:4/5){#ylSplash,#app .phb{background-size:auto 100%,auto!important;background-position:50% 50%!important}}
 body #app .w.ph p:not(:empty){background:rgba(6,14,28,.74);border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.75}body #app .w.ph p small{opacity:1!important;font-size:14px}
+html[dir=ltr] #app .two{direction:ltr}
