@@ -129,7 +129,7 @@ window.normJoPhone = function (v) {
       if (!em) return msg('اكتب الإيميل');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
       // ما إله حساب: منحكيله بصراحة. إذا السيرفر ما جاوب (نت أو كثرة محاولات) منكمّل عادي
-      var ex = null; try { ex = (await sb.rpc('account_exists', { p_email: em })).data; } catch (e) {}
+      var ex = null; try { ex = (await Promise.race([sb.rpc('account_exists', { p_email: em }), new Promise(function (k) { setTimeout(function () { k({}); }, 4000); })])).data; } catch (e) {}
       if (ex === false) return noAccount(em);
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
       go.disabled = false;
