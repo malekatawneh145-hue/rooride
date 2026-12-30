@@ -52,9 +52,10 @@ body #app .w.ph button[style*="border:none"]{align-self:center;width:auto;min-he
 body #app .w.ph p:not(:empty){margin:0 0 12px;padding:12px 14px;border:1px solid #33373b;border-radius:16px;background:#141618f0;color:#fff;line-height:1.75}body #app .w.ph p small{opacity:1!important;font-size:14px;color:#c9cdd2}
 body #app .w.ph>div[style]:not(.m){align-self:center;padding:4px 12px!important;margin:0!important;border-radius:10px;background:#000a;color:#e3e5e8!important;opacity:1!important}body #app .w.ph a{color:#fff!important;font-weight:700}
 body #app .w.ph .two{display:flex;gap:10px}body #app .w.ph .two input{min-width:0;flex:1}
-body #app .w.ph .m{order:-1;display:none}body #app .w.ph .m:not(:empty){order:0;display:block;position:sticky;bottom:12px;z-index:2;margin:8px 0 0;padding:11px 12px;border-radius:12px;background:#fff;color:#b00618!important;text-align:center;font-weight:700;box-shadow:0 4px 18px #000}
+body #app .w.ph .m{order:-1;display:none}body #app .w.ph .m:not(:empty){order:0;display:block;position:sticky;bottom:12px;z-index:2;margin:8px 0 12px;padding:11px 12px;border-radius:12px;background:#fff;color:#c00018;text-align:center;font-weight:700;box-shadow:0 4px 18px #000}
 body #app .w.ph .pn{height:54px;margin-bottom:10px;border-radius:14px;background:#e8f6ee;color:#087443;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
 @media (max-height:700px){body #app .w.ph h2{margin-bottom:8px;font-size:20px}body #app .w.ph input,body #app .w.ph button{height:46px;min-height:46px;margin-bottom:8px}body #app .w.ph button[style*="border:none"]{height:auto;min-height:40px;margin:0}body #app .w.ph .lgw{min-height:84px;margin-top:8px}}
 body #app .w.ph *{font-family:Cairo,sans-serif}
 /* النماذج الطويلة: شعار أصغر وبعيد عن العلم */
 body #app .w.ph:has(.two) .lgw{background-size:auto min(100%,96px);background-position:center 80%}
+html[dir=ltr] #app .two{direction:ltr}
