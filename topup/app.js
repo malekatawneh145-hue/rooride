@@ -43,14 +43,6 @@
     } }, h('h1', {}, 'رمز التحقق'), h('p', { className: 'mut', style: 'margin:0' }, 'افتح تطبيق المصادقة واكتب رمز RooRide'), c, e, b, h('button', { type: 'button', className: 'sec', onclick: out }, 'رجوع')));
     c.focus();
   }
-  // سؤال قبل الخروج، حتى ما يطلع بكبسة غلط
-  function askOut() {
-    if (document.getElementById('askOut')) return;
-    var y = h('button', { type: 'button', className: 'go', onclick: function () { w.remove(); out(); } }, 'نعم'), n = h('button', { type: 'button', className: 'sec', onclick: function () { w.remove(); }, style: 'margin-top:10px' }, 'لا');
-    var w = h('div', { id: 'askOut', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'تسجيل خروج', style: 'position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:20px', onclick: function (e) { if (e.target === w) w.remove(); } },
-      h('div', { className: 'card', style: 'width:100%;max-width:340px;padding:20px;text-align:center' }, h('b', { style: 'display:block;font-size:19px;margin-bottom:14px' }, 'هل أنت متأكد أنك تريد تسجيل خروج؟'), y, n));
-    document.body.append(w); n.focus();
-  }
   async function out() { await sb.auth.signOut({ scope: 'local' }); login(); }
   async function gate() {
     try {
@@ -59,7 +51,7 @@
       if (l.data && l.data.nextLevel === 'aal2' && l.data.currentLevel !== 'aal2') { var f = await sb.auth.mfa.listFactors(), t = f.data && f.data.totp && f.data.totp[0]; if (t) return mfa(t.id); }
       if (!(await rpc('is_owner'))) { await sb.auth.signOut({ scope: 'local' }); return login('هالحساب ما إله صلاحية على تطبيق الشحن'); }
       home();
-    } catch (x) { app.replaceChildren(h('div', { className: 'login' }, h('h1', {}, 'ما قدرنا نفتح'), h('p', { className: 'err' }, err(x)), h('button', { className: 'go', onclick: gate }, 'جرّب كمان مرة'), h('button', { className: 'sec', onclick: askOut }, 'خروج'))); }
+    } catch (x) { app.replaceChildren(h('div', { className: 'login' }, h('h1', {}, 'ما قدرنا نفتح'), h('p', { className: 'err' }, err(x)), h('button', { className: 'go', onclick: gate }, 'جرّب كمان مرة'), h('button', { className: 'sec', onclick: out }, 'خروج'))); }
   }
 
   // ===== الرئيسية =====
@@ -67,7 +59,7 @@
     var nav = h('nav', { 'aria-label': 'الأقسام' });
     [['charge', 'شحن'], ['code', 'كود كليك'], ['log', 'السجل']].forEach(function (t) { nav.append(h('button', { type: 'button', 'data-t': t[0], onclick: function () { go(t[0]); } }, t[1])); });
     body = h('div', { className: 'body' });
-    app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: askOut }, 'خروج')), nav, body); go(tab);
+    app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: out }, 'خروج')), nav, body); go(tab);
   }
   // زر الرجوع بالموبايل: من أي قسم لـ"شحن" أول، بدل ما يسكّر التطبيق
   var hist = false;

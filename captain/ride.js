@@ -181,7 +181,6 @@ window.rideHome = async function (sb, driver) {
   };
 
   q('rout').onclick = async function () {
-    if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return;
     try { await Promise.race([sb.rpc('set_my_online', { p_online: false }), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
     try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
     alive = false;

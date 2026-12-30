@@ -533,7 +533,6 @@
   // خروج أو حذف حساب: منمسح الأماكن المحفوظة من الموبايل (ما تروح لحساب تاني يفوت بعدين)
   function wipeLocal() { ['rr_saved', 'rr_saved_names', 'rr_recent', 'rr_pn', 'rr_ride'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); }
   p.querySelector('#lo').onclick = async function () {
-    if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return;
     try { if (window.ylPushOff) await Promise.race([ylPushOff(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){}
     var so; try { so = await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(function(r){setTimeout(r,5000)})]); } catch(e){ so={error:e}; } // من هالتطبيق بس، مش من كل الأجهزة
     if (!so||so.error) try { await Promise.race([sb.auth.signOut({scope:'local'}), new Promise(function(r){setTimeout(r,3000)})]); } catch(e2){}

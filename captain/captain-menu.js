@@ -523,10 +523,10 @@
       if (go === 'support') { support(); return; }
       curGo = go; pages[go]();
     };
-    $('.logout').onclick = async function () {
+    $('.logout').onclick = function () {
       setOpen(false);
       var old = Array.prototype.find.call(document.querySelectorAll('button'), function (b) { return !root.contains(b) && b.textContent.indexOf('تسجيل الخروج') > -1; });
-      if (old) old.click(); else { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})]).then(function(r){if(!r||r.error)return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])},function(){return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}).catch(function(){}).then(function(){try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload()}); }
+      if (old) old.click(); else { Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})]).then(function(r){if(!r||r.error)return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])},function(){return Promise.race([sb().auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}).catch(function(){}).then(function(){try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload()}); }
     };
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
 
