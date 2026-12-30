@@ -255,7 +255,7 @@ window.normJoPhone = function (v) {
       '<p id="msg" style="text-align:center"></p>' +
       '<button class="p" id="send">إرسال للمراجعة</button>' +
       '<button id="lo">تسجيل الخروج</button>');
-    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
+    $('lo').onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
     $('sf').onclick = function () {
       var b = this; b.disabled = true;
       (window.capSelfie ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'selfie.js?v=1.10'; s.onload = ok; s.onerror = no; document.body.appendChild(s); }))
@@ -318,7 +318,7 @@ window.normJoPhone = function (v) {
     view(title,
       '<p style="text-align:center;line-height:1.8;color:' + color + '">' + text + '</p>' +
       '<button id="lo">تسجيل الخروج</button>');
-    $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
+    $('lo').onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
@@ -329,7 +329,7 @@ window.normJoPhone = function (v) {
     if (!r.error) return !!(r.data && r.data.trip_id);
     try { return !!JSON.parse(localStorage.getItem('rr_cap_ride')); } catch (e) { return false; } // نت ضعيف: آخر رحلة محفوظة بالموبايل
   }
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=58.00'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=59.00'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {
