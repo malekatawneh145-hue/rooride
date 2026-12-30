@@ -34,23 +34,14 @@ window.normJoPhone = function (v) {
     [/signups not allowed|signup.*disabled/i, 'التسجيل موقّف هلأ، جرّب بعدين']];
   function ar(t) { t = String(t || ''); if (/[\u0600-\u06FF]/.test(t)) return t; for (var i = 0; i < AR.length; i++) if (AR[i][0].test(t)) return AR[i][1]; return t ? 'صار خطأ، جرّب كمان مرة' : t; }
   function msg(t, ok) { var m = $('m'); m.textContent = ok ? t : ar(t); m.style.color = ok ? '#080' : '#d00'; }
-  function view(title, html, photo) {
-    app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '"><h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
-    if (photo) lift();
-  }
-  // الكرت طويل (تسجيل) أو الشاشة قصيرة: الصورة بتطلع لفوق ليضل الشعار اللي فيها مبيّن. مكانه بالصورة: من 19% لـ 39%
-  function lift() {
-    var w = app.querySelector('.w'), b = app.querySelector('.phb'), H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sph')) || innerHeight, W = innerWidth;
-    var h = W > H * .8 ? H : Math.max(H, W * 1672 / 941), off = (H - h) / 2, top = off + h * .19, bot = off + h * .392;
-    var room = H - w.offsetHeight, up = bot + 14 - room;
-    if (up > top - 28) up = bot - top + 42 <= room + 20 ? top - 28 : bot + 12; // ما في مكان إله كامل: بنخفيه كله بدل ما ينقص نصه
-    b.style.transform = 'translateY(' + -Math.max(0, Math.round(up)) + 'px)';
+  function view(title, html) {
+    app.innerHTML = '<div class="w"><h2>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
   }
 
   function login() {
-    view('RooRide · كابتن',
+    view('<span class="cap-logo">🚕</span>RooRide · كابتن<span class="cap-tag">اشتغل بوقتك، واربح من كل مشوار</span>',
       inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
-      + '<button class="p" id="go">دخول</button><button id="new">تسجيل كابتن جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>', 2);
+      + '<button class="p" id="go">دخول</button><button id="new">تسجيل كابتن جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>');
     $('lng').onclick = function () { if (window.setLang) setLang((window.ylLang || 'ar') === 'en' ? 'ar' : 'en'); };
     $('go').onclick = async function () {
       // الزر بيتعطّل وقت الدخول، وغلط النت ما بيطلع "كلمة السر غلط"
@@ -71,12 +62,12 @@ window.normJoPhone = function (v) {
 
   function signup() {
     view('تسجيل كابتن جديد',
-      '<div class="two">' + inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + '</div>' + inp('ph', 'رقم الهاتف', 'tel')
-      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + '<div class="two">' + inp('cc', 'لون السيارة') + inp('pl', 'رقم اللوحة') + '</div>'
+      inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + inp('ph', 'رقم الهاتف', 'tel')
+      + inp('ct', 'نوع السيارة (مثال: تيوتا كورولا 2018)') + inp('cc', 'لون السيارة') + inp('pl', 'رقم اللوحة')
       + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
-      + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#B90718">شروط الاستخدام والخصوصية</a></div>', 1);
+      + '<div style="text-align:center;font-size:13px;opacity:.75;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#B90718">شروط الاستخدام والخصوصية</a></div>');
     $('back').onclick = login;
     $('go').onclick = async function () {
       var d = { first_name: $('fn').value.trim(), last_name: $('ln').value.trim(), phone: $('ph').value.trim(), car_type: $('ct').value.trim(), car_color: $('cc').value.trim().slice(0, 30), plate: $('pl').value.trim() };
@@ -122,7 +113,7 @@ window.normJoPhone = function (v) {
     view('نسيت كلمة السر',
       '<p style="text-align:center">اكتب إيميلك وبنبعتلك رابط لتغيّرها</p>'
       + inp('e', 'الإيميل', 'email')
-      + '<button class="p" id="go">إرسال الرابط</button><button id="back">رجوع</button>', 1);
+      + '<button class="p" id="go">إرسال الرابط</button><button id="back">رجوع</button>');
     $('back').onclick = login;
     $('go').onclick = async function () {
       var em = $('e').value.trim();
@@ -142,7 +133,7 @@ window.normJoPhone = function (v) {
       + '<button class="p" id="rok">تأكيد الرمز</button></div>'
       + '<p id="rmsg" style="text-align:center"></p>'
       + '<button id="ragain">إرسال الرابط من جديد</button>'
-      + '<button id="rback">رجوع لتسجيل الدخول</button>', 1);
+      + '<button id="rback">رجوع لتسجيل الدخول</button>');
     $('rem').textContent = em;
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
@@ -165,7 +156,7 @@ window.normJoPhone = function (v) {
   function newpass() {
     view('كلمة السر الجديدة',
       inp('p1', 'كلمة السر الجديدة (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
-      + '<button class="p" id="go">حفظ</button>', 1);
+      + '<button class="p" id="go">حفظ</button>');
     $('go').onclick = async function () {
       var a = $('p1').value, b = $('p2').value;
       if (a.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل');
@@ -277,7 +268,7 @@ window.normJoPhone = function (v) {
       '<button id="okc">تأكيد</button></div>' +
       '<p id="otpmsg" style="text-align:center"></p>' +
       '<button id="again">إرسال الرابط من جديد</button>' +
-      '<button id="back">رجوع لتسجيل الدخول</button>', 1);
+      '<button id="back">رجوع لتسجيل الدخول</button>');
     $('otpem').textContent = em;
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {

@@ -34,25 +34,13 @@ window.normJoPhone = function (v) {
   function ar(t) { t = String(t || ''); if (/[\u0600-\u06FF]/.test(t)) return t; for (var i = 0; i < AR.length; i++) if (AR[i][0].test(t)) return AR[i][1]; return t ? 'صار خطأ، جرّب كمان مرة' : t; }
   function msg(t, ok) { var m = $('m'); m.textContent = ok ? t : ar(t); m.style.color = ok ? '#080' : '#d00'; }
   function view(title, html) {
-    box.innerHTML = '<div class="w"><h2' + (title === 'RooRide' ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
-    lift();
-  }
-
-  // الكرت طويل (إنشاء حساب) أو الشاشة قصيرة: الصورة بتطلع لفوق ليضل الشعار اللي فيها مبيّن. مكانه بالصورة: من 29% لـ 48%
-  function lift() {
-    var w = box.firstChild, H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sph')) || innerHeight, W = innerWidth;
-    if (!w || !w.offsetHeight) return;
-    var h = W > H * .8 ? H : Math.max(H, W * 1672 / 941), off = (H - h) / 2, top = off + h * .29, bot = off + h * .485;
-    var room = H - w.offsetHeight, up = bot + 14 - room;
-    if (up > top - 28) up = bot - top + 42 <= room + 20 ? top - 28 : bot + 12; // ما في مكان إله كامل: بنخفيه كله بدل ما ينقص نصه
-    up = Math.max(0, Math.round(up));
-    box.style.setProperty('--up', -up + 'px');
+    box.innerHTML = '<div class="w"><h2>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
   }
 
   function uncover() { var c = document.getElementById('cvr'); if (c) c.remove(); }
 
   function login() {
-    view('RooRide',
+    view('<img class="yl-logo" src="icon-192.png" alt="" style="object-fit:cover">RooRide<div class="yl-tag" style="font-size:15px;font-weight:500;margin:6px 0 0">مشوارك أسهل، بسعر واضح</div>',
       inp('e', 'الإيميل', 'email') + inp('p', 'كلمة السر', 'password')
       + '<button class="p" id="go">دخول</button><button id="new">إنشاء حساب جديد</button><button id="fg" style="border:none">نسيت كلمة السر؟</button><button id="lng" data-nolang="1" style="border:none;font-size:13px;opacity:.8">' + ((window.ylLang || 'ar') === 'en' ? 'عربي' : 'English') + '</button>');
     if ($('lng')) $('lng').onclick = function () { if (window.setLang) setLang((window.ylLang || 'ar') === 'en' ? 'ar' : 'en'); };
@@ -76,7 +64,7 @@ window.normJoPhone = function (v) {
 
   function signup() {
     view('إنشاء حساب',
-      '<div class="two">' + inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + '</div>' + inp('ph', 'رقم الموبايل (07XXXXXXXX)', 'tel') + inp('e', 'الإيميل', 'email')
+      inp('fn', 'الاسم الأول') + inp('ln', 'الاسم الثاني') + inp('ph', 'رقم الموبايل (07XXXXXXXX)', 'tel') + inp('e', 'الإيميل', 'email')
       + inp('p1', 'كلمة السر (8 أحرف على الأقل)', 'password') + inp('p2', 'تأكيد كلمة السر', 'password')
       + '<button class="p" id="go">إنشاء الحساب</button><button id="back">رجوع</button>'
       + '<div style="text-align:center;font-size:13px;color:#5B606A;margin-top:8px">بإنشاء الحساب إنت موافق على <a href="terms.html" style="color:#E50920">شروط الاستخدام والخصوصية</a></div>');
