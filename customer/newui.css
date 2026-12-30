@@ -105,3 +105,4 @@ html #ab::after{content:"";position:fixed;inset:calc(var(--sph,100vh) - 60px) 0 
 /* لابتوب: الصورة كاملة بالنص بدل ما تنقص */
 @media (min-aspect-ratio:4/5){#ylSplash,html #ab::before{background-size:auto 100%,auto!important;background-position:50% 50%!important}}
 html body #ab .w p:not(:empty){background:rgba(6,14,28,.74);border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.75}html body #ab .w p small{opacity:1!important;font-size:14px}
+html body #ab .w>div.pn:not(.two):not(.m){height:54px;border-radius:14px;background:#e8f6ee;color:#087443!important;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;text-shadow:none!important}
