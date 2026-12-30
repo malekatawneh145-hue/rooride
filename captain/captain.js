@@ -146,7 +146,7 @@ window.normJoPhone = function (v) {
 
   function resetOtp(em) {
     view('اكتب الرمز 📩',
-      '<p style="text-align:center">بعتنا رمز على<br><b id="rem"></b><br><small style="opacity:.8">اكتبه هون وبعدها بتحط كلمة سر جديدة. إذا ما وصل شوف مجلد Spam</small></p>'
+      '<p style="text-align:center">بعتنا رمز على<br><b id="rem"></b><br><small style="opacity:.8">اكتبه هون وبعدها بتحط كلمة سر جديدة</small></p>'
       + '<input id="rotp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="الرمز">'
       + '<div class="m" id="rmsg"></div><button class="p" id="rok">تأكيد</button>'
       + '<button id="ragain">ابعتلي رمز جديد</button>'
@@ -280,7 +280,7 @@ window.normJoPhone = function (v) {
 
   function sent(em) {
     view('اكتب الرمز 📩',
-      '<p style="text-align:center">بعتنا رمز على<br><b id="otpem"></b><br><small style="opacity:.8">إذا ما وصل شوف مجلد Spam.</small></p>' +
+      '<p style="text-align:center">بعتنا رمز على<br><b id="otpem"></b></p>' +
       '<input id="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="الرمز">' +
       '<div class="m" id="otpmsg"></div><button class="p" id="okc">تأكيد</button>' +
       '<button id="again">ابعتلي رمز جديد</button>' +
