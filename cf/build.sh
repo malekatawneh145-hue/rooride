@@ -25,7 +25,7 @@ case "$SITE" in
     ;;
   admin)
     # admin app (from captain/)
-    cp captain/rr.js captain/supabase.js captain/dialog.js captain/errlog.js \
+    cp captain/rr.js captain/supabase.js captain/dialog.js captain/stay.js captain/errlog.js \
        captain/captcha.js captain/noframe.js captain/routemap.js captain/alert.js "$OUT/"
     cp -r captain/vendor "$OUT/" 2>/dev/null || true
     cp -r captain/fonts "$OUT/" 2>/dev/null || true
