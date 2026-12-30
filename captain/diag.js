@@ -64,9 +64,9 @@
   var warned = false;
   function snoozed() { try { return Date.now() - (+localStorage.getItem('rr_bat_ask') || 0) < 7 * 864e5; } catch (e) { return false; } }
   window.capBatteryWarn = function () {
-    if (warned || !window.ylAsk || window.capOnTrip || document.hidden || document.querySelector('.yl-dlg')) return;
+    if (warned || !window.ylAsk || window.capOnTrip || document.hidden || document.querySelector('.yl-dlg, #rrPerms')) return; // مش فوق شاشة الأذونات
     capBattery().then(function (b) {
-      if (warned || window.capOnTrip || document.querySelector('.yl-dlg')) return;
+      if (warned || window.capOnTrip || document.querySelector('.yl-dlg, #rrPerms')) return;
       if (b.powerSave) {
         warned = true;
         ylAsk('وضع توفير الطاقة شغّال — ممكن يوقف الموقع والإشعارات وإنت بالرحلة.\n\nبدك تفتح الإعدادات؟', 'فتح الإعدادات', 'فهمت').then(function (yes) { if (yes) capBatterySettings(); });
