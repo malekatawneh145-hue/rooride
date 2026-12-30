@@ -14,6 +14,8 @@ function money(n) { return rrMoney(Number(n) || 0); }
 function when(t) { return new Date(t).toLocaleString('ar-JO-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }); }
 function tag(s, parent) { return h('span', ST[s] || s, 'tag t-' + s, parent); }
 
+// نافذة السؤال: ألوان أزرار اللوحة كانت بتغلب عليها و"لا" ما كانت تنقرا
+(function () { var c = document.createElement('style'); c.textContent = '.yl-dlg .b .ok{background:#E50920!important;color:#fff!important}.yl-dlg .b .no{background:#E7EDE9!important;color:#171817!important}'; document.head.appendChild(c); })();
 function login(note) {
   clearInterval(auto);
   app.innerHTML = '';
@@ -49,7 +51,7 @@ async function mfaGate() {
       if (r.error) { m.textContent = 'الرمز غلط أو انتهى، جرّب الرمز الجديد'; return; }
       done(true);
     };
-    h('button', 'خروج', 'sm').onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
+    h('button', 'خروج', 'sm').onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   });
 }
 
@@ -100,7 +102,7 @@ async function start() {
   var hd = h('header', null, null, app);
   h('b', '🚕 لوحة الإدارة', null, hd);
   var out = h('button', 'خروج', 'sm', hd); out.style.width = 'auto';
-  out.onclick = async function () { var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
+  out.onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   var nav = h('nav', null, null, app);
   [['home', 'الرئيسية'], ['orders', 'الطلبات'], ['drivers', 'الكباتن'], ['customers', 'الزبائن'], ['ratings', 'التقييمات'], ['cancels', 'أسباب الإلغاء'], ['settings', 'الأسعار والإعدادات'], ['map', 'الخريطة'], ['wallets', 'المحافظ'], ['promos', 'أكواد الخصم'], ['push', 'إشعارات الموبايل'], ['sos', 'الطوارئ'], ['complaints', 'الشكاوي'], ['news', 'الإعلانات'], ['deletions', 'طلبات حذف'], ['audit', 'السجل'], ['mfa', 'الأمان'], ['errors', 'الأخطاء']].forEach(function (t) {
     var b = h('button', t[1], t[0] === tab ? 'on' : '', nav); b.dataset.t = t[0];
