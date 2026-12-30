@@ -38,24 +38,26 @@ html[dir=ltr] #cT{direction:ltr;padding:calc(10px + env(safe-area-inset-top)) 14
 #rpanel[data-st=trip] .rrow:has(>.rrow){flex-wrap:wrap}#rpanel[data-st=trip] .rrow:has(>.rrow)>.rh{flex:1 0 100%}#rpanel[data-st=trip] .rrow .rrow{flex:1 1 100%!important;align-items:stretch}#rpanel[data-st=trip] .rrow .rrow>.b{flex:1;min-height:48px;height:auto;padding-top:0;padding-bottom:0}
 
 #rpanel[data-st=trip] .rcard:not(:has(.rnote)){display:none}
-/* الدخول والتسجيل: خلفية سودا بالعلم، والشعار فوق والخانات تحته */
-#app .phb{position:fixed;inset:0;height:var(--sph,100vh);background:#050505 url(auth-bg.webp?v=1) center/cover no-repeat}
-#app .phw{position:fixed;inset:0;overflow:auto}
-body #app .w.ph{position:relative;box-sizing:border-box;width:100%;max-width:480px;margin:0 auto;min-height:var(--sph,100vh);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(18px + env(safe-area-inset-bottom));background:none;box-shadow:none;border-radius:0}
-body #app .w.ph>*{flex:none}body #app .w.ph .lgw{flex:1 1 0;min-height:104px;margin:calc(14px + env(safe-area-inset-top)) 0 10px;background:url(mark.webp?v=1) center 58%/auto min(100%,168px) no-repeat}
-body #app .w.ph h2{margin:0 0 14px;font-size:22px;font-weight:800;text-align:center;color:#fff}body #app .w.ph h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body #app .w.ph input{box-sizing:border-box;width:100%;height:54px;margin:0 0 10px;padding:0 16px;border:1.5px solid #4d5156!important;border-radius:14px;background:#1a1c1ef2!important;color:#fff!important;font:600 16px Cairo,sans-serif!important;text-align:right!important}
-html[dir=ltr] body #app .w.ph input{text-align:left!important}
-body #app .w.ph input::placeholder{color:#c3c7cc!important;opacity:1}body #app .w.ph input:focus{outline:none;border-color:#ff4d5e!important}body #app .w.ph input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 60px #1a1c1e inset}
-body #app .w.ph button{width:100%;min-height:54px;margin:0 0 10px;padding:0 14px;border:0!important;border-radius:14px;background:#f4f5f6!important;color:#171717!important;font:800 18px/1.2 Cairo,sans-serif!important}body #app .w.ph button.p{background:#d90a20!important;color:#fff!important;box-shadow:none}body #app .w.ph button:disabled{opacity:.6}body #app .w.ph button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-body #app .w.ph button[style*="border:none"]{align-self:center;width:auto;min-height:44px;margin:0;padding:4px 18px;background:#000a!important;color:#fff!important;border-radius:99px;font-size:16px!important;opacity:1!important}
-body #app .w.ph p:not(:empty){margin:0 0 12px;padding:12px 14px;border:1px solid #33373b;border-radius:16px;background:#141618f0;color:#fff;line-height:1.75}body #app .w.ph p small{opacity:1!important;font-size:14px;color:#c9cdd2}
-body #app .w.ph>div[style]:not(.m){align-self:center;padding:4px 12px!important;margin:0!important;border-radius:10px;background:#000a;color:#e3e5e8!important;opacity:1!important}body #app .w.ph a{color:#fff!important;font-weight:700}
-body #app .w.ph .two{display:flex;gap:10px}body #app .w.ph .two input{min-width:0;flex:1}
-body #app .w.ph .m{order:-1;display:none}body #app .w.ph .m:not(:empty){order:0;display:block;position:sticky;bottom:12px;z-index:2;margin:8px 0 12px;padding:11px 12px;border-radius:12px;background:#fff;color:#c00018;text-align:center;font-weight:700;box-shadow:0 4px 18px #000}
-body #app .w.ph .pn{height:54px;margin-bottom:10px;border-radius:14px;background:#e8f6ee;color:#087443;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
-@media (max-height:700px){body #app .w.ph h2{margin-bottom:8px;font-size:20px}body #app .w.ph input,body #app .w.ph button{height:46px;min-height:46px;margin-bottom:8px}body #app .w.ph button[style*="border:none"]{height:auto;min-height:40px;margin:0}body #app .w.ph .lgw{min-height:84px;margin-top:8px}}
-body #app .w.ph *{font-family:Cairo,sans-serif}
-/* النماذج الطويلة: شعار أصغر وبعيد عن العلم */
-body #app .w.ph:has(.two) .lgw{background-size:auto min(100%,96px);background-position:center 80%}
+/* الدخول والتسجيل: صورة الفتح نفسها ورا، والخانات بكرت أبيض تحت */
+#app .phb{position:fixed;inset:0 0 auto;height:var(--sph,100vh);background:url(splash.webp?v=20.10) 24% 50%/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42)}
+#app .phw{position:fixed;inset:0;overflow:auto;display:flex;justify-content:center}
+#app .w.ph{position:relative;margin:auto 0 0;width:100%;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:20px 20px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+#app .ph h2{margin:0 0 14px;font-size:22px;text-align:center}#app .ph h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body #app .ph input{padding:0 14px;height:54px;margin-bottom:10px;font-size:16px;background:#fff!important}body #app .ph input::placeholder{color:#5B606A;opacity:1}
+body #app .ph button{padding:0 14px;margin-bottom:10px;line-height:1.2}body #app .ph button[style*="border:none"]{margin-bottom:0;padding:4px 10px}
+#app .two{display:flex;gap:10px}#app .two input{min-width:0;flex:1}#app .ph .m:empty{min-height:0;margin:0}
+#app .ph,#app .ph input,#app .ph button{font-family:Cairo,sans-serif}
+/* بلا كرت أبيض: الخانات فوق الصورة، وتدريج غامق خفيف وراها لتنقرا الكتابة */
+body #app .w.ph{background:none!important;box-shadow:none!important;border-radius:0!important;position:relative}
+body #app .w.ph::before{content:"";position:absolute;inset:-70px -100vw 0;z-index:-1;background:linear-gradient(transparent,rgba(6,14,28,.42) 90px,rgba(6,14,28,.66));pointer-events:none}
+body #app .w.ph h2,body #app .w.ph p,body #app .w.ph>div:not(.two):not(.m){color:#fff!important;opacity:1!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}body #app .w.ph a{color:#fff!important;font-weight:700}
+body #app .w.ph input{background:rgba(255,255,255,.95)!important;border-color:transparent!important;color:#171717!important}body #app .w.ph input::placeholder{color:#4A4F58!important}body #app .w.ph input:focus{border-color:#E50920!important}
+body #app .w.ph button{background:rgba(255,255,255,.95)!important;color:#171717!important}body #app .w.ph button.p{background:linear-gradient(#F01226,#CF0519)!important;color:#fff!important}
+body #app .w.ph button[style*="border:none"]{background:none!important;color:#fff!important;opacity:1!important;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+body #app .w.ph .m:not(:empty){background:#fff;border-radius:12px;padding:8px 12px}
+#app .phb::after{content:"";position:absolute;inset:calc(100% - 60px) 0 auto;height:70vh;background:linear-gradient(transparent,#3b3d42 60px)}
+@media (max-height:700px){body #app .w.ph{padding-top:12px}body #app .w.ph h2{margin-bottom:8px}body #app .w.ph input{height:46px!important;margin-bottom:8px}body #app .w.ph button{min-height:46px!important;margin-bottom:8px}body #app .w.ph button[style*="border:none"]{min-height:40px!important;margin-bottom:0}}
+/* لابتوب: الصورة كاملة بالنص بدل ما تنقص */
+@media (min-aspect-ratio:4/5){#ylSplash,#app .phb{background-size:auto 100%,auto!important;background-position:50% 50%!important}}
+body #app .w.ph p:not(:empty){background:rgba(6,14,28,.74);border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.75}body #app .w.ph p small{opacity:1!important;font-size:14px}
 html[dir=ltr] #app .two{direction:ltr}

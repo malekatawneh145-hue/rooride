@@ -43,7 +43,19 @@ window.normJoPhone = function (v) {
   }
   function view(title, html) {
     backTo(title === 'RooRide' || recovering ? null : login);
-    box.innerHTML = '<div class="w"><div class="lgw" aria-hidden="true"></div><h2' + (title === 'RooRide' ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
+    box.innerHTML = '<div class="w"><h2' + (title === 'RooRide' ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
+    lift();
+  }
+
+  // الكرت طويل (إنشاء حساب) أو الشاشة قصيرة: الصورة بتطلع لفوق ليضل الشعار اللي فيها مبيّن. مكانه بالصورة: من 29% لـ 48%
+  function lift() {
+    var w = box.firstChild, H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sph')) || innerHeight, W = innerWidth;
+    if (!w || !w.offsetHeight) return;
+    var h = W > H * .8 ? H : Math.max(H, W * 1672 / 941), off = (H - h) / 2, top = off + h * .29, bot = off + h * .485;
+    var room = H - w.offsetHeight, up = bot + 14 - room;
+    if (up > top - 28) up = bot - top + 42 <= room + 20 ? top - 28 : bot + 12; // ما في مكان إله كامل: بنخفيه كله بدل ما ينقص نصه
+    up = Math.max(0, Math.round(up));
+    box.style.setProperty('--up', -up + 'px');
   }
 
   function uncover() { var c = document.getElementById('cvr'); if (c) c.remove(); }
@@ -208,15 +220,15 @@ window.normJoPhone = function (v) {
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
-      $('rmsg').style.color = r.error ? '' : '#080'; $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
+      $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
     };
     $('rok').onclick = async function () {
       var code = $('rotp').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
-      if (!code) { $('rmsg').style.color = ''; $('rmsg').textContent = 'اكتب الرمز'; return; }
+      if (!code) { $('rmsg').textContent = 'اكتب الرمز'; return; }
       $('rok').disabled = true;
       var b = $('rok'), r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }); } catch (e) { r = { error: e }; }
       b.disabled = false; // الشاشة ممكن تكون تبدّلت لـ"كلمة السر الجديدة"
-      if (r.error) { if ($('rmsg')) $('rmsg').style.color = ''; if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
+      if (r.error) { if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
       recovering = true;
       newpass();
     };

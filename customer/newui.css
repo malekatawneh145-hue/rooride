@@ -84,23 +84,25 @@ html #rrInv .bd{padding:0}html #rrInv .rt p{font-size:17px;font-weight:700}html 
 html #rrInv .ln{padding:13px 0;font-weight:700}html #rrInv .ln span:first-child{font-weight:600}html #rrInv .ls,html #rrInv .bd>div:last-child{margin-top:18px;border-bottom:1px solid var(--ln)}html #rrInv .ln:first-child{margin-top:0}html #rrInv .go{background:#E50920;border-radius:14px;box-shadow:0 0 0 8px var(--bg)}
 @media(max-height:680px){html #rrInv .lb{margin-top:18px}html #rrInv .amt{font-size:54px}html #rrInv .cut{margin:12px 0 14px}html #rrInv .ln{padding:10px 0}html #rrInv .sp{height:14px}}
 html #mp .ch{font-size:0!important;flex:none;padding:4px}html #mp .ch:after{content:"";display:block;width:8px;height:8px;border:solid #9AA0AB;border-width:2px 0 0 2px;transform:rotate(-45deg)}html.yl-dark #dest .opt button{background:#2A2E34!important;color:#EDEFF2!important;border-color:#30343A!important}
-/* الدخول والتسجيل: خلفية سودا بالعلم، والشعار فوق والخانات تحته */
-html body #ab{background:#050505!important;display:block;padding:0;overflow:auto}html body #ab::before{content:"";position:fixed;inset:0;height:var(--sph,100vh);z-index:-1;background:url(auth-bg.webp?v=1) center/cover no-repeat}
-html body #ab>*{margin-top:0;margin-bottom:0}
-html body #ab .w{position:relative;box-sizing:border-box;width:100%;max-width:480px;margin:0 auto;min-height:var(--sph,100vh);display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px calc(18px + env(safe-area-inset-bottom));background:none;box-shadow:none;border-radius:0}
-html body #ab .w>*{flex:none}html body #ab .w .lgw{flex:1 1 0;min-height:104px;margin:calc(14px + env(safe-area-inset-top)) 0 10px;background:url(mark.webp?v=1) center 58%/auto min(100%,200px) no-repeat}
-html body #ab .w h2{margin:0 0 14px;font-size:22px;font-weight:800;text-align:center;color:#fff}html body #ab .w h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html body #ab .w input{box-sizing:border-box;width:100%;height:54px;margin:0 0 10px;padding:0 16px;border:1.5px solid #4d5156!important;border-radius:14px;background:#1a1c1ef2!important;color:#fff!important;font:600 16px Cairo,sans-serif!important;text-align:right!important}
-html[dir=ltr] body #ab .w input{text-align:left!important}
-html body #ab .w input::placeholder{color:#c3c7cc!important;opacity:1}html body #ab .w input:focus{outline:none;border-color:#ff4d5e!important}html body #ab .w input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 60px #1a1c1e inset}
-html body #ab .w button{width:100%;min-height:54px;margin:0 0 10px;padding:0 14px;border:0!important;border-radius:14px;background:#f4f5f6!important;color:#171717!important;font:800 18px/1.2 Cairo,sans-serif!important}html body #ab .w button.p{background:#d90a20!important;color:#fff!important;box-shadow:none}html body #ab .w button:disabled{opacity:.6}html body #ab .w button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-html body #ab .w button[style*="border:none"]{align-self:center;width:auto;min-height:44px;margin:0;padding:4px 18px;background:#000a!important;color:#fff!important;border-radius:99px;font-size:16px!important;opacity:1!important}
-html body #ab .w p:not(:empty){margin:0 0 12px;padding:12px 14px;border:1px solid #33373b;border-radius:16px;background:#141618f0;color:#fff;line-height:1.75}html body #ab .w p small{opacity:1!important;font-size:14px;color:#c9cdd2}
-html body #ab .w>div[style]:not(.m){align-self:center;padding:4px 12px!important;margin:0!important;border-radius:10px;background:#000a;color:#e3e5e8!important;opacity:1!important}html body #ab .w a{color:#fff!important;font-weight:700}
-html body #ab .w .two{display:flex;gap:10px}html body #ab .w .two input{min-width:0;flex:1}
-html body #ab .w .m{order:-1;display:none}html body #ab .w .m:not(:empty){order:0;display:block;position:sticky;bottom:12px;z-index:2;margin:8px 0 12px;padding:11px 12px;border-radius:12px;background:#fff;color:#c00018;text-align:center;font-weight:700;box-shadow:0 4px 18px #000}
-html body #ab .w .pn{height:54px;margin-bottom:10px;border-radius:14px;background:#e8f6ee;color:#087443;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center}
-@media (max-height:700px){html body #ab .w h2{margin-bottom:8px;font-size:20px}html body #ab .w input,html body #ab .w button{height:46px;min-height:46px;margin-bottom:8px}html body #ab .w button[style*="border:none"]{height:auto;min-height:40px;margin:0}html body #ab .w .lgw{min-height:84px;margin-top:8px}}
-html body #ab .w *{font-family:Cairo,sans-serif}
-/* النماذج الطويلة: شعار أصغر وبعيد عن العلم */
-html body #ab .w:has(.two) .lgw{background-size:auto min(100%,118px);background-position:center 80%}
+/* الدخول: صورة الفتح نفسها ورا، والخانات بكرت أبيض تحت */
+html #ab{background:linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42)!important;align-items:flex-end;padding:0}
+html #ab::before{content:"";position:fixed;inset:0 0 auto;height:var(--sph,100vh);z-index:-1;background:url(splash.webp?v=20.10) center/cover no-repeat,linear-gradient(#0a5fc0,#3f93de 45%,#9fc8ec 56%,#6d7f86 66%,#3a3d42);transform:translateY(var(--up,0))}
+html #ab .w{margin:auto 0 0;max-width:480px;background:#fff;border-radius:26px 26px 0 0;padding:20px 20px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.22)}
+html #ab h2{margin:0 0 14px;font-size:22px}html #ab h2.hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html #ab input{padding:0 14px;height:54px;margin-bottom:10px;font-size:16px;background:#fff}html #ab input::placeholder{color:#5B606A;opacity:1}
+html #ab button{padding:0 14px;min-height:54px;margin-bottom:10px;line-height:1.2}html #ab button[style*="border:none"]{min-height:44px;padding:4px 10px;margin-bottom:0}
+html #ab .two{display:flex;gap:10px}html #ab .two input{min-width:0;flex:1}html #ab .m:empty{min-height:0;margin:0}
+/* بلا كرت أبيض: الخانات فوق الصورة، وتدريج غامق خفيف وراها لتنقرا الكتابة */
+html body #ab .w{background:none!important;box-shadow:none!important;border-radius:0!important;position:relative}
+html body #ab .w::before{content:"";position:absolute;inset:-70px -100vw 0;z-index:-1;background:linear-gradient(transparent,rgba(6,14,28,.42) 90px,rgba(6,14,28,.66));pointer-events:none}
+html body #ab .w h2,html body #ab .w p,html body #ab .w>div:not(.two):not(.m){color:#fff!important;opacity:1!important;text-shadow:0 1px 6px rgba(0,0,0,.6)}html body #ab .w a{color:#fff!important;font-weight:700}
+html body #ab .w input{background:rgba(255,255,255,.95)!important;border-color:transparent!important;color:#171717!important}html body #ab .w input::placeholder{color:#4A4F58!important}html body #ab .w input:focus{border-color:#E50920!important}
+html body #ab .w button{background:rgba(255,255,255,.95)!important;color:#171717!important}html body #ab .w button.p{background:linear-gradient(#F01226,#CF0519)!important;color:#fff!important}
+html body #ab .w button[style*="border:none"]{background:none!important;color:#fff!important;opacity:1!important;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+html body #ab .w .m:not(:empty){background:#fff;border-radius:12px;padding:8px 12px}
+@media (max-height:700px){html body #ab .w{padding-top:12px}html body #ab .w h2{margin-bottom:8px}html body #ab .w input{height:46px!important;margin-bottom:8px}html body #ab .w button{min-height:46px!important;margin-bottom:8px}html body #ab .w button[style*="border:none"]{min-height:40px!important;margin-bottom:0}}
+html #ab::after{content:"";position:fixed;inset:calc(var(--sph,100vh) - 60px) 0 auto;height:80vh;z-index:-1;transform:translateY(var(--up,0));background:linear-gradient(transparent,#3b3d42 60px)}
+/* لابتوب: الصورة كاملة بالنص بدل ما تنقص */
+@media (min-aspect-ratio:4/5){#ylSplash,html #ab::before{background-size:auto 100%,auto!important;background-position:50% 50%!important}}
+html body #ab .w p:not(:empty){background:rgba(6,14,28,.74);border-radius:16px;padding:12px 14px;margin:0 0 12px;line-height:1.75}html body #ab .w p small{opacity:1!important;font-size:14px}
+html body #ab .w>div.pn:not(.two):not(.m){height:54px;border-radius:14px;background:#e8f6ee;color:#087443!important;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;text-shadow:none!important}
