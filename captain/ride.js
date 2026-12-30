@@ -171,7 +171,7 @@ window.rideHome = async function (sb, driver) {
   };
   function setOnline(y) {
     online = y;
-    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); }
+    if (online) { window.ylAskNotify && ylAskNotify(); keepAwake(); window.capLocEnable && capLocEnable(); window.capBatteryWarn && capBatteryWarn(); }
     else if (lock) { lock.release(); lock = null; }
     localStorage.setItem('rr_cap_online', online ? '1' : '0');
     if (window.ylPushDuty) ylPushDuty(online);
@@ -815,8 +815,17 @@ window.rideHome = async function (sb, driver) {
     var p = q('rpanel'); p.innerHTML = '';
     var w = add(p, 'div', '', 'rgps'); w.setAttribute('role', 'alert');
     var ic = add(w, 'span'); ic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/><path d="M3 3l18 18"/></svg>';
-    add(w, 'b', st === 'off' ? 'موقعك مطفي' : 'التطبيق ممنوع من الموقع');
-    add(w, 'div', 'فعّله لتستلم الطلبات. الطلب بيروح لأقرب كابتن، وبدون موقعك ما منعرف وينك.', 'rmut');
+    var apx = st === 'denied' && window.capGpsWhy === 'approx';
+    add(w, 'b', st === 'off' ? 'موقعك مطفي' : apx ? 'موقعك تقريبي' : 'التطبيق ممنوع من الموقع');
+    add(w, 'div', apx ? 'اختار "الموقع الدقيق" لما يسألك الموبايل. بالتقريبي ما منقدر نحسب المسافة صح.' : 'فعّله لتستلم الطلبات. الطلب بيروح لأقرب كابتن، وبدون موقعك ما منعرف وينك.', 'rmut');
+    if (window.rrPerm && rrPerm.can) {
+      if (st === 'denied' && window.capGpsWhy === 'blocked') {
+        add(p, 'div', 'اكبس الزر، وبعدها: الأذونات ← الموقع ← السماح، وشغّل "الموقع الدقيق".', 'rmut').style.textAlign = 'center';
+        var sb2 = add(p, 'button', 'افتح إعدادات التطبيق', 'big'); sb2.type = 'button'; sb2.style.cssText = 'min-height:54px;padding:12px;margin-top:14px;font-weight:800';
+        sb2.onclick = function () { rrPerm.settings(function () { window.capGpsWhy = null; window.capGpsErr = 0; capGpsProbe(true); }); };
+      } else askBtn(p, 'فعّل الموقع', 1);
+      return;
+    }
     askBtn(p, 'فعّل الموقع', 1);
     if (!gpsHelp) return;
     var h = add(p, 'div', '', 'rcard'); add(h, 'b', 'كيف بفعّله؟');
@@ -895,7 +904,7 @@ window.rideHome = async function (sb, driver) {
           state(p, 'إنت غير متصل', 'ما بتوصلك طلبات لحد ما تتصل.', 1);
         };
       } else if (!data && capGpsOff()) {
-        data = 'gps:' + capGpsState() + gpsHelp; render = function () { gpsPanel(capGpsState()); };
+        data = 'gps:' + capGpsState() + gpsHelp + (window.capGpsWhy || ''); render = function () { gpsPanel(capGpsState()); };
       } else if (!data) {
         gpsHelp = false;
         var o = await withTimeout(sb.rpc('available_orders', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }), 15000);
@@ -1078,7 +1087,7 @@ window.rideHome = async function (sb, driver) {
   }
   function gotPos(p) {
     clkSee(p);
-    pos = p.coords; lastPos = p; lastAt = Date.now(); if (window.rrDiag) rrDiag.got(p); track(p); window.capGpsErr = 0; setGps('ok');
+    pos = p.coords; lastPos = p; lastAt = Date.now(); if (window.rrDiag) rrDiag.got(p); track(p); window.capGpsErr = 0; if (window.capGpsWhy !== 'approx' || window.capOnTrip) setGps('ok');
     posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
@@ -1130,7 +1139,10 @@ window.rideHome = async function (sb, driver) {
     if (!now && Date.now() - probeAt < 4500) return; probeAt = Date.now();
     var err = window.capGpsErr;
     if (plug) {
-      try { var c = await plug.checkPermissions(); if (granted(c) || (c && c.location === 'prompt' && err !== 1)) searching(); else setGps('denied'); } // prompt: السؤال لسا طالع قدامه
+      try { var c = await plug.checkPermissions();
+        // تقريبي بس: ما بياخد طلبات لحتى يختار الدقيق. برحلة شغّالة ما منوقفه
+        if (window.rrPerm && rrPerm.can) { if (c && c.location === 'granted') window.capGpsWhy = null; else if (c && c.coarseLocation === 'granted' && !window.capOnTrip) { if (window.capGpsWhy !== 'blocked') window.capGpsWhy = 'approx'; setGps('denied'); return; } }
+        if (granted(c) || (c && c.location === 'prompt' && err !== 1)) searching(); else setGps('denied'); } // prompt: السؤال لسا طالع قدامه
       catch (e) { if (/not enabled|disabled/i.test(e && e.message || '')) setGps('off'); else searching(); }
       return;
     }
@@ -1144,7 +1156,11 @@ window.rideHome = async function (sb, driver) {
   };
   // زر "فعّل الموقع": بيطلب الإذن من جديد وبيجرّب. بيرجّع الحالة بعد المحاولة
   window.capGpsAsk = async function () {
-    if (plug) try { await plug.requestPermissions(); } catch (e) {}
+    window.capGpsWhy = null;
+    if (window.rrPerm && rrPerm.can) { // نافذة أندرويد بضغطة وحدة، بلا إعدادات
+      var why = await rrPerm.loc();
+      if (why !== 'ok') { window.capGpsWhy = why; setGps(why === 'off' ? 'off' : 'denied'); return gps; }
+    } else if (plug) try { await plug.requestPermissions(); } catch (e) {}
     await new Promise(function (ok) {
       if (!navigator.geolocation) return ok();
       var t = setTimeout(ok, 6000);

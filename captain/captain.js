@@ -210,31 +210,45 @@ window.normJoPhone = function (v) {
     return path;
   }
 
-  function docsForm(u, note) {
+  // needOnly: أوراقه موجودة وناقصه السيلفي بس
+  function docsForm(u, note, needOnly) {
+    var selfie = null;
     view('وثّق حسابك',
       (note || '') +
+      (needOnly ? '<p style="text-align:center">ضايل خطوة وحدة: صورتك وإنت ماسك هويتك</p>' :
       '<p style="text-align:center">ارفع صور واضحة للأوراق التالية</p>' +
       '<label>صورة الهوية</label><input type="file" id="f1" accept="image/*">' +
       '<label>صورة الرخصة</label><input type="file" id="f2" accept="image/*">' +
-      '<label>صورة ترخيص السيارة</label><input type="file" id="f3" accept="image/*">' +
+      '<label>صورة ترخيص السيارة</label><input type="file" id="f3" accept="image/*">') +
+      '<label>صورتك مع هويتك (من الكاميرا بس)</label><button type="button" id="sf">📷 صوّر سيلفي مع الهوية</button><img id="sfp" alt="" hidden style="display:block;width:100%;border-radius:14px;margin:0 0 12px">' +
+      '<p style="text-align:center;font-size:13px;color:#5B606A">منستعملها بس لنتأكد إنك صاحب الأوراق. بتشوفها الإدارة بس.</p>' +
       '<p id="msg" style="text-align:center"></p>' +
       '<button class="p" id="send">إرسال للمراجعة</button>' +
       '<button id="lo">تسجيل الخروج</button>');
     $('lo').onclick = async function () { try{if(window.ylPushOff)await Promise.race([ylPushOff(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){} var so;try{so=await Promise.race([sb.auth.signOut(),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-captain-auth')}catch(e){} location.reload(); };
+    $('sf').onclick = function () {
+      var b = this; b.disabled = true;
+      (window.capSelfie ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'selfie.js?v=1.10'; s.onload = ok; s.onerror = no; document.body.appendChild(s); }))
+        .then(function () { return capSelfie(); }).then(function (x) {
+          b.disabled = false; if (!x) return;
+          selfie = x; var im = $('sfp'); if (im.src) URL.revokeObjectURL(im.src); im.src = URL.createObjectURL(x); im.hidden = false; b.textContent = '✅ تصوّرت. اكبس لإعادتها'; $('msg').textContent = '';
+        }, function () { b.disabled = false; $('msg').textContent = 'ما فتحت الكاميرا، تأكد من النت وجرّب كمان مرة'; });
+    };
     $('send').onclick = async function () {
-      if (!$('f1').files[0] || !$('f2').files[0] || !$('f3').files[0]) {
+      if (!needOnly && (!$('f1').files[0] || !$('f2').files[0] || !$('f3').files[0])) {
         $('msg').textContent = 'لازم ترفع الصور الثلاث';
         return;
       }
+      if (!selfie) { $('msg').textContent = 'ضايل صورتك مع هويتك'; return; }
       $('send').disabled = true;
       $('msg').textContent = 'جاري الرفع...';
       try {
-        var p1 = await uploadDoc(u.id, 'id', 'f1');
-        var p2 = await uploadDoc(u.id, 'license', 'f2');
-        var p3 = await uploadDoc(u.id, 'vehicle', 'f3');
-        var up = await sb.from('drivers').update({
-          id_url: p1, license_url: p2, vehicle_url: p3
-        }).eq('auth_id', u.id);
+        var patch = {}, sp = u.id + '/selfie_' + Date.now() + '.jpg';
+        if (!needOnly) { patch.id_url = await uploadDoc(u.id, 'id', 'f1'); patch.license_url = await uploadDoc(u.id, 'license', 'f2'); patch.vehicle_url = await uploadDoc(u.id, 'vehicle', 'f3'); }
+        var su = await sb.storage.from('captain-docs').upload(sp, selfie, { contentType: 'image/jpeg' });
+        if (su.error) throw su.error;
+        patch.selfie_url = sp;
+        var up = await sb.from('drivers').update(patch).eq('auth_id', u.id);
         if (up.error) throw up.error;
         home();
       } catch (e) {
@@ -283,7 +297,7 @@ window.normJoPhone = function (v) {
     if (!r.error) return !!(r.data && r.data.trip_id);
     try { return !!JSON.parse(localStorage.getItem('rr_cap_ride')); } catch (e) { return false; } // نت ضعيف: آخر رحلة محفوظة بالموبايل
   }
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=54.06'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=55.00'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {
@@ -330,6 +344,8 @@ window.normJoPhone = function (v) {
       docsForm(u, '');
     } else if (d.approval === 'rejected') {
       docsForm(u, '<p style="text-align:center;color:#B90718">تم رفض طلبك: ' + String(d.reject_reason || '').replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }) + '<br>ارفع الأوراق من جديد.</p>');
+    } else if ('selfie_url' in d && !d.selfie_url) {
+      docsForm(u, '', true);
     } else {
       startPending(d);
     }
