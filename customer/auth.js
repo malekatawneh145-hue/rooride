@@ -98,9 +98,8 @@ window.normJoPhone = function (v) {
           emailRedirectTo: location.origin + location.pathname
         }
       });
-      if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
+      if (r.error ? /already registered|already been registered|already exists/i.test(r.error.message) : r.data.user && r.data.user.identities && !r.data.user.identities.length) return msg('هالإيميل مسجّل قبل، جرّب تسجّل دخول أو "نسيت كلمة السر"');
       if (r.error) return msg(r.error.message);
-      // ما منكشف إذا الإيميل مسجّل قبل (نفس الشاشة دايماً)
       if (r.data.session) { box.style.display = 'none'; return; }
       sent(em);
     };
@@ -109,7 +108,7 @@ window.normJoPhone = function (v) {
 
   function sent(em) {
     view('اكتب الرمز ' + ylIco('mail',20),
-      '<p style="text-align:center;line-height:1.8">بعتنا رمز على<br><b>' + String(em).replace(/[<>&"]/g, '') + '</b><br><small>إذا ما وصل شوف مجلد Spam. وإذا عندك حساب بهالإيميل من قبل ما رح يوصلك رمز: ارجع وادخل أو استعمل "نسيت كلمة السر"</small></p>'
+      '<p style="text-align:center;line-height:1.8">بعتنا رمز على<br><b>' + String(em).replace(/[<>&"]/g, '') + '</b><br><small>إذا ما وصل شوف مجلد Spam.</small></p>'
       + inp('otp', 'الرمز', 'text')
       + '<button class="p" id="go">تأكيد</button>'
       + '<button id="resend">ابعتلي رمز جديد</button>'
@@ -146,11 +145,20 @@ window.normJoPhone = function (v) {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
+      // ما إله حساب: منحكيله بصراحة. إذا السيرفر ما جاوب (نت أو كثرة محاولات) منكمّل عادي
+      var ex = null; try { ex = (await sb.rpc('account_exists', { p_email: em })).data; } catch (e) {}
+      if (ex === false) return noAccount(em);
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha(this) : undefined) });
       go.disabled = false;
       if (r.error) return msg(r.error.message);
       resetOtp(em);
     };
+  }
+
+  function noAccount(em) {
+    view('إنت مش مسجّل عنا', '<p style="text-align:center">ما في حساب بهالإيميل<br><b id="nem"></b><br><small>ممكن تكون مسجّل بإيميل ثاني</small></p>'
+      + '<button class="p" id="nnew">إنشاء حساب جديد</button><button id="nfg">جرّب إيميل ثاني</button><button id="nback" style="border:none">رجوع لتسجيل الدخول</button>');
+    $('nem').textContent = em; $('nnew').onclick = function () { signup(); $('e').value = em; }; $('nfg').onclick = forgot; $('nback').onclick = login;
   }
 
   function resetOtp(em) {

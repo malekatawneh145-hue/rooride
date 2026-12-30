@@ -91,9 +91,8 @@ window.normJoPhone = function (v) {
         email: em, password: a,
         options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined), data: { role: 'driver', first_name: d.first_name, last_name: d.last_name, phone: d.phone, car_type: d.car_type, car_color: d.car_color, plate: d.plate }, emailRedirectTo: location.origin + location.pathname.replace(/\/$/, '/index.html') }
       });
-      if (r.error && /already registered|already been registered|already exists/i.test(r.error.message)) return sent(em);
+      if (r.error ? /already registered|already been registered|already exists/i.test(r.error.message) : r.data.user && r.data.user.identities && !r.data.user.identities.length) return msg('هالإيميل مسجّل قبل، جرّب تسجّل دخول أو "نسيت كلمة السر"');
       if (r.error) return msg(r.error.message);
-      // ما منكشف إذا الإيميل مسجّل قبل (نفس الشاشة دايماً)
       if (r.data.session) return;
       sent(em);
     };
@@ -129,11 +128,20 @@ window.normJoPhone = function (v) {
       var em = $('e').value.trim();
       if (!em) return msg('اكتب الإيميل');
       var go = $('go'); go.disabled = true; msg('جاري الإرسال...', true);
+      // ما إله حساب: منحكيله بصراحة. إذا السيرفر ما جاوب (نت أو كثرة محاولات) منكمّل عادي
+      var ex = null; try { ex = (await sb.rpc('account_exists', { p_email: em })).data; } catch (e) {}
+      if (ex === false) return noAccount(em);
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname, captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) });
       go.disabled = false;
       if (r.error) return msg(r.error.message);
       resetOtp(em);
     };
+  }
+
+  function noAccount(em) {
+    view('إنت مش مسجّل عنا', '<p style="text-align:center">ما في حساب بهالإيميل<br><b id="nem"></b><br><small>ممكن تكون مسجّل بإيميل ثاني</small></p>'
+      + '<button class="p" id="nnew">إنشاء حساب جديد</button><button id="nfg">جرّب إيميل ثاني</button><button id="nback" style="border:none">رجوع لتسجيل الدخول</button>', 1);
+    $('nem').textContent = em; $('nnew').onclick = function () { signup(); $('e').value = em; }; $('nfg').onclick = forgot; $('nback').onclick = login;
   }
 
   function resetOtp(em) {
@@ -272,7 +280,7 @@ window.normJoPhone = function (v) {
 
   function sent(em) {
     view('اكتب الرمز 📩',
-      '<p style="text-align:center">بعتنا رمز على<br><b id="otpem"></b><br><small style="opacity:.8">إذا ما وصل شوف مجلد Spam. وإذا عندك حساب بهالإيميل من قبل ما رح يوصلك رمز: ارجع وادخل أو استعمل "نسيت كلمة السر"</small></p>' +
+      '<p style="text-align:center">بعتنا رمز على<br><b id="otpem"></b><br><small style="opacity:.8">إذا ما وصل شوف مجلد Spam.</small></p>' +
       '<input id="otp" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="الرمز">' +
       '<div class="m" id="otpmsg"></div><button class="p" id="okc">تأكيد</button>' +
       '<button id="again">ابعتلي رمز جديد</button>' +
