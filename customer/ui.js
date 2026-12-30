@@ -471,7 +471,7 @@
   window.loadHoods=function(){
     if(!hoodsP)hoodsP=Promise.all([
       fetch('hoods.json?v=3.40').then(function(r){return r.json()}),
-      fetch('irbid_poi.json?v=4.00').then(function(r){return r.json()}).catch(function(){return[]})
+      fetch('irbid_poi.json?v=4.10').then(function(r){return r.json()}).catch(function(){return[]})
     ]).then(function(a){
       // نفس الاسم لأماكن مختلفة (فروع) بيضلوا، والبحث بيشيل القريبين من بعض
       var had={};HOODS.forEach(function(x){had[x.n+'|'+x.c]=1});
@@ -608,7 +608,7 @@
       var ws=h.n.split(/\s+/).some(function(w,n,a){var r=a.slice(n).join(' ');return nz(r).indexOf(k)===0||(n&&w[0]==='و'&&nz(r.slice(1)).indexOf(k)===0)});
       if(!own&&(k.length<2||!ws))return;
       if(seen.some(function(x){return x.t===t&&Math.abs(x.h.lat-h.lat)+Math.abs(x.h.lon-h.lon)<0.03}))return;
-      var x={h:h,t:t,ws:ws,full:t===k,s:(t===k?0:i===0?1:3)+(h.p?1:0),d:here?hkm(here[0],here[1],h.lat,h.lon):0,display_name:h.n+'، '+(h.p?ptl[h.p]||h.c:h.c||'الأردن'),lat:h.lat,lon:h.lon};
+      var x={h:h,t:t,ws:ws,full:t===k,s:(t===k?0:i===0?1:3)+(h.p?1:0)+(h.q?5:0),d:here?hkm(here[0],here[1],h.lat,h.lon):0,display_name:h.n+'، '+(h.p?ptl[h.p]||h.c:h.c||'الأردن'),lat:h.lat,lon:h.lon};
       seen.push(x);(own?inside:outside).push(x);
     });
     // الحروف بنص الكلمة ("مزة" جوّا "حمزة") بس إذا ما في شي أوضح
