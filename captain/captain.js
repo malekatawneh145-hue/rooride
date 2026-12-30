@@ -44,16 +44,7 @@ window.normJoPhone = function (v) {
   }
   function view(title, html, photo) {
     backTo(photo === 1 && !recovering ? login : null);
-    app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '"><h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
-    if (photo) lift();
-  }
-  // الكرت طويل (تسجيل) أو الشاشة قصيرة: الصورة بتطلع لفوق ليضل الشعار اللي فيها مبيّن. مكانه بالصورة: من 19% لـ 39%
-  function lift() {
-    var w = app.querySelector('.w'), b = app.querySelector('.phb'), H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sph')) || innerHeight, W = innerWidth;
-    var h = W > H * .8 ? H : Math.max(H, W * 1672 / 941), off = (H - h) / 2, top = off + h * .19, bot = off + h * .392;
-    var room = H - w.offsetHeight, up = bot + 14 - room;
-    if (up > top - 28) up = bot - top + 42 <= room + 20 ? top - 28 : bot + 12; // ما في مكان إله كامل: بنخفيه كله بدل ما ينقص نصه
-    b.style.transform = 'translateY(' + -Math.max(0, Math.round(up)) + 'px)';
+    app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '">' + (photo ? '<div class="lgw" aria-hidden="true"></div>' : '') + '<h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
   }
 
   function login() {
@@ -165,15 +156,15 @@ window.normJoPhone = function (v) {
     $('rback').onclick = login;
     $('ragain').onclick = async function () {
       var r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
-      $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
+      $('rmsg').style.color = r.error ? '' : '#080'; $('rmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
     };
     $('rok').onclick = async function () {
       var code = $('rotp').value.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/\D/g, '');
-      if (!code) { $('rmsg').textContent = 'اكتب الرمز'; return; }
+      if (!code) { $('rmsg').style.color = ''; $('rmsg').textContent = 'اكتب الرمز'; return; }
       $('rok').disabled = true;
       var b = $('rok'), r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'recovery' }); } catch (e) { r = { error: e }; }
       b.disabled = false; // الشاشة ممكن تكون تبدّلت لـ"كلمة السر الجديدة"
-      if (r.error) { if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
+      if (r.error) { if ($('rmsg')) $('rmsg').style.color = ''; if ($('rmsg')) $('rmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; return; }
       newpass();
     };
   }
@@ -299,17 +290,17 @@ window.normJoPhone = function (v) {
     $('back').onclick = function () { login(); };
     $('again').onclick = async function () {
       var r = await sb.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } });
-      $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
+      $('otpmsg').style.color = r.error ? '' : '#080'; $('otpmsg').textContent = r.error ? ar(r.error.message) : 'بعتنا رمز جديد';
     };
     $('okc').onclick = async function () {
       var code = $('otp').value
         .replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); })
         .replace(/\D/g, '');
-      if (!code) { $('otpmsg').textContent = 'اكتب الرمز'; return; }
+      if (!code) { $('otpmsg').style.color = ''; $('otpmsg').textContent = 'اكتب الرمز'; return; }
       var b = this; b.disabled = true;
       var r; try { r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' }); } catch (e) { r = { error: e }; }
       b.disabled = false;
-      if (r.error) { if ($('otpmsg')) $('otpmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; }
+      if (r.error) { if ($('otpmsg')) $('otpmsg').style.color = ''; if ($('otpmsg')) $('otpmsg').textContent = /fetch|network|timeout|load failed/i.test((r.error.name || '') + ' ' + (r.error.message || '')) || !navigator.onLine ? 'ما في نت، جرّب كمان مرة' : 'الرمز غلط أو انتهت مدته'; }
       else home();
     };
   }
