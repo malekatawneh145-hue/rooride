@@ -33,7 +33,16 @@ window.normJoPhone = function (v) {
     [/signups not allowed|signup.*disabled/i, 'التسجيل موقّف هلأ، جرّب بعدين']];
   function ar(t) { t = String(t || ''); if (/[\u0600-\u06FF]/.test(t)) return t; for (var i = 0; i < AR.length; i++) if (AR[i][0].test(t)) return AR[i][1]; return t ? 'صار خطأ، جرّب كمان مرة' : t; }
   function msg(t, ok) { var m = $('m'); m.textContent = ok ? t : ar(t); m.style.color = ok ? '#080' : '#d00'; }
+  // زر الرجوع بالموبايل: من أي شاشة دخول بيرجّع لتسجيل الدخول بدل ما يطلّع من التطبيق
+  var bk = false;
+  function backTo(fn) {
+    if (!window.Back) return;
+    if (!fn) { if (bk) { bk = false; Back.pop('auth'); } return; }
+    var f = function () { bk = false; fn(); };
+    if (bk) Back.swap('auth', 'auth', f); else { bk = true; Back.push('auth', f); }
+  }
   function view(title, html) {
+    backTo(title === 'RooRide' || recovering ? null : login);
     box.innerHTML = '<div class="w"><h2' + (title === 'RooRide' ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>';
     lift();
   }
@@ -219,7 +228,7 @@ window.normJoPhone = function (v) {
       ['rr_saved','rr_saved_names','rr_recent','rr_pn','rr_ride'].forEach(function(k){try{localStorage.removeItem(k)}catch(e){}});
       box.style.display = ''; login(); return;
     }
-    if (session && !recovering) box.style.display = 'none';
+    if (session && !recovering) { box.style.display = 'none'; backTo(null); }
   });
 
   sb.auth.getSession().then(function (r) {

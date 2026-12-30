@@ -61,7 +61,10 @@
     body = h('div', { className: 'body' });
     app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: out }, 'خروج')), nav, body); go(tab);
   }
-  function go(t) { tab = t; app.querySelectorAll('nav button').forEach(function (b) { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); ({ charge: find, code: codes, log: log })[t](); }
+  // زر الرجوع بالموبايل: من أي قسم لـ"شحن" أول، بدل ما يسكّر التطبيق
+  var hist = false;
+  window.addEventListener('popstate', function () { if (!hist) return; hist = false; if (tab !== 'charge' && app.querySelector('nav')) go('charge', true); });
+  function go(t, back) { if (!back) { if (t !== 'charge' && !hist) { hist = true; history.pushState({ rr: 1 }, ''); } else if (t === 'charge' && hist) { hist = false; history.back(); } } tab = t; app.querySelectorAll('nav button').forEach(function (b) { if (b.dataset.t === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); ({ charge: find, code: codes, log: log })[t](); }
   function show() { body.replaceChildren.apply(body, [].slice.call(arguments).flat().filter(Boolean)); scrollTo(0, 0); }
 
   // عملية انبعتت وما وصل ردها: نفس الرقم بينعاد، فما بتنشحن مرتين
