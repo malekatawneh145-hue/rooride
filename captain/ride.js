@@ -745,7 +745,7 @@ window.rideHome = async function (sb, driver) {
     clearRoute();
     if (list.length) add(p, 'b', 'طلبات قريبة منك (' + list.length + ')', 'rh');
     else if (srvOn === false) state(p, 'ما في اتصال', 'النت ضعيف أو مقطوع. ما رح توصلك طلبات لحد ما يرجع.', 1);
-    else if (me && capGpsState() === 'ok') state(p, 'إنت متصل', 'بانتظار طلبات قريبة، ورح يرن أول ما يجيك طلب.');
+    else if (me) state(p, 'إنت متصل', 'بانتظار طلبات قريبة، ورح يرن أول ما يجيك طلب.');
     else if (capGpsState() === 'weak') {
       state(p, 'إشارة الموقع ضعيفة', 'موقعك شغّال بس ما عم يلقط. اطلع لمكان مكشوف أو قرّب من الشباك.', 1);
       askBtn(p, 'جرّب كمان مرة', 0);
@@ -1087,7 +1087,7 @@ window.rideHome = async function (sb, driver) {
   }
   function gotPos(p) {
     clkSee(p);
-    pos = p.coords; lastPos = p; lastAt = Date.now(); if (window.rrDiag) rrDiag.got(p); track(p); window.capGpsErr = 0; if ((window.capGpsWhy !== 'approx' && window.capGpsWhy !== 'blocked') || window.capOnTrip) setGps('ok'); // تقريبي ورافض الدقيق: مش جاهز للطلبات
+    pos = p.coords; lastPos = p; lastAt = Date.now(); if (window.rrDiag) rrDiag.got(p); track(p); window.capGpsErr = 0; if (window.capGpsWhy !== 'approx' || window.capOnTrip) setGps('ok');
     posListeners.forEach(function (f) { try { f(p); } catch (e) {} });
   }
   window.capNow = function () { return new Date(Date.now() - clk).toISOString(); }; // الوقت الصح حتى لو ساعة الموبايل غلط
@@ -1156,10 +1156,10 @@ window.rideHome = async function (sb, driver) {
   };
   // زر "فعّل الموقع": بيطلب الإذن من جديد وبيجرّب. بيرجّع الحالة بعد المحاولة
   window.capGpsAsk = async function () {
+    window.capGpsWhy = null;
     if (window.rrPerm && rrPerm.can) { // نافذة أندرويد بضغطة وحدة، بلا إعدادات
       var why = await rrPerm.loc();
       if (why !== 'ok') { window.capGpsWhy = why; setGps(why === 'off' ? 'off' : 'denied'); return gps; }
-      window.capGpsWhy = null; if (capGpsOff()) setGps('wait'); // اشتغل: منكتب "عم ندوّر" مش "مطفي" لحد ما يوصل أول موقع
     } else if (plug) try { await plug.requestPermissions(); } catch (e) {}
     await new Promise(function (ok) {
       if (!navigator.geolocation) return ok();

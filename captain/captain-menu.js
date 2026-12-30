@@ -265,8 +265,7 @@
         var exp = function (x) { return x ? ' · بتنتهي ' + new Date(x).toLocaleDateString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn')) : ''; };
         var ap = { approved: 'مقبولة', pending: 'قيد المراجعة', rejected: 'مرفوضة، ارفعها من جديد', suspended: 'الحساب موقوف' }[d.approval] || '';
         var list = [['id_url', 'id', 'صورة الهوية', ''], ['license_url', 'license', 'صورة الرخصة', exp(d.license_expires)], ['vehicle_url', 'vehicle', 'رخصة السيارة', exp(d.papers_expires)]];
-        // المقبول من قبل السيلفي ما بينطلب منه: لو رفعها بيرجع للمراجعة وبتوقف طلباته
-        if ('selfie_url' in d && (d.selfie_url || d.edit_open || d.approval !== 'approved')) list.push(['selfie_url', 'selfie', 'صورتك مع هويتك', '']);
+        if ('selfie_url' in d) list.push(['selfie_url', 'selfie', 'صورتك مع هويتك', '']);
         // مقفولة بعد التقديم (السيرفر كمان بيرفض). بتنفتح بإذن الإدارة، أو إذا انرفضت أو قربت تنتهي
         var soon = function (x) { return !!x && new Date(x) - Date.now() < 30 * 864e5; };
         var can = function (k) { return !('edit_open' in d) || d.edit_open || !d[k] || d.approval === 'rejected' || (k === 'license_url' && soon(d.license_expires)) || (k === 'vehicle_url' && soon(d.papers_expires)); };
