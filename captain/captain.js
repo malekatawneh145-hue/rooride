@@ -44,7 +44,16 @@ window.normJoPhone = function (v) {
   }
   function view(title, html, photo) {
     backTo(photo === 1 && !recovering ? login : null);
-    app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '">' + (photo ? '<div class="lgw" aria-hidden="true"></div>' : '') + '<h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
+    app.innerHTML = (photo ? '<i class="phb" aria-hidden="true"></i><div class="phw">' : '') + '<div class="w' + (photo ? ' ph' : '') + '"><h2' + (photo === 2 ? ' class="hid"' : '') + '>' + title + '</h2>' + html + '<div class="m" id="m"></div></div>' + (photo ? '</div>' : '');
+    if (photo) lift();
+  }
+  // الكرت طويل (تسجيل) أو الشاشة قصيرة: الصورة بتطلع لفوق ليضل الشعار اللي فيها مبيّن. مكانه بالصورة: من 19% لـ 39%
+  function lift() {
+    var w = app.querySelector('.w'), b = app.querySelector('.phb'), H = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sph')) || innerHeight, W = innerWidth;
+    var h = W > H * .8 ? H : Math.max(H, W * 1672 / 941), off = (H - h) / 2, top = off + h * .19, bot = off + h * .392;
+    var room = H - w.offsetHeight, up = bot + 14 - room;
+    if (up > top - 28) up = bot - top + 42 <= room + 20 ? top - 28 : bot + 12; // ما في مكان إله كامل: بنخفيه كله بدل ما ينقص نصه
+    b.style.transform = 'translateY(' + -Math.max(0, Math.round(up)) + 'px)';
   }
 
   function login() {
