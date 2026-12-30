@@ -945,7 +945,7 @@ async function driverCard(d, st, pct, parent) {
       if (value === 'rejected') { var why = await ylPrompt('شو سبب الرفض؟ (بيوصل للكابتن)', 'الأوراق مش واضحة'); if (why == null) return; patch.reject_reason = why.trim().slice(0, 200); }
       if (value === 'suspended') { var whyS = await ylPrompt('شو سبب الإيقاف؟ (بيوصل للكابتن، وفيك تتركه فاضي)', ''); if (whyS == null) return; patch.reject_reason = whyS.trim().slice(0, 200) || null; }
       var u = await sb.from('drivers').update(patch).eq('id', d.id).select();
-      if (u.error || !u.data.length) return alert(u.error ? (/owner_only/.test(u.error.message) ? 'قبول وإيقاف الكباتن بس لصاحب التطبيق' : u.error.message) : 'ما تعدّل إشي، افحص الصلاحيات');
+      if (u.error || !u.data.length) return alert(u.error ? (/owner_only/.test(u.error.message) ? 'قبول وإيقاف الكباتن بس لصاحب التطبيق' : /plate_taken/.test(u.error.message) ? 'ما انقبل: رقم اللوحة ' + (d.plate || '') + ' مسجّل لكابتن ثاني. تأكد مين صاحبه، أو افتحله التعديل ليصلّحه.' : u.error.message) : 'ما تعدّل إشي، افحص الصلاحيات');
       show();
     };
   }
