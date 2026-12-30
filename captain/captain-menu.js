@@ -260,34 +260,16 @@
       docs: async function () {
         // نفس مكان أوراق التسجيل (drivers + مخزن captain-docs) لحتى الإدارة تشوفها وتراجعها
         openPanel('المستندات', '<div class="mut">جاري التحميل...</div>');
-        var r = await sb().from('drivers').select('*').eq('auth_id', uid).maybeSingle();
+        var r = await sb().from('drivers').select('id_url,license_url,vehicle_url,approval,license_expires,papers_expires').eq('auth_id', uid).maybeSingle();
         var d = r.data || {};
         var exp = function (x) { return x ? ' · بتنتهي ' + new Date(x).toLocaleDateString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn')) : ''; };
         var ap = { approved: 'مقبولة', pending: 'قيد المراجعة', rejected: 'مرفوضة، ارفعها من جديد', suspended: 'الحساب موقوف' }[d.approval] || '';
         var list = [['id_url', 'id', 'صورة الهوية', ''], ['license_url', 'license', 'صورة الرخصة', exp(d.license_expires)], ['vehicle_url', 'vehicle', 'صورة ترخيص السيارة', exp(d.papers_expires)]];
-        if ('selfie_url' in d) list.push(['selfie_url', 'selfie', 'صورتك مع هويتك', '']);
-        // مقفولة بعد التقديم (السيرفر كمان بيرفض). بتنفتح بإذن الإدارة، أو إذا انرفضت أو قربت تنتهي
-        var soon = function (x) { return !!x && new Date(x) - Date.now() < 30 * 864e5; };
-        var can = function (k) { return !('edit_open' in d) || d.edit_open || !d[k] || d.approval === 'rejected' || (k === 'license_url' && soon(d.license_expires)) || (k === 'vehicle_url' && soon(d.papers_expires)); };
-        var any = list.some(function (x) { return can(x[0]); });
-        pb.innerHTML = (!any ? '<div class="mut" style="margin-bottom:10px">أوراقك محفوظة عنا وما بتتعدّل. إذا لازم تغيّر شي، احكي مع الدعم.</div>' : d.approval === 'approved' ? '<div class="mut" style="margin-bottom:10px">إذا رفعت ورقة جديدة، حسابك بيرجع للمراجعة وما بتوصلك طلبات لحتى توافق الإدارة.</div>' : '') +
+        pb.innerHTML = (d.approval === 'approved' ? '<div class="mut" style="margin-bottom:10px">إذا رفعت ورقة جديدة، حسابك بيرجع للمراجعة وما بتوصلك طلبات لحتى توافق الإدارة.</div>' : '') +
           list.map(function (x) {
             return '<div class="card"><b>' + x[2] + '</b><div class="mut" style="margin:6px 0">' + (d[x[0]] ? ap + x[3] : 'لسا ما انرفعت') + '</div>' +
-              (!can(x[0]) ? '' : x[1] === 'selfie' ? '<button type="button" class="act dk" id="cmSf">📷 صوّر سيلفي مع الهوية</button>' : '<input type="file" accept="image/*" data-k="' + x[0] + '" data-t="' + x[1] + '">') + '</div>';
+              '<input type="file" accept="image/*" data-k="' + x[0] + '" data-t="' + x[1] + '"></div>';
           }).join('');
-        if ($('#cmSf')) $('#cmSf').onclick = async function () {
-          var b = this; b.disabled = true;
-          try {
-            if (d.approval === 'approved' && !(await ylAsk('حسابك رح يرجع للمراجعة لحتى توافق الإدارة على الورقة الجديدة. متأكد؟'))) return;
-            if (!window.capSelfie) await new Promise(function (ok, no) { var c = document.createElement('script'); c.src = 'selfie.js?v=1.10'; c.onload = ok; c.onerror = no; document.body.appendChild(c); });
-            var im = await capSelfie(); if (!im) return;
-            say('جاري الرفع...');
-            var sp = uid + '/selfie_' + Date.now() + '.jpg', su = await sb().storage.from('captain-docs').upload(sp, im, { contentType: 'image/jpeg' }); if (su.error) throw su.error;
-            var sx = await sb().from('drivers').update({ selfie_url: sp }).eq('auth_id', uid); if (sx.error) throw sx.error;
-            say('تم رفع المستند، رح تراجعه الإدارة'); pages.docs();
-          } catch (e) { say('ما انرفعت، جرّب كمان مرة'); if (window.logErr) logErr('selfie upload: ' + (e && e.message || e)); }
-          finally { b.disabled = false; }
-        };
         pb.querySelectorAll('input[type=file]').forEach(function (inp) {
           inp.onchange = async function () {
             if (!inp.files[0]) return;
@@ -484,25 +466,36 @@
       settings: async function () {
         openPanel('الإعدادات والسيارة', '<div class="mut">جاري التحميل...</div>');
         var r = await sb().rpc('my_car'); var c = r.data || {};
-        var has = function (x) { return !!x && x !== '-'; }, lock = 'edit_open' in c && !c.edit_open && has(c.type) && has(c.plate), full = lock && has(c.color);
+        var home = c.home_until && new Date(c.home_until) > new Date();
         pb.innerHTML =
+          '<div class="card"><b>رايح عالبيت</b><div class="mut" style="margin:6px 0">بتوصلك بس الطلبات اللي وجهتها بتقرّبك من بيتك (لمدة ساعتين).</div>' +
+          (home ? '<div style="margin:6px 0;color:var(--accent);font-weight:700">شغّال لحد ' + new Date(c.home_until).toLocaleTimeString((window.ylLang === 'en' ? 'en-GB' : 'ar-JO-u-nu-latn'), { hour: '2-digit', minute: '2-digit' }) + '</div><button class="act dk" id="cmHomeOff">وقّف "رايح عالبيت"</button>'
+            : '<button class="act gold" id="cmHomeOn">' + (c.home_lat != null ? 'شغّل (لبيتي المحفوظ)' : 'شغّل (موقعي هلأ هو البيت)') + '</button>' +
+              (c.home_lat != null ? '<button class="act dk" id="cmHomeSet" style="margin-top:8px">موقعي هلأ هو البيت</button>' : '')) + '</div>' +
           '<div class="card"><b>سيارتي</b>' +
-          (lock ? '<div class="mut" style="margin:6px 0">معلومات السيارة ما بتتعدّل. إذا غيّرت سيارتك، احكي مع الدعم.' + (full ? '' : '<br>ضايل اللون: اكتبه مرة وحدة.') + '</div>' : '') +
-          '<label>نوع السيارة</label><input type="text" id="cmCt" maxlength="40"' + (lock ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.type && c.type !== '-' ? c.type : '') + '">' +
-          '<label>رقم اللوحة</label><input type="text" id="cmCp" maxlength="20"' + (lock ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.plate && c.plate !== '-' ? c.plate : '') + '">' +
-          '<label>اللون</label><input type="text" id="cmCc" maxlength="30"' + (full ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.color && c.color !== '-' ? c.color : '') + '">' +
-          (full ? '' : '<button class="act gold" id="cmCar">' + (lock ? 'حفظ اللون' : 'حفظ السيارة') + '</button>') + '</div>' +
+          '<label>نوع السيارة</label><input type="text" id="cmCt" maxlength="40" value="' + esc(c.type && c.type !== '-' ? c.type : '') + '">' +
+          '<label>اللون</label><input type="text" id="cmCc" maxlength="30" value="' + esc(c.color && c.color !== '-' ? c.color : '') + '">' +
+          '<label>رقم اللوحة</label><input type="text" id="cmCp" maxlength="20" value="' + esc(c.plate && c.plate !== '-' ? c.plate : '') + '">' +
+          '<button class="act gold" id="cmCar">حفظ السيارة</button></div>' +
           '<div class="card"><b>اللغة</b><div style="display:flex;gap:8px;margin-top:8px">' +
             ['ar', 'en'].map(function (l) { return '<button class="act dk' + ((window.ylLang || 'ar') === l ? ' on' : '') + '" data-nolang="1" data-lang="' + l + '" style="margin:0">' + (l === 'ar' ? 'عربي' : 'English') + '</button>'; }).join('') + '</div></div>' +
           '<button id="cmDel" style="display:block;margin:22px auto;border:0;background:none;color:var(--bad);min-height:44px;font:700 14px Cairo,sans-serif;text-decoration:underline">حذف حسابي</button>';
         Array.prototype.forEach.call(pb.querySelectorAll('[data-lang]'), function (b) { b.onclick = function () { var l = b.getAttribute('data-lang'); if (l !== (window.ylLang || 'ar') && window.setLang) setLang(l); }; });
-        if ($('#cmCar')) $('#cmCar').onclick = async function () {
-          if (lock && !$('#cmCc').value.trim()) return say('اكتب لون السيارة');
-          if (lock && !(await ylAsk('اللون ما بيتعدّل بعد ما تحفظه. متأكد؟'))) return;
-          if (!lock && cap.is_approved && (($('#cmCt').value.trim() !== (c.type || '')) || ($('#cmCp').value.trim() !== (c.plate || ''))) &&
+        function here() { return new Promise(function (ok) { navigator.geolocation ? navigator.geolocation.getCurrentPosition(function (p) { ok([p.coords.latitude, p.coords.longitude]); }, function () { ok(null); }, { timeout: 10000 }) : ok(null); }); }
+        async function goHome(useSaved) {
+          var ll = useSaved && c.home_lat != null ? [c.home_lat, c.home_lng] : await here();
+          if (!ll) return say('فعّل الموقع أول');
+          var x = await sb().rpc('set_going_home', { p_on: true, p_lat: ll[0], p_lng: ll[1] });
+          say(x.error ? 'ما زبط، جرّب كمان مرة' : 'شغّال: رايح عالبيت'); pages.settings();
+        }
+        if ($('#cmHomeOn')) $('#cmHomeOn').onclick = function () { goHome(true); };
+        if ($('#cmHomeSet')) $('#cmHomeSet').onclick = function () { goHome(false); };
+        if ($('#cmHomeOff')) $('#cmHomeOff').onclick = async function () { await sb().rpc('set_going_home', { p_on: false }); say('رجعت تستلم كل الطلبات'); pages.settings(); };
+        $('#cmCar').onclick = async function () {
+          if (cap.is_approved && (($('#cmCt').value.trim() !== (c.type || '')) || ($('#cmCp').value.trim() !== (c.plate || ''))) &&
               !(await ylAsk('إذا غيّرت نوع السيارة أو النمرة، حسابك بيرجع للمراجعة وما بتوصلك طلبات لحتى توافق الإدارة. متأكد؟'))) return;
           var x = await sb().rpc('update_my_car', { p_type: $('#cmCt').value, p_color: $('#cmCc').value, p_plate: $('#cmCp').value });
-          say(x.error ? (/missing/.test(x.error.message) ? 'اكتب نوع السيارة ورقم اللوحة' : /car_locked/.test(x.error.message) ? 'السيارة ما بتتعدّل. احكي مع الدعم' : 'ما انحفظ، جرّب كمان مرة') : 'انحفظت معلومات السيارة'); if (!x.error && lock) pages.settings();
+          say(x.error ? (/missing/.test(x.error.message) ? 'اكتب نوع السيارة ورقم اللوحة' : 'ما انحفظ، جرّب كمان مرة') : 'انحفظت معلومات السيارة');
         };
         $('#cmDel').onclick = async function () {
           if (!(await ylAsk('أكيد بدك تحذف حسابك؟ حسابك بيتوقف هلأ ومنمسح معلوماتك خلال 30 يوم.'))) return;
