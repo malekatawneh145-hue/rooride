@@ -7,7 +7,7 @@ window.rrCash = function (sb, box, tab) {
     [].slice.call(arguments, 2).flat().forEach(function (c) { if (c != null && c !== false) e.append(c); }); return e;
   }
   function toast(t) { ylToast(t); }
-  var E = { day_limit: 'وصلت الحد اليومي تبعك. احكي مع المدير.', no_deduct: 'الخصم للمدير بس.', min_topup: 'المبلغ أقل من الحد الأدنى للشحن', owner_only: 'حسابك ما إله صلاحية شحن. احكي مع المدير.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
+  var E = { min_topup: 'المبلغ أقل من الحد الأدنى للشحن', owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
   function isNet(e) { return /fetch|network|timeout|load failed|abort/i.test((e && e.message) || '') || !navigator.onLine; }
   function err(e) { var m = (e && e.message) || ''; for (var k in E) if (m.indexOf(k) > -1) return E[k]; return isNet(e) ? 'ما في اتصال. تأكد من النت.' : 'صار خطأ. جرّب مرة ثانية.'; }
   async function rpc(n, a) {
@@ -38,7 +38,7 @@ window.rrCash = function (sb, box, tab) {
     var q = pend(); if (!q || q.op === op) return false;
     show(pendCard(), h('p', { className: 'mut', style: 'text-align:center' }, 'لازم نتأكد منها قبل أي شحن أو كود جديد.')); return true;
   }
-  var KNOWN = ['day_limit', 'no_deduct', 'min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
+  var KNOWN = ['min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
   async function send(p, b, e) {
     if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
@@ -110,13 +110,12 @@ window.rrCash = function (sb, box, tab) {
     day = day || today; var box = h('div', { style: 'display:grid;gap:12px' }, h('p', { className: 'mut' }, 'لحظة...'));
     show(h('div', { className: 'day' }, h('input', { className: 'in', type: 'date', value: day, max: today, 'aria-label': 'اليوم', onchange: function (e) { log(e.target.value || today); } }), day !== today && h('button', { type: 'button', className: 'lnk', onclick: function () { log(); } }, 'اليوم')), box);
     rpc('topup_log', { p_day: day }).then(function (r) {
-      box.replaceChildren.apply(box, [h('div', { className: 'card done', style: 'padding:18px' }, h('div', { className: 'mut' }, day === today ? 'مجموع اليوم' : 'المجموع'), h('div', { className: 'big' }, rrMoney(rr2(+r.charged + +r.coded - +r.deducted))), h('div', { className: 'mut' }, 'دينار')),
+      box.replaceChildren(h('div', { className: 'card done', style: 'padding:18px' }, h('div', { className: 'mut' }, day === today ? 'مجموع اليوم' : 'المجموع'), h('div', { className: 'big' }, rrMoney(rr2(+r.charged + +r.coded - +r.deducted))), h('div', { className: 'mut' }, 'دينار')),
         h('div', { className: 'sum' }, [['شحن مباشر', r.charged], ['أكواد كليك', r.coded], ['خصم', r.deducted]].map(function (x) { return h('div', { className: 'card' }, h('b', {}, rrMoney(x[1])), h('span', { className: 'mut' }, x[0])); })),
-        r.people && r.people.length && h('div', { className: 'card', style: 'padding-block:4px' }, r.people.map(function (x) { return h('div', { className: 'it' }, h('span', {}, h('b', {}, x.name), h('span', { className: 'mut' }, 'عدد العمليات: ' + x.n)), bal(+x.total)); })),
         r.items.length ? h('div', { className: 'card', style: 'padding-block:4px' }, r.items.map(function (i) {
-          return h('div', { className: 'it' }, h('span', {}, h('b', {}, i.name || (i.kind === 'code' ? 'كود ' : 'كابتن')), i.code && h('span', { className: 'mut' }, h('bdi', { dir: 'ltr' }, i.code), ' '), h('span', { className: 'mut' }, K[i.kind] + ' · ' + new Date(i.at).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) + (i.by_name ? ' · عملها ' + i.by_name : '') + (i.kind !== 'topup' && i.note ? ' · ' + i.note : '')),
+          return h('div', { className: 'it' }, h('span', {}, h('b', {}, i.name || (i.kind === 'code' ? 'كود ' : 'كابتن')), i.code && h('span', { className: 'mut' }, h('bdi', { dir: 'ltr' }, i.code), ' '), h('span', { className: 'mut' }, K[i.kind] + ' · ' + new Date(i.at).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) + (i.kind !== 'topup' && i.note ? ' · ' + i.note : '')),
             i.state && h('div', {}, h('span', { className: 'tag ' + i.state }, S[i.state]), i.state === 'open' && h('button', { type: 'button', className: 'lnk', onclick: function (ev) { var b = ev.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ اضغط كمان مرة'; return; } b.disabled = true; rpc('topup_code_cancel', { p_code: i.code }).then(function () { toast('انلغى الكود'); log(day); }, function (x) { toast(err(x)); log(day); }); } }, 'إلغاء الكود'))), bal(+i.amount));
-        })) : h('p', { className: 'mut', style: 'text-align:center;padding:20px 0' }, 'ما في عمليات بهاليوم')].filter(Boolean));
+        })) : h('p', { className: 'mut', style: 'text-align:center;padding:20px 0' }, 'ما في عمليات بهاليوم'));
     }, function (x) { box.replaceChildren(h('p', { className: 'err' }, err(x)), h('button', { type: 'button', className: 'sec', onclick: function () { log(day); } }, 'جرّب كمان مرة')); });
   }
   nav = h('nav', { 'aria-label': 'الشحن' });
