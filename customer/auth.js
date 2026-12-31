@@ -248,18 +248,7 @@ window.normJoPhone = function (v) {
 
   var recovering = !!window.rrRecovery;
 
-  // رقم عشوائي للتطبيق على هالموبايل، ما إله علاقة برقم الجهاز. منه بتعرف الإدارة إذا زبون موقوف رجع بحساب جديد
-  var devFor = null;
-  function noteDev(u) {
-    if (!u || devFor === u) return; devFor = u;
-    try {
-      var d = localStorage.getItem('rr_dev');
-      if (!/^[0-9a-f-]{36}$/.test(d || '')) { if (!window.crypto || !crypto.getRandomValues) return; d = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); localStorage.setItem('rr_dev', d); }
-      setTimeout(function () { sb.rpc('note_device', { p_dev: d }).then(function (r) { if (r.error) devFor = null; }, function () { devFor = null; }); }, 3000);
-    } catch (e) {}
-  }
   sb.auth.onAuthStateChange(function (ev, session) {
-    if (session) noteDev(session.user.id);
     if (ev === 'PASSWORD_RECOVERY') { recovering = true; newpass(); return; }
     if (ev === 'SIGNED_OUT' && !recovering) {
       recovering = false; window.activeRide = false; document.body.classList.remove('ride-on');
