@@ -1,4 +1,7 @@
 User-agent: *
 Disallow: /
+Allow: /irbid/
 Allow: /privacy/
 Allow: /delete-account/
+Allow: /sitemap.xml
+Sitemap: https://rooridejo.com/sitemap.xml
