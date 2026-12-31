@@ -4,204 +4,39 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رو رايد RooRide | توصيل ومشاوير في إربد، قريباً</title>
 <meta name="description" content="رو رايد RooRide، تطبيق توصيل ومشاوير أردني، والبداية من إربد. تابع صفحاتنا لتعرف موعد الإطلاق.">
-<link rel="canonical" href="https://rooridejo.com/irbid/"><meta name="theme-color" content="#f6f7fb"><link rel="icon" href="icon-192.png">
+<link rel="canonical" href="https://rooridejo.com/irbid/"><meta name="theme-color" content="#050505"><link rel="icon" href="icon-192.png">
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_JO"><meta property="og:site_name" content="RooRide"><meta property="og:url" content="https://rooridejo.com/irbid/"><meta property="og:title" content="رو رايد: توصيل ومشاوير في إربد، قريباً"><meta property="og:description" content="تطبيق مشاوير أردني، والبداية من إربد."><meta property="og:image" content="https://rooridejo.com/irbid/icon-512.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"RooRide","alternateName":["رو رايد","RooRide Jo"],"url":"https://rooridejo.com/irbid/","logo":"https://rooridejo.com/irbid/icon-512.png","areaServed":"إربد، الأردن","sameAs":["https://www.instagram.com/rooride/","https://www.facebook.com/1455426014328139"]}</script>
-
+<link rel="preload" href="ruqaa.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Cairo;src:url(cairo-ar.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200E}@font-face{font-family:Cairo;src:url(cairo-la.woff2) format('woff2');font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+2010-2027}
-
-  
-  
-  :root{
-    --red:#e01a2b; --red-ink:#b3121d; --red-soft:#fdecee;
-    --green:#15a35a; --green-soft:#e8f6ee;
-    --gold:#d79a1e; --gold-soft:#fbf1dd;
-    --navy:#1b2130; --navy-2:#232b3d;
-    --bg:#f6f7fb; --bg2:#ffffff; --bg3:#eef1f7;
-    --ink:#14151c; --ink-2:#2b2f3a; --muted:#5c6474; --muted-2:#8a90a0;
-    --line:#e7e9f0; --line-2:#dfe3ec;
-    --shadow-s:0 2px 8px rgba(20,21,28,.06);
-    --shadow-m:0 10px 30px rgba(20,21,28,.08);
-    --shadow-l:0 26px 60px rgba(20,21,28,.14);
-    --r-s:12px; --r-m:18px; --r-l:26px; --r-xl:34px;
-    --maxw:1180px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:Cairo,system-ui,'Segoe UI',sans-serif;
-    background:var(--bg); color:var(--ink);
-    line-height:1.75; -webkit-font-smoothing:antialiased;
-    overflow-x:hidden;
-  }
-  h1,h2,h3,h4{line-height:1.2;font-weight:900;color:var(--ink)}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
-  .en{font-family:Cairo,sans-serif;direction:ltr;unicode-bidi:isolate}
-  .accent-red{color:var(--red)} .accent-green{color:var(--green)} .accent-gold{color:var(--gold)}
-  section{position:relative}
-
-  /* ---------- NAV ---------- */
-  header.nav{position:sticky;top:0;z-index:50;background:rgba(246,247,251,.82);
-    backdrop-filter:saturate(1.3) blur(14px);border-bottom:1px solid var(--line)}
-  .nav-in{display:flex;align-items:center;justify-content:space-between;height:74px}
-  .brand{display:flex;align-items:center;gap:12px}
-  .mark{width:46px;height:46px;border-radius:12px;box-shadow:var(--shadow-s);flex:none}
-  .brand-tx{display:flex;flex-direction:column;line-height:1.05}
-  .brand-tx b{font-family:Cairo;font-weight:800;font-size:20px;letter-spacing:.3px;color:var(--ink)}
-  .brand-tx span{font-size:12.5px;color:var(--muted);font-weight:700}
-  nav.links{display:flex;align-items:center;gap:6px}
-  nav.links a{padding:9px 14px;border-radius:11px;font-weight:700;font-size:15px;color:var(--ink-2);transition:.2s}
-  nav.links a:hover{background:var(--bg3);color:var(--red)}
-  .nav-cta{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;
-    padding:11px 20px;border-radius:12px;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(224,26,43,.28);transition:.2s}
-  .nav-cta:hover{background:var(--red-ink);transform:translateY(-1px)}
-  .burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line-2);
-    background:var(--bg2);cursor:pointer;place-items:center}
-  .burger span{display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;position:relative}
-  .burger span::before,.burger span::after{content:"";position:absolute;left:0;width:20px;height:2px;background:var(--ink);border-radius:2px}
-  .burger span::before{top:-6px}.burger span::after{top:6px}
-
-  /* ---------- HERO ---------- */
-  .hero{padding:64px 0 40px;position:relative;overflow:hidden}
-  .hero::before{content:"";position:absolute;inset:0;z-index:-1;
-    background:
-      radial-gradient(900px 480px at 88% -8%, rgba(224,26,43,.10), transparent 60%),
-      radial-gradient(760px 440px at 4% 12%, rgba(21,163,90,.10), transparent 60%);
-  }
-  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
-  .pill{display:inline-flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line-2);
-    padding:8px 15px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--ink-2);box-shadow:var(--shadow-s)}
-  .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
-  .hero h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.5px;margin:20px 0 14px}
-  .hero h1 .l2{color:var(--red)}
-  .hero p.lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:540px;font-weight:500}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:13px;margin-top:30px}
-  .btn{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;padding:15px 26px;border-radius:14px;transition:.2s;cursor:pointer;border:none}
-  .btn-red{background:var(--red);color:#fff;box-shadow:0 12px 26px rgba(224,26,43,.30)}
-  .btn-red:hover{background:var(--red-ink);transform:translateY(-2px)}
-  .btn-ghost{background:var(--bg2);color:var(--ink);border:1.5px solid var(--line-2);box-shadow:var(--shadow-s)}
-  .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
-  .hero-trust{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
-  .hero-trust div{display:flex;align-items:center;gap:9px;font-weight:700;color:var(--ink-2);font-size:15px}
-  .hero-trust svg{flex:none}
-
-  /* phone */
-  .hero-visual{position:relative;display:grid;place-items:center;min-height:560px}
-  .phone{position:relative;width:300px;aspect-ratio:1179/2556;background:#0b0d12;border-radius:46px;
-    padding:12px;box-shadow:var(--shadow-l), 0 0 0 2px #0b0d12;z-index:2}
-  .phone::after{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);
-    width:120px;height:26px;background:#0b0d12;border-radius:0 0 16px 16px;z-index:3}
-  .phone .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#eef1f5;position:relative}
-  .phone .screen img{width:100%;height:100%;object-fit:cover;display:block}
-  .float{position:absolute;background:var(--bg2);border:1px solid var(--line);border-radius:16px;
-    padding:12px 15px;box-shadow:var(--shadow-m);z-index:4;display:flex;align-items:center;gap:11px;font-weight:800;font-size:14px}
-  .float small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
-  .float .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
-  .f1{top:48px;right:-26px;animation:floaty 5s ease-in-out infinite}
-  .f2{bottom:96px;left:-34px;animation:floaty 5.6s ease-in-out .6s infinite}
-  .f3{bottom:20px;right:0px;animation:floaty 6.2s ease-in-out .3s infinite}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-  .blob{position:absolute;width:360px;height:360px;border-radius:50%;filter:blur(12px);opacity:.5;z-index:0}
-  .blob.r{background:radial-gradient(circle,#ffd7db,transparent 68%);top:0;right:0}
-  .blob.g{background:radial-gradient(circle,#cdeede,transparent 68%);bottom:0;left:0}
-
-  /* ---------- STRIP ---------- */
-  .strip{background:var(--navy);color:#fff;padding:20px 0}
-  .strip-in{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 40px;align-items:center}
-  .strip-in div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;color:#eef1f7}
-  .strip-in b{color:#fff}
-  .strip .sep{width:5px;height:5px;border-radius:50%;background:#48506a}
-
-  /* ---------- SECTION HEAD ---------- */
-  .shead{text-align:center;max-width:680px;margin:0 auto 46px}
-  .tag{display:inline-block;font-weight:800;font-size:13.5px;letter-spacing:1px;color:var(--red);
-    background:var(--red-soft);padding:6px 15px;border-radius:999px;margin-bottom:16px}
-  .tag.g{color:var(--green);background:var(--green-soft)}
-  .tag.o{color:var(--gold);background:var(--gold-soft)}
-  .shead h2{font-size:clamp(28px,4vw,44px);letter-spacing:-.4px}
-  .shead p{color:var(--muted);font-size:17.5px;margin-top:14px;font-weight:500}
-  .pad{padding:84px 0}
-  .pad-sm{padding:60px 0}
-
-  /* ---------- FEATURES ---------- */
-  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  .card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-l);padding:30px;
-    box-shadow:var(--shadow-s);transition:.25s;position:relative;overflow:hidden}
-  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow-m);border-color:var(--line-2)}
-  .card .cic{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;margin-bottom:20px}
-  .ic-red{background:var(--red-soft);color:var(--red)}
-  .ic-green{background:var(--green-soft);color:var(--green)}
-  .ic-gold{background:var(--gold-soft);color:var(--gold)}
-  .ic-navy{background:#eef0f6;color:var(--navy)}
-  .card h3{font-size:21px;margin-bottom:9px}
-  .card p{color:var(--muted);font-size:15.5px;font-weight:500}
-
-  /* ---------- FOOTER ---------- */
-  footer{background:var(--navy);color:#cfd4e0;padding:56px 0 30px}
-  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:34px;padding-bottom:36px;border-bottom:1px solid rgba(255,255,255,.1)}
-  .foot-brand b{font-family:Cairo;font-size:22px;color:#fff;font-weight:800}
-  .foot-brand p{margin-top:12px;color:#aab1c2;font-size:15px;max-width:320px;font-weight:500}
-  .foot-col h5{color:#fff;font-size:16px;margin-bottom:16px;font-weight:800}
-  .foot-col a{display:block;color:#aab1c2;font-size:14.5px;padding:6px 0;transition:.2s;font-weight:600}
-  .foot-col a:hover{color:#fff}
-  .foot-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:24px;color:#8991a5;font-size:13.5px;font-weight:600}
-  .foot-bottom .en{color:#8991a5}
-
-  /* reveal */
-  .rv{opacity:0;transform:translateY(26px);transition:.7s cubic-bezier(.2,.7,.2,1)}
-  .rv.in{opacity:1;transform:none}
-
-  /* ---------- RESPONSIVE ---------- */
-  @media(max-width:980px){
-    nav.links{display:none}
-    .burger{display:grid}
-    .hero-grid{grid-template-columns:1fr;gap:20px}
-    .hero-visual{min-height:520px;margin-top:10px}
-    .feat-grid{grid-template-columns:1fr 1fr}
-    .steps{grid-template-columns:1fr 1fr;gap:28px 20px}
-    .show{grid-template-columns:1fr 1fr}
-    .cap-grid{grid-template-columns:1fr}
-    .about-grid{grid-template-columns:1fr}
-    .foot-grid{grid-template-columns:1fr 1fr}
-    .cap{padding:38px 26px}
-  }
-  @media(max-width:620px){
-    .wrap{padding:0 16px}
-    .feat-grid{grid-template-columns:1fr}
-    .steps{grid-template-columns:1fr}
-    .show{grid-template-columns:1fr;max-width:320px;margin-inline:auto}
-    .dl-grid{grid-template-columns:1fr}
-    .foot-grid{grid-template-columns:1fr}
-    .pad{padding:60px 0}
-    .hero{padding:40px 0 20px}
-    .strip-in .sep{display:none}
-    .hero-cta .btn{flex:1 1 100%;justify-content:center}
-  }
-  .burger{flex:none}
-  @media(max-width:440px){.nav-in{gap:10px}.brand{gap:9px;flex:none}.brand-tx span{display:none}.nav-cta{padding:10px 13px;font-size:14px;margin-inline-start:auto}.nav-cta svg{display:none}}
-  @media(max-width:350px){.nav-in{gap:7px}.nav-cta{padding:9px 10px;font-size:13px}.brand{gap:7px}.brand-tx b{font-size:17px}}
-  .mobile-menu{display:none;position:fixed;inset:74px 0 auto 0;background:var(--bg2);border-bottom:1px solid var(--line);
-    z-index:49;padding:12px 16px;box-shadow:var(--shadow-m)}
-  .mobile-menu.show{display:block}
-  .mobile-menu a{display:block;padding:13px 10px;font-weight:800;border-bottom:1px solid var(--line);color:var(--ink-2)}
-  .mobile-menu a:last-child{border-bottom:none}
-
-  .hero h1 .l2{display:block}.hero h1{line-height:1.32;font-size:clamp(36px,5.2vw,60px)}.faq-wrap{max-width:860px;margin:0 auto}.faq-list{display:grid;gap:13px}.hero{padding-bottom:70px}.blob{display:none}.btn svg{flex:none}.feat-grid{grid-template-columns:repeat(4,1fr)}.where{background:var(--navy);color:#fff;border-radius:var(--r-xl);padding:46px 40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}.where h2{color:#fff;font-size:clamp(27px,3.6vw,40px)}.where p{color:#d5d9e3;font-size:17px;margin-top:8px;font-weight:500;max-width:520px}
-  .faq-list details{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-m);padding:0 22px}.faq-list summary{font-size:17px;font-weight:800;min-height:62px;display:flex;align-items:center;cursor:pointer}.faq-list details p{color:var(--muted);font-weight:500;padding-bottom:18px}
-  a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.where a:focus-visible{outline-color:#fff}
-  .foot-in{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.foot-in nav{display:flex;gap:22px;flex-wrap:wrap}.foot-in a{color:#d5d9e3;font-weight:700;padding:10px 0}footer{padding:34px 0;background:var(--navy);color:#fff}
-  @media(max-width:980px){.feat-grid{grid-template-columns:1fr 1fr}}@media(max-width:620px){.feat-grid{grid-template-columns:1fr}.f1{right:-6px}.f2{left:-6px}.f3{right:-4px}.where{padding:34px 24px}.where .hero-cta{width:100%}}
-  @media(prefers-reduced-motion:reduce){.float{animation:none}}
+*{box-sizing:border-box}html{background:#050506}body{margin:0;background:#050506;color:#fff;font:600 17px/1.8 Cairo,system-ui,sans-serif;overflow-x:hidden}a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.top{position:relative;min-height:min(100svh,900px);overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 22px 0;background:radial-gradient(120% 60% at 50% 88%,#25272c 0,#0d0e10 45%,#050506 75%)}
+.logo{width:112px;height:auto;position:relative;z-index:3}
+h1{position:relative;z-index:3;margin:26px 0 0;font-weight:900;line-height:1.12;font-size:clamp(54px,17.5vw,132px);letter-spacing:0}h1 small{display:block;font-size:clamp(23px,6.6vw,40px);font-weight:700;line-height:1.5;color:#D9DBDF;margin-top:12px}
+.soon{position:relative;z-index:3;margin:10px 0 0;color:#C6C9CF;max-width:400px}
+.stage{position:relative;align-self:stretch;margin:0 -22px;flex:1;min-height:340px;z-index:1}
+.tr{position:absolute;left:50%;bottom:36px;width:max(1100px,104vw);height:420px;transform:translateX(-50%);z-index:0}.tr path{fill:none;stroke-linecap:round}
+.car{position:absolute;left:50%;bottom:74px;width:min(620px,104vw);transform:translateX(-50%);z-index:2;filter:brightness(.93) contrast(1.12) drop-shadow(0 26px 22px #000)}
+.car.re{bottom:auto;top:calc(100% - 92px);transform:translateX(-50%) scaleY(-1);z-index:1;opacity:.22;filter:blur(3px) brightness(.8);-webkit-mask:linear-gradient(transparent 45%,#000);mask:linear-gradient(transparent 45%,#000)}
+.lamp{position:absolute;z-index:3;border-radius:50%;background:radial-gradient(circle,#fff 0,#fffbe9 9%,rgba(255,244,214,.55) 22%,rgba(255,240,205,.14) 48%,transparent 70%);mix-blend-mode:screen;width:min(200px,34vw);aspect-ratio:1}
+.floor{position:absolute;left:0;right:0;bottom:0;height:92px;background:linear-gradient(transparent,#050506 90%);z-index:2}
+main{max-width:860px;margin:auto;padding:30px 24px 0}h2{font-size:clamp(34px,9.4vw,58px);font-weight:900;line-height:1.28;margin:0 0 26px;text-wrap:balance}
+.f{border-top:1px solid #2B2D32;padding:24px 0;display:grid;grid-template-columns:52px 1fr;gap:4px 16px;align-items:start}.f svg{width:38px;height:38px;color:#FF3B50;grid-row:span 2;margin-top:4px}.f b{font-size:23px;font-weight:800;line-height:1.45}.f span{color:#B9BDC4}
+.irb{position:relative;margin:56px 0 60px;padding:44px 26px 46px;border-radius:28px;overflow:hidden;background:#0B0C0E url(bg.webp) left top/cover}.irb::after{content:'';position:absolute;inset:0;background:linear-gradient(200deg,rgba(5,5,6,.92) 30%,rgba(5,5,6,.05) 95%)}.irb>*{position:relative;z-index:1}.irb h2{margin:0 0 8px}.irb p{margin:0 0 24px;color:#DADDE1;max-width:430px}
+.fol{position:relative;z-index:3;display:flex;gap:12px;flex-wrap:wrap}.top .fol{justify-content:center;margin-top:14px}.go{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#0B0C0E;text-decoration:none;font-weight:800;font-size:17.5px;border-radius:99px;padding:10px 22px;min-height:50px}
+details{border-top:1px solid #2B2D32;padding:16px 0}summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px;display:flex;align-items:center}details p{margin:4px 0 8px;color:#B9BDC4}
+footer{max-width:860px;margin:34px auto 0;padding:22px 24px 48px;border-top:1px solid #2B2D32;display:flex;gap:26px;flex-wrap:wrap}footer a{color:#D9DBDF;text-decoration:none;padding:6px 0}
+@media (min-width:760px){.stage{min-height:470px}}
+@media (prefers-reduced-motion:no-preference){.tr .m{stroke-dasharray:260 1500;animation:go 5s linear infinite}.tr .m:nth-of-type(2n){animation-duration:7s}@keyframes go{from{stroke-dashoffset:1760}to{stroke-dashoffset:0}}}
+.wrap{position:absolute}#l1{left:calc(50% + min(620px,104vw)*.105);bottom:calc(74px + min(620px,104vw)*.215);transform:translate(-50%,50%)}#l2{left:calc(50% + min(620px,104vw)*.44);bottom:calc(74px + min(620px,104vw)*.225);transform:translate(-50%,50%) scale(.7)}
+@font-face{font-family:Ruqaa;src:url(ruqaa.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+0020,U+060C}
+h1,h2,.f b,.soon,summary{font-family:Ruqaa,Cairo,serif;font-weight:700}h1{font-size:clamp(96px,29vw,190px);line-height:1.2;margin-top:6px}h1 small{font-family:Ruqaa,Cairo,serif;font-size:clamp(34px,9.6vw,60px);font-weight:700;line-height:1.45;margin-top:22px;color:#fff}.soon{font-size:23px;margin-top:4px;color:#D5D8DD}
+h2{font-size:clamp(46px,12.6vw,78px);line-height:1.35}.f b{font-size:32px;line-height:1.4}.irb h2{line-height:1.25}summary{font-size:29px}
 </style>
 </head>
 <body>
-<header class="nav"><div class="wrap nav-in"><a class="brand" href="#top" aria-label="RooRide"><img class="mark" src="icon-192.png" width="46" height="46" alt=""><span class="brand-tx"><b>RooRide</b><span>مشاويرك في إربد</span></span></a><a href="https://www.instagram.com/rooride/" rel="noopener" class="nav-cta">تابعنا</a></div></header>
-<section class="hero" id="top"><div class="wrap hero-grid"><div class="hero-tx"><span class="pill"><span class="dot"></span> تطبيق أردني · إربد</span><h1>توصيل ومشاوير<br> في إربد <span class="l2">قريبا</span></h1><p class="lead">رو رايد (RooRide) تطبيق أردني للمشاوير: بتحدد وين رايح، وبتتابع الكابتن على الخريطة لحد ما يوصلك. تابعنا لتعرف الموعد أول واحد.</p><div class="hero-cta"><a class="btn btn-red" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="btn btn-ghost" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div></div>
-<div class="hero-visual"><div class="blob r"></div><div class="blob g"></div><div class="phone"><div class="screen"><img src="app.webp" width="660" height="1431" alt="تطبيق رو رايد وخريطة إربد"></div></div><div class="float f1"><span class="ic ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.100-7-10a7 7 0 1114 0c0 4.900-7 10-7 10z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.400" fill="#15a35a"/></svg></span><span>كابتن قريب منك<small>بتشوفه على الخريطة</small></span></div><div class="float f2"><span class="ic ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z" stroke="#e01a2b" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="#e01a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>زر طوارئ<small>معك طول المشوار</small></span></div><div class="float f3"><span class="ic ic-gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l2.900 5.900 6.500.9-4.700 4.600 1.100 6.500L12 16.800 6.200 19.900l1.100-6.500L2.600 8.800l6.500-.9z" fill="#d79a1e"/></svg></span><span>كابتن موثوق<small>بتشوف تقييمه قبل ما يوصل</small></span></div></div></div></section>
-<main><section class="pad" id="features"><div class="wrap"><div class="shead"><span class="tag">ليش رو رايد</span><h2>كل اللي بتحتاجه لمشوار مريح</h2></div><div class="feat-grid"><div class="card"><div class="cic ic-green"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s-7-5.100-7-10a7 7 0 1114 0c0 4.900-7 10-7 10z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.400" fill="#15a35a"/></svg></div><h3>تابع كابتنك لحظة بلحظة</h3><p>شوف وين صار على الخريطة، لحد ما يوصلك.</p></div><div class="card"><div class="cic ic-red"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.500" stroke="#e01a2b" stroke-width="2"/><path d="M2.500 20a6.500 6.500 0 0113 0M16 4.800a3.500 3.500 0 010 6.400M18 14.500a6.500 6.500 0 013.500 5.500" stroke="#e01a2b" stroke-width="2" stroke-linecap="round"/></svg></div><h3>اطلب لأهلك</h3><p>مشوار لإمك أو أخوك، وإنت بمكانك.</p></div><div class="card"><div class="cic ic-gold"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" stroke="#d79a1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>شارك رحلتك</h3><p>اللي بتحبهم بيتابعوك وبيعرفوا وين صرت.</p></div><div class="card"><div class="cic ic-navy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z" stroke="#1b2130" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="#1b2130" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>زر طوارئ للأمان</h3><p>معك أثناء الرحلة لأي موقف طارئ.</p></div></div></div></section>
-<section class="pad-sm"><div class="wrap"><div class="where"><div><h2>البداية من إربد</h2><p>رو رايد تطبيق توصيل ومشاوير أردني، ورح يبلّش من مدينة إربد.</p></div><div class="hero-cta"><a class="btn btn-red" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="btn btn-ghost" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div></div></div></section>
-<section class="pad" id="faq"><div class="wrap faq-wrap"><div class="shead"><span class="tag g">الأسئلة الشائعة</span><h2>كل اللي بتحتاج تعرفه</h2></div><div class="faq-list"><details open><summary>متى الإطلاق؟</summary><p>قريباً، ورح نعلن الموعد على صفحاتنا.</p></details><details open><summary>رو رايد بيوصّل أكل أو طرود؟</summary><p>لا، رو رايد لمشاوير الناس.</p></details><details open><summary>وين رح يكون متوفر؟</summary><p>البداية من مدينة إربد.</p></details></div></div></section></main>
-<footer><div class="wrap foot-in"><b>RooRide</b><nav aria-label="روابط"><a href="https://www.instagram.com/rooride/" rel="noopener">انستقرام</a><a href="https://www.facebook.com/1455426014328139" rel="noopener">فيسبوك</a><a href="../privacy/">سياسة الخصوصية</a></nav></div></footer>
+<header class="top"><img class="logo" src="mark.webp" alt="RooRide رو رايد"><h1>قريباً<small>توصيل ومشاوير في إربد</small></h1><p class="soon">رو رايد، تابعنا لتعرف الموعد أول واحد</p><div class="fol" role="group" aria-label="تابعنا"><a class="go" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.500"/><circle cx="12" cy="12" r="4.200"/><circle cx="17.300" cy="6.700" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="go" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.700 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div><div class="stage"><svg class="tr" viewBox="0 0 1100 420" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="g" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs><g filter="url(#g)" opacity=".75"><path d="M-20 300 C 260 230, 420 110, 560 130 S 900 240, 1120 150" stroke="#E6162D" stroke-width="10"/><path d="M-20 318 C 260 248, 420 128, 560 148 S 900 258, 1120 168" stroke="#E6162D" stroke-width="14"/><path d="M-20 336 C 260 266, 420 146, 560 166 S 900 276, 1120 186" stroke="#FFFFFF" stroke-width="11"/><path d="M-20 352 C 260 282, 420 162, 560 182 S 900 292, 1120 202" stroke="#12A150" stroke-width="14"/><path d="M-20 372 C 260 302, 420 182, 560 202 S 900 312, 1120 222" stroke="#12A150" stroke-width="10"/></g><path d="M-20 300 C 260 230, 420 110, 560 130 S 900 240, 1120 150" stroke="#E6162D" stroke-width="2" opacity=".95"/><path d="M-20 318 C 260 248, 420 128, 560 148 S 900 258, 1120 168" stroke="#E6162D" stroke-width="6" opacity=".95"/><path d="M-20 336 C 260 266, 420 146, 560 166 S 900 276, 1120 186" stroke="#FFFFFF" stroke-width="3" opacity=".95"/><path d="M-20 352 C 260 282, 420 162, 560 182 S 900 292, 1120 202" stroke="#12A150" stroke-width="6" opacity=".95"/><path d="M-20 372 C 260 302, 420 182, 560 202 S 900 312, 1120 222" stroke="#12A150" stroke-width="2" opacity=".95"/><path class="m" d="M-20 318 C 260 248, 420 128, 560 148 S 900 258, 1120 168" stroke="#fff" stroke-width="2" opacity=".85"/><path class="m" d="M-20 352 C 260 282, 420 162, 560 182 S 900 292, 1120 202" stroke="#fff" stroke-width="2" opacity=".85"/></svg><img class="car re" src="car.webp" alt="" aria-hidden="true"><img class="car" src="car.webp" alt="سيارة رو رايد"><i class="lamp" id="l1"></i><i class="lamp" id="l2"></i><div class="floor"></div></div></header>
+<main><h2>مشوارك، على كيفك</h2><div class="f"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/></svg><b>شوف الكابتن جاي عليك</b><span>لحظة بلحظة عالخريطة، لحد باب بيتك.</span></div><div class="f"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg><b>اطلب لأهلك</b><span>مشوار لإمك أو أخوك، وإنت بمكانك.</span></div><div class="f"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg><b>رحلتك معك ومع اللي بتحبهم</b><span>شاركهم الرحلة وبيشوفوا وين صرت.</span></div><div class="f"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM12 8v4M12 15.500h.01"/></svg><b>زر طوارئ</b><span>معك طول المشوار.</span></div><section class="irb"><h2>البداية<br>من إربد</h2><p>رو رايد تطبيق توصيل ومشاوير أردني، ورح يبلّش من مدينة إربد. تابعنا لتعرف الموعد أول واحد.</p><div class="fol" role="group" aria-label="تابعنا"><a class="go" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.500"/><circle cx="12" cy="12" r="4.200"/><circle cx="17.300" cy="6.700" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="go" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.700 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div></section><details open><summary>متى الإطلاق؟</summary><p>قريباً، ورح نعلن الموعد على صفحاتنا.</p></details><details open><summary>رو رايد بيوصّل أكل أو طرود؟</summary><p>لا، رو رايد لمشاوير الناس.</p></details></main>
+<footer><a href="https://www.instagram.com/rooride/" rel="noopener">انستقرام</a><a href="https://www.facebook.com/1455426014328139" rel="noopener">فيسبوك</a><a href="../privacy/">سياسة الخصوصية</a></footer>
 </body></html>
