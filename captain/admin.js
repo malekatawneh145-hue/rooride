@@ -316,7 +316,7 @@ var PAGES = {
         h('div', 'الرقم: ' + (c.phone || '-') + (c.email ? ' · 📧 ' + c.email : '') + ' · سجّل: ' + when(c.created_at) + (c.last_login ? ' · آخر دخول: ' + fmtDay(c.last_login) : ''), 'mut', box);
         h('div', 'طلبات: ' + c.orders + ' · منتهية: ' + c.finished + ' · ملغاة: ' + c.cancelled + (c.rating != null ? ' · تقييم الكباتن إلو: ' + c.rating + ' ⭐' : ''), 'mut', box);
         if (sm) (function (c, sm) {
-          h('div', '📱 نفس موبايل الموقوف: ' + sm.other + (sm.allowed ? '. إنت سمحتله يطلب.' : '. ما بيقدر يطلب.'), 'mut', box);
+          h('div', (sm.asked ? '📱 نفس موبايل حساب طلب الحذف ولسا ما انمسح: ' : '📱 نفس موبايل الموقوف: ') + sm.other + (sm.allowed ? '. إنت سمحتله يطلب.' : '. ما بيقدر يطلب.'), 'mut', box);
           h('button', sm.allowed ? 'رجّع المنع' : 'اسمحله يطلب', 'sm ' + (sm.allowed ? 'no' : 'ok'), box).onclick = async function () {
             if (!sm.allowed && !(await ylAsk('تسمح لـ' + (c.name || 'هالزبون') + ' يطلب، مع إنه من نفس موبايل ' + sm.other + '؟\nمناسب إذا الموبايل مشترك بين العيلة أو انباع لحدا ثاني.'))) return;
             var u = await sb.rpc('admin_allow_phone', { p_auth: c.auth_id, p_ok: !sm.allowed });
