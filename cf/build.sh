@@ -21,7 +21,8 @@ case "$SITE" in
     cp -r delete-account "$OUT/delete-account" 2>/dev/null || true
     # admin.html stays in captain/ for GitHub Pages compat but shouldn't be accessible here
     rm -f "$OUT"/captain/admin.html "$OUT"/captain/admin.js \
-          "$OUT"/captain/admin-*.png "$OUT"/captain/admin-manifest.json "$OUT"/captain/admin-maskable.png
+          "$OUT"/captain/cash.js "$OUT"/captain/cash.css \
+          "$OUT"/captain/admin-mark.webp "$OUT"/captain/admin-*.png "$OUT"/captain/admin-manifest.json "$OUT"/captain/admin-maskable.png
     ;;
   admin)
     # admin app (from captain/)
@@ -32,6 +33,7 @@ case "$SITE" in
     cp captain/cairo.css "$OUT/" 2>/dev/null || true
     cp captain/admin.html "$OUT/index.html"
     cp captain/admin.js "$OUT/admin.js"
+    cp captain/cash.js captain/cash.css captain/auth-bg.webp captain/admin-mark.webp "$OUT/"
     cp captain/admin-192.png "$OUT/admin-192.png"
     cp captain/admin-512.png "$OUT/admin-512.png"
     cp captain/admin-maskable.png "$OUT/admin-maskable.png"
