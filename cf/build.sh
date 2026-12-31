@@ -33,7 +33,7 @@ case "$SITE" in
     cp captain/cairo.css "$OUT/" 2>/dev/null || true
     cp captain/admin.html "$OUT/index.html"
     cp captain/admin.js "$OUT/admin.js"
-    cp captain/cash.js captain/cash.css captain/staffsetup.js captain/seen.js captain/auth-bg.webp captain/admin-mark.webp "$OUT/"
+    cp captain/cash.js captain/cash.css captain/staffsetup.js captain/auth-bg.webp captain/admin-mark.webp "$OUT/"
     cp captain/admin-192.png "$OUT/admin-192.png"
     cp captain/admin-512.png "$OUT/admin-512.png"
     cp captain/admin-maskable.png "$OUT/admin-maskable.png"
