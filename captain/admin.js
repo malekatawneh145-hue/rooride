@@ -10,120 +10,59 @@ function h(tag, text, cls, parent) {
   (parent || body).appendChild(e);
   return e;
 }
-var ICO = {car:'M5 17h14M4 17v-4l2-5h12l2 5v4M6.500 17v2M17.500 17v2M4 13h16',home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',more:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',wal:'M3 7h18v12H3zM3 7l12-3v3M16 13h2',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',map:'M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',tag:'M3 12V4h8l10 10-8 8zM7.500 8.500h.01',sos:'M12 3l9 16H3zM12 10v4M12 17h.01',chat:'M4 5h16v11H9l-5 4z',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .500-1.500-1.500.500-2-3-1-1 2h-2l-1-2-3 1 .500 2L6 8.500 4 8l-1 3 2 1-2 1 1 3 2-.500 1.500 1.500-.500 2 3 1 1-2h2l1 2 3-1-.500-2 1.500-1.500 2 .500 1-3z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',log:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',mega:'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',cash:'M3 7h18v10H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',alert:'M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',x:'M9 9l6 6M15 9l-6 6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'};
-function ico(n, z) { var d = document.createElement('i'); d.className = 'ic'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<svg width="' + (z || 24) + '" height="' + (z || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICO[n] + '"/></svg>'; return d; }
 function money(n) { return rrMoney(Number(n) || 0); }
 function when(t) { return new Date(t).toLocaleString('ar-JO-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }); }
 function tag(s, parent) { return h('span', ST[s] || s, 'tag t-' + s, parent); }
 
 // نافذة السؤال: ألوان أزرار اللوحة كانت بتغلب عليها و"لا" ما كانت تنقرا
 (function () { var c = document.createElement('style'); c.textContent = '.yl-dlg .b .ok{background:#E50920!important;color:#fff!important}.yl-dlg .b .no{background:#E7EDE9!important;color:#171817!important}'; document.head.appendChild(c); })();
-function isNet(e) { return !navigator.onLine || /fetch|network|timeout|load failed/i.test((e && ((e.name || '') + ' ' + (e.message || ''))) || ''); }
-// شاشة دخول: شعار، عنوان، خانات، زر، وروابط تحت
-function gatePage(title, note) {
-  clearInterval(auto); app.innerHTML = '';
-  var w = h('form', null, 'gate', app); w.noValidate = true; w.onsubmit = function (e) { e.preventDefault(); };
-  var im = h('img', null, null, w); im.src = 'admin-mark.webp?v=1'; im.alt = ''; h('span', 'إدارة', 'pill', w); h('h2', title, null, w); if (note) h('p', note, 'gn', w);
-  return w;
-}
-function inp(w, type, ph, ac) { var e = h('input', null, null, w); e.type = type; e.placeholder = ph; e.setAttribute('aria-label', ph); e.autocomplete = ac || 'off'; if (type !== 'text') e.dir = 'auto'; return e; }
-function gateMsg(w) { var m = h('p', '', 'gm', w); m.setAttribute('role', 'alert'); return function (t, ok) { m.textContent = t || ''; m.className = 'gm' + (ok ? ' good' : ''); }; }
-async function cap() { return window.ylCaptcha ? await ylCaptcha() : undefined; }
 function login(note) {
-  var w = gatePage('لوحة الإدارة'), em = inp(w, 'email', 'الإيميل', 'username'), pw = inp(w, 'password', 'كلمة السر', 'current-password'), msg = gateMsg(w), b = h('button', 'دخول', 'p', w); msg(note);
-  w.onsubmit = async function (e) {
-    e.preventDefault(); if (!em.value.trim() || !pw.value) return msg('اكتب الإيميل وكلمة السر');
-    b.disabled = true; b.textContent = 'لحظة...'; msg('');
-    var r; try { r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: await cap() } }); } catch (x) { r = { error: x }; }
-    if (r.error) { b.disabled = false; b.textContent = 'دخول'; return msg(isNet(r.error) ? 'ما في نت. تأكد من الاتصال' : 'الإيميل أو كلمة السر غلط'); }
-    start();
+  clearInterval(auto);
+  app.innerHTML = '';
+  body = h('main', null, null, app);
+  h('h2', 'لوحة الإدارة');
+  var em = h('input'); em.type = 'email'; em.placeholder = 'الإيميل';
+  var pw = h('input'); pw.type = 'password'; pw.placeholder = 'كلمة السر';
+  var btn = h('button', 'دخول', 'p');
+  var msg = h('p', note || '', 'mut');
+  btn.onclick = async function () {
+    var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value, options: { captchaToken: (window.ylCaptcha ? await ylCaptcha() : undefined) } });
+    if (r.error) msg.textContent = 'الإيميل أو كلمة السر غلط';
+    else start();
   };
-  var f = h('button', 'نسيت كلمة السر؟', 'lnk', w); f.type = 'button'; f.onclick = function () { forgot(em.value.trim()); };
-}
-// نسيت كلمة السر: رمز على الإيميل، بعده رمز تطبيق المصادقة، بعده كلمة سر جديدة
-function forgot(mail) {
-  var w = gatePage('نسيت كلمة السر', 'اكتب إيميل الإدارة وبنبعتلك رمز'), em = inp(w, 'email', 'الإيميل', 'username'), msg = gateMsg(w), b = h('button', 'ابعتلي الرمز', 'p', w); em.value = mail || '';
-  w.onsubmit = async function (e) {
-    e.preventDefault(); var m = em.value.trim(); if (!/.+@.+\..+/.test(m)) return msg('اكتب الإيميل صح');
-    b.disabled = true; msg('');
-    var r; try { r = await sb.auth.resetPasswordForEmail(m, { captchaToken: await cap() }); } catch (x) { r = { error: x }; }
-    b.disabled = false;
-    if (r.error) return msg(isNet(r.error) ? 'ما في نت. تأكد من الاتصال' : /rate|seconds|limit/i.test(r.error.message) ? 'انبعت كثير، جرّب بعد شوي' : 'ما زبط. جرّب كمان مرة');
-    code(m);
-  };
-  var k = h('button', 'رجوع للدخول', 'lnk', w); k.type = 'button'; k.onclick = function () { login(); };
-}
-function code(m) {
-  var w = gatePage('اكتب الرمز', 'إذا ' + m + ' هو إيميل الإدارة، بيوصلك رمز عليه'), c = inp(w, 'text', 'الرمز', 'one-time-code'), msg = gateMsg(w), b = h('button', 'تأكيد', 'p', w); c.inputMode = 'numeric'; c.maxLength = 10; c.className = 'otp'; c.focus();
-  w.onsubmit = async function (e) {
-    e.preventDefault(); var v = c.value.replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; }).replace(/\D/g, ''); if (v.length < 6) return msg('اكتب الرمز كامل');
-    b.disabled = true; msg(''); recovering = true;
-    var r; try { r = await sb.auth.verifyOtp({ email: m, token: v, type: 'recovery' }); } catch (x) { r = { error: x }; }
-    b.disabled = false;
-    if (r.error) { recovering = false; return msg(isNet(r.error) ? 'ما في نت. تأكد من الاتصال' : 'الرمز غلط أو انتهت مدته'); }
-    if (await mfaGate()) newPass(true);
-  };
-  var k = h('button', 'ما وصلني، ابعت رمز جديد', 'lnk', w); k.type = 'button'; k.onclick = function () { forgot(m); };
-}
-var recovering = false;
-// recovery: من شاشة الدخول. غير هيك من "حسابي والأمان"
-function newPass(recovery) {
-  var w = gatePage('كلمة سر جديدة', '8 أحرف على الأقل. وبتطلع من كل الموبايلات الثانية'), a = inp(w, 'password', 'كلمة السر الجديدة', 'new-password'), b2 = inp(w, 'password', 'أعد كتابتها', 'new-password'), msg = gateMsg(w), b = h('button', 'حفظ', 'p', w);
-  w.onsubmit = async function (e) {
-    e.preventDefault(); if (a.value.length < 8) return msg('كلمة السر لازم 8 أحرف على الأقل'); if (a.value !== b2.value) return msg('الكلمتين مش زي بعض');
-    b.disabled = true; msg('');
-    var r; try { r = await sb.auth.updateUser({ password: a.value }); } catch (x) { r = { error: x }; }
-    if (r.error) { b.disabled = false; return msg(isNet(r.error) ? 'ما في نت. تأكد من الاتصال' : /different|same/i.test(r.error.message) ? 'هاي نفس كلمة السر القديمة، اكتب وحدة ثانية' : /weak|pwned|short/i.test(r.error.message) ? 'كلمة السر سهلة، اختار أصعب' : /reauth|nonce|current/i.test(r.error.message) ? 'للأمان: اطلع من الحساب، واكبس "نسيت كلمة السر؟" بشاشة الدخول' : 'ما انحفظت. جرّب كمان مرة'); }
-    try { await sb.auth.signOut({ scope: 'others' }); } catch (x) {}
-    recovering = false; tab = 'home'; ylToast('انحفظت كلمة السر الجديدة'); start();
-  };
-  var k = h('button', recovery ? 'إلغاء' : 'رجوع', 'lnk', w); k.type = 'button'; k.onclick = async function () { recovering = false; if (recovery) { try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} login(); } else { tab = 'mfa'; start(); } };
 }
 
 // التحقق بخطوتين: إذا الحساب مفعّل عليه، منطلب الرمز من التطبيق قبل ما نفتح اللوحة
-var TITLES = { orders: 'الطلبات', drivers: 'الكباتن', customers: 'الزبائن', more: 'المزيد', cash: 'شحن', wallets: 'المحافظ', promos: 'أكواد الخصم', settings: 'الأسعار والإعدادات', map: 'الخريطة', ratings: 'التقييمات', cancels: 'أسباب الإلغاء', push: 'إشعارات الموبايل', news: 'الإعلانات', complaints: 'الشكاوي', sos: 'الطوارئ', deletions: 'طلبات الحذف', audit: 'السجل', errors: 'الأخطاء', mfa: 'حسابي والأمان' };
-var cashTab = 'charge';
-async function signOutHere() { if (!(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; for (var i = 0; i < 2; i++) { var o; try { o = await Promise.race([sb.auth.signOut({ scope: 'local' }), new Promise(function (r) { setTimeout(r, 4000); })]); } catch (e) { o = { error: e }; } if (o && !o.error) break; } try { localStorage.removeItem('rr-admin-auth'); } catch (e) {} login(); }
 async function mfaGate() {
   try {
     var l = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (l.error || !l.data || l.data.nextLevel !== 'aal2' || l.data.currentLevel === 'aal2') return true;
   } catch (e) { return true; }
   return new Promise(function (done) {
-    var w = gatePage('التحقق بخطوتين', 'افتح تطبيق المصادقة واكتب الرمز (6 أرقام)'), c = inp(w, 'text', '6 أرقام', 'one-time-code'), msg = gateMsg(w), b = h('button', 'تأكيد', 'p', w); c.inputMode = 'numeric'; c.maxLength = 6; c.className = 'otp'; c.focus();
-    w.onsubmit = async function (e) {
-      e.preventDefault(); var v = c.value.replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; }).trim(); if (!/^\d{6}$/.test(v)) return msg('اكتب 6 أرقام');
-      b.disabled = true; msg('');
-      var f = await sb.auth.mfa.listFactors(), L = ((f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; }), er = f.error;
-      // الموبايل الأساسي أو الاحتياط: أي واحد منهم بيزبط
-      for (var x of L) { var r = await sb.auth.mfa.challengeAndVerify({ factorId: x.id, code: v }); if (!r.error) return done(true); er = r.error; }
-      b.disabled = false; c.value = ''; c.focus(); msg(isNet(er) ? 'ما في نت. تأكد من الاتصال' : !L.length ? 'ما لقينا تطبيق مصادقة مربوط' : 'الرمز غلط أو انتهى، جرّب الرمز الجديد');
+    app.innerHTML = ''; body = h('main', null, null, app);
+    h('h2', 'التحقق بخطوتين');
+    h('p', 'افتح تطبيق المصادقة على موبايلك واكتب الرمز (6 أرقام).', 'mut');
+    var c = h('input'); c.inputMode = 'numeric'; c.maxLength = 6; c.placeholder = '123456'; c.style.cssText = 'direction:ltr;letter-spacing:6px;text-align:center;font-size:22px';
+    var b = h('button', 'تأكيد', 'p'), m = h('p', '', 'mut');
+    b.onclick = async function () {
+      var f = await sb.auth.mfa.listFactors(), t = f.data && f.data.totp && f.data.totp[0];
+      if (!t) { m.textContent = 'ما لقينا التطبيق المربوط'; return; }
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: t.id, code: c.value.trim() });
+      if (r.error) { m.textContent = 'الرمز غلط أو انتهى، جرّب الرمز الجديد'; return; }
+      done(true);
     };
-    var k = h('button', 'خروج', 'lnk', w); k.type = 'button'; k.onclick = async function () { recovering = false; try { await sb.auth.signOut({ scope: 'local' }); } catch (x) {} try { localStorage.removeItem('rr-admin-auth'); } catch (x) {} login(); done(false); };
+    h('button', 'خروج', 'sm').onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
   });
 }
 
-async function mfaSetup(add) {
+async function mfaSetup() {
   body.innerHTML = '';
-  var u = await sb.auth.getUser(), f = await sb.auth.mfa.listFactors(), L = ((f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; });
-  if (!add) {
-    var c0 = h('div', null, 'card'); h('b', 'إيميل الدخول', null, c0); h('div', (u.data && u.data.user && u.data.user.email) || '-', 'mut', c0).dir = 'auto';
-    h('button', 'غيّر كلمة السر', 'sm', c0).onclick = function () { newPass(false); };
-    h('button', 'طلّع كل الموبايلات الثانية', 'sm', c0).onclick = async function () { if (!(await ylAsk('كل موبايل أو كمبيوتر ثاني داخل بهالحساب بيطلع. وهاد بيضل داخل. نكمّل؟'))) return; var o = await sb.auth.signOut({ scope: 'others' }); alert(o.error ? 'ما زبط، جرّب كمان مرة' : 'طلعوا كلهم. ممكن ياخد لحد ساعة ليطلع آخر واحد.'); };
-    if (L.length) {
-      var c1 = h('div', null, 'card'); h('b', 'تطبيق المصادقة', null, c1);
-      L.forEach(function (x, i) {
-        var r = h('div', null, 'row', c1); h('span', (i ? 'موبايل احتياط' : 'الموبايل الأساسي') + ' · من ' + fmtDay(x.created_at), 'mut', r);
-        if (L.length > 1) h('button', 'احذفه', 'sm no', r).onclick = async function () { if (!(await ylAsk('تحذف هالموبايل من المصادقة؟ رموزه بتبطل. تأكد إن الثاني معك وبيعطيك رموز.'))) return; var d = await sb.auth.mfa.unenroll({ factorId: x.id }); if (d.error) return alert('ما زبط، جرّب كمان مرة'); show(); };
-      });
-      if (L.length < 2) { h('p', '⚠️ عندك موبايل واحد بس. إذا ضاع، بتعلق برّا اللوحة. ضيف موبايل ثاني احتياط.', 'mut', c1); h('button', 'ضيف موبايل احتياط', 'p', c1).onclick = function () { mfaSetup(true); }; }
-      return;
-    }
-  }
-  h('h3', add ? 'موبايل احتياط' : 'التحقق بخطوتين');
-  if (add) h('p', 'على الموبايل الثاني نزّل Google Authenticator، وصوّر الرمز اللي رح يطلع هون.', 'mut');
+  h('h3', 'التحقق بخطوتين');
+  var f = await sb.auth.mfa.listFactors();
+  var on = f.data && f.data.totp && f.data.totp.length;
+  if (on) { h('p', '✅ مفعّل. كل مرة بتدخل بيطلب منك الرمز من تطبيق المصادقة.', 'mut'); h('p', 'إذا ضاع الموبايل: من Supabase ← Authentication ← Users ← حسابك ← امسح الـ MFA.', 'mut'); return; }
   h('p', 'بيحمي اللوحة لو حدا عرف كلمة السر. بتحتاج تطبيق مثل Google Authenticator أو Microsoft Authenticator.', 'mut');
-  h('button', add ? 'طلّع الرمز' : 'فعّل التحقق بخطوتين', 'p').onclick = async function () {
+  h('button', 'فعّل التحقق بخطوتين', 'p').onclick = async function () {
     var e = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'admin-' + Date.now() });
     if (e.error) return alert(e.error.message);
     body.innerHTML = ''; h('h3', 'امسح الرمز بتطبيق المصادقة');
@@ -146,7 +85,7 @@ async function mfaSetup(add) {
       var r = await sb.auth.mfa.challengeAndVerify({ factorId: e.data.id, code: c.value.trim() });
       if (r.error) { m.textContent = 'الرمز غلط، جرّب الرمز الجديد'; return; }
       var mw = document.getElementById('mfaWarn'); if (mw) mw.remove();
-      alert(add ? 'انضاف الموبايل الاحتياط ✅ جرّب رمزه أول مرة بتدخل.' : 'تفعّل التحقق بخطوتين ✅'); show();
+      alert('تفعّل التحقق بخطوتين ✅'); show();
     };
   };
 }
@@ -160,27 +99,23 @@ async function start() {
   }
   if (!a.data) { try{await sb.auth.signOut({scope:'local'})}catch(e){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} return login('هاد الحساب مش أدمن'); }
   app.innerHTML = '';
-  var role = await sb.rpc('admin_role').then(function (r) { return r.data; }, function () { return null; });
-  var hd = h('header', null, null, app), li = h('img', null, null, hd); li.src = 'admin-192.png?v=5'; li.alt = '';
-  var ttl = h('b', '', null, hd);
-  body = h('main', null, null, app);
-  var nav = h('nav', null, 'bn', app); nav.setAttribute('aria-label', 'الأقسام');
-  // تحت: الأهم. الباقي بـ"المزيد"
-  [['home', 'الرئيسية', 'home'], ['orders', 'الطلبات', 'car'], ['drivers', 'الكباتن', 'user'], ['customers', 'الزبائن', 'user'], ['more', 'المزيد', 'more']].forEach(function (t) {
-    var b = h('button', null, null, nav); b.type = 'button'; b.append(ico(t[2]), t[1]); b.dataset.t = t[0]; b.onclick = function () { goTab(t[0]); };
+  var hd = h('header', null, null, app);
+  h('b', '🚕 لوحة الإدارة', null, hd);
+  var out = h('button', 'خروج', 'sm', hd); out.style.width = 'auto';
+  out.onclick = async function () { if (window.ylAsk && !(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; var so;try{so=await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,5000)})])}catch(e){so={error:e}} if(!so||so.error)try{await Promise.race([sb.auth.signOut({scope:'local'}),new Promise(function(r){setTimeout(r,3000)})])}catch(e2){} try{localStorage.removeItem('rr-admin-auth')}catch(e){} login(); };
+  var nav = h('nav', null, null, app);
+  [['home', 'الرئيسية'], ['orders', 'الطلبات'], ['drivers', 'الكباتن'], ['customers', 'الزبائن'], ['ratings', 'التقييمات'], ['cancels', 'أسباب الإلغاء'], ['settings', 'الأسعار والإعدادات'], ['map', 'الخريطة'], ['wallets', 'المحافظ'], ['promos', 'أكواد الخصم'], ['push', 'إشعارات الموبايل'], ['sos', 'الطوارئ'], ['complaints', 'الشكاوي'], ['news', 'الإعلانات'], ['deletions', 'طلبات حذف'], ['audit', 'السجل'], ['mfa', 'الأمان'], ['errors', 'الأخطاء']].forEach(function (t) {
+    var b = h('button', t[1], t[0] === tab ? 'on' : '', nav); b.dataset.t = t[0];
+    b.onclick = function () {
+      if (tab === t[0]) return;
+      var prev = tab; tab = t[0]; markTab(); show();
+      // زر الرجوع بيرجّع للتبويب اللي قبل بدل ما يطلّع من اللوحة
+      if (window.Back) Back.push('tab', function () { tab = prev; markTab(); show(); });
+    };
   });
-  function markTab() {
-    var top = ['home', 'orders', 'drivers', 'customers'].indexOf(tab) > -1 ? tab : 'more';
-    nav.querySelectorAll('button').forEach(function (x) { var on = x.dataset.t === top; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
-    ttl.textContent = tab === 'home' ? 'لوحة الإدارة' : TITLES[tab] || 'المزيد';
-  }
-  window.goTab = function (t, arg) {
-    cashTab = arg || 'charge'; if (tab === t && !arg) { scrollTo(0, 0); return show(); }
-    var prev = tab, pc = cashTab; tab = t; markTab(); scrollTo(0, 0); show();
-    // زر الرجوع بيرجّع للقسم اللي قبل بدل ما يطلّع من اللوحة
-    if (window.Back) Back.push('tab', function () { tab = prev; cashTab = pc; markTab(); show(); });
-  };
-  window.adminRole = role; markTab();
+  body = h('main', null, null, app);
+  function markTab() { nav.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.t === tab); }); }
+  sb.rpc('admin_role').then(function (r) { if (r.data === 'support') nav.querySelectorAll('button').forEach(function (b) { if (b.textContent === 'الأسعار والإعدادات') b.style.display = 'none'; }); });
   show();
   clearInterval(auto);
   auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); }, 15000);
@@ -192,7 +127,7 @@ async function start() {
 // تقييم واحد. full: مين قيّم مين والطريق
 function rateRow(x, box, full) {
   if (full) h('b', x.by === 'captain' ? 'الكابتن ' + (x.captain || '-') + ' قيّم الزبون ' + (x.customer || '-') : 'الزبون ' + (x.customer || '-') + ' قيّم الكابتن ' + (x.captain || '-'), null, box).style.display = 'block';
-  var st = h('b', '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), null, box); st.style.cssText = 'color:' + (x.stars <= 3 ? '#B42318' : '#B77900') + ';letter-spacing:1px;direction:ltr;display:inline-block'; st.setAttribute('aria-label', x.stars + ' من 5');
+  var st = h('b', '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), null, box); st.style.cssText = 'color:' + (x.stars <= 3 ? '#ff9c9c' : '#F5B301') + ';letter-spacing:1px;direction:ltr;display:inline-block'; st.setAttribute('aria-label', x.stars + ' من 5');
   h('span', '  ' + when(x.at) + (full ? '' : ' · الكابتن ' + (x.captain || '-')) + (x.blocked ? ' · حظره' : ''), 'mut', box);
   if (x.note) { var n = h('div', x.note, null, box); n.style.cssText = 'white-space:pre-wrap;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--card2);font-weight:700'; }
   if (full && x.pickup_name) h('div', x.pickup_name + ' ← ' + (x.dest_name || 'بدون وجهة'), 'mut', box);
@@ -208,7 +143,7 @@ async function mfaWarn() {
     w.style.cssText = 'background:#7a1010;color:#fff;padding:12px 14px;font-weight:800;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap';
     var t = document.createElement('span'); t.textContent = '⚠️ حسابك بلا تحقق بخطوتين. إذا حدا عرف كلمة السر بيفوت على كل بيانات الناس.';
     var b = document.createElement('button'); b.className = 'sm'; b.textContent = 'فعّله هلأ'; b.style.cssText = 'width:auto;background:#fff;color:#7a1010';
-    b.onclick = function () { goTab('mfa'); };
+    b.onclick = function () { tab = 'mfa'; document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('on', x.textContent === 'الأمان'); }); show(); };
     w.append(t, b);
     var hd = app.querySelector('header'); app.insertBefore(w, hd ? hd.nextSibling : app.firstChild);
   } catch (e) {}
@@ -236,7 +171,7 @@ async function sosCheck() {
   if (!sosBar || !sosBar.isConnected) {
     sosBar = document.createElement('button');
     sosBar.style.cssText = 'position:sticky;top:0;z-index:1000;display:block;width:100%;padding:14px;border:0;background:#d92d20;color:#fff;font:900 17px Cairo,sans-serif;cursor:pointer';
-    sosBar.onclick = function () { goTab('sos'); };
+    sosBar.onclick = function () { tab = 'sos'; document.querySelectorAll('nav button').forEach(function (b) { b.classList.toggle('on', b.textContent === 'الطوارئ'); }); show(); };
     app.insertBefore(sosBar, app.firstChild);
   }
   sosBar.textContent = '🚨 في ' + n + ' بلاغ طوارئ جديد! اكبس هون';
@@ -284,11 +219,13 @@ var PAGES = {
   home: async function () {
     var d = await overview(), ps = await sb.rpc('admin_phone_signup').then(function (x) { return x.data; }, function () { return null; });
     body.innerHTML = '';
-    var cm = d.today.commission != null ? d.today.commission : null, inc = h('div', null, 'card inc'); h('span', 'دخلك اليوم', null, inc);
-    h('b', money(cm != null ? cm : (Number(d.today.revenue) || 0) * d.commission_percent / 100), null, inc); h('i', ' دينار', null, inc); h('div', 'من رحلات قيمتها ' + money(d.today.revenue) + ' دينار · عمولتك ' + d.commission_percent + '%', null, inc);
-    if (window.adminRole === 'owner') { var qk = h('div', null, 'grid2'); [['charge', 'شحن كابتن', 'cash'], ['code', 'كود كليك', 'tag']].forEach(function (x) { var b = h('button', null, 'card quick2', qk); b.type = 'button'; b.append(ico(x[2], 26), x[1]); b.onclick = function () { goTab('cash', x[0]); }; }); }
-    var t = h('div', null, 'grid2');
-    [['الطلبات اليوم', d.today.orders], ['خلصت', d.today.finished], ['انلغت', d.today.cancelled], ['كباتن متصلين', d.online_drivers]].forEach(function (x) { var b = h('div', x[0], 'tile', t); h('b', String(x[1]), null, b); });
+    h('h3', 'اليوم');
+    var t = h('div', null, 'tiles');
+    [['الطلبات', d.today.orders], ['رحلات منتهية', d.today.finished], ['ملغاة', d.today.cancelled], ['الدخل (عمولتك ' + d.commission_percent + '%)', money(d.today.commission != null ? d.today.commission : Math.round(d.today.revenue * d.commission_percent / 100)), 'قيمة الرحلات: ' + money(d.today.revenue)],
+     ['كباتن متصلين هلأ', d.online_drivers], ['كباتن بانتظار الموافقة', d.pending_drivers]].forEach(function (x) {
+      var b = h('div', x[0], 'tile', t); h('b', String(x[1]), null, b);
+      if (x[2]) { var sm = h('div', x[2], 'mut', b); sm.style.fontSize = '12px'; }
+    });
     if (ps) { // تسجيل رقم الشريحة: عدّاد وزر توقيف
       var pc = h('div', null, 'card'); h('b', '📞 تسجيل بالرقم: ' + (ps.on ? 'شغّال' : 'متوقف'), null, pc);
       h('div', 'آخر 24 ساعة: ' + ps.ok + ' من ' + ps.max + ' · مرفوض: ' + ps.no + (ps.ok >= 20 ? ' ⚠️ أكثر من العادة' : ''), 'mut', pc);
@@ -300,10 +237,10 @@ var PAGES = {
     }
     if (d.pending_drivers > 0) {
       var go = h('button', '⏳ في ' + d.pending_drivers + ' كابتن بانتظار موافقتك', 'p');
-      go.onclick = function () { goTab('drivers'); };
+      go.onclick = function () { document.querySelectorAll('nav button')[2].click(); };
     }
     var low = (d.drivers || []).filter(function (x) { return x.rating != null && +x.rating < 3.5; });
-    if (low.length) { var lw = h('button', '⚠️ في ' + low.length + ' كابتن تقييمه تحت 3.5', 'p'); lw.style.background = '#b91c1c'; lw.onclick = function () { goTab('drivers'); }; }
+    if (low.length) { var lw = h('button', '⚠️ في ' + low.length + ' كابتن تقييمه تحت 3.5', 'p'); lw.style.background = '#b91c1c'; lw.onclick = function () { document.querySelectorAll('nav button')[2].click(); }; }
     h('button', '⬇️ تنزيل آخر الطلبات (Excel)', 'sm', body).onclick = function () {
       var rows = [['التاريخ', 'الحالة', 'من', 'إلى', 'السعر', 'الزبون', 'الكابتن', 'سبب الإلغاء']];
       (d.recent || []).forEach(function (o) { rows.push([new Date(o.at).toLocaleString('sv-SE', { timeZone: 'Asia/Amman' }).slice(0, 16), ST[o.status] || o.status, o.pickup_name, o.dest_name, o.price, o.customer, o.driver, o.cancel_reason]); });
@@ -419,8 +356,7 @@ var PAGES = {
             alert(tp.error ? 'ما زبطت: ' + (/owner_only/.test(tp.error.message) ? 'هاي لصاحب التطبيق بس' : 'جرّب كمان مرة') : 'كلمة السر المؤقتة:\n' + tp.data + '\n\nاعطيه ياها، وخليه يغيّرها من حسابه.');
           };
         })(c, box);
-        var act = h('button', 'إجراءات', 'sm red', box), more = h('div', null, 'acts', box); more.hidden = true; act.setAttribute('aria-expanded', 'false'); act.onclick = function () { more.hidden = !more.hidden; act.setAttribute('aria-expanded', String(!more.hidden)); };
-        var b = h('button', c.blocked ? 'فك الإيقاف' : 'إيقاف الحساب', 'sm ' + (c.blocked ? 'ok' : 'no'), more);
+        var b = h('button', c.blocked ? 'فك الإيقاف' : 'إيقاف الحساب', 'sm ' + (c.blocked ? 'ok' : 'no'), box);
         b.onclick = async function () {
           if (!(await ylAsk((c.blocked ? 'فك الإيقاف عن ' : 'إيقاف ') + (c.name || 'الزبون') + '؟' + (c.blocked ? '' : '\nوأي حساب جديد من نفس موبايله ما بيقدر يطلب.')))) return;
           var u = await sb.rpc('admin_set_customer_blocked', { p_id: c.id, p_blocked: !c.blocked });
@@ -428,7 +364,7 @@ var PAGES = {
           load();
         };
         // حذف نهائي، وبيقدر يسجّل من جديد بنفس الرقم أو الإيميل. الإيقاف غير: الحساب بيضل بس ما بيطلب
-        if (c.auth_id) { var db = h('button', '🗑️ حذف الحساب', 'sm no', more); db.onclick = async function () {
+        if (c.auth_id) { var db = h('button', '🗑️ حذف الحساب', 'sm no', box); db.onclick = async function () {
           if (!(await ylAsk('حذف حساب ' + (c.name || 'الزبون') + ' ' + (c.phone || c.email || '') + ' نهائياً؟\n\nاسمه ورقمه وإيميله بينمسحوا وما بيرجعوا، وبيقدر يعمل حساب جديد بنفس الرقم أو الإيميل.' + (c.blocked ? '\n\n⚠️ هالحساب موقوف. إذا حذفته بيقدر يرجع يسجّل، وبينفك المنع عن موبايله كمان.' : ''), 'احذف', 'لا'))) return;
           db.disabled = true;
           var u; try { u = await sb.rpc('owner_delete_customer', { p_auth: c.auth_id }); } catch (e) { u = { error: { message: String(e) } }; }
@@ -561,7 +497,7 @@ var PAGES = {
       var n = { trip: 0, on: 0, off: 0 };
       r.data.forEach(function (d) {
         var k = d.on_trip ? 'trip' : d.status === 'available' && d.seen_s < 180 ? 'on' : 'off'; n[k]++;
-        var col = k === 'trip' ? '#f5a623' : k === 'on' ? '#087443' : '#888';
+        var col = k === 'trip' ? '#f5a623' : k === 'on' ? '#3DDC84' : '#888';
         L.circleMarker([d.lat, d.lng], { radius: 8, color: '#000', weight: 1, fillColor: col, fillOpacity: .95 })
           .bindPopup(popTxt([d.name || 'كابتن', d.phone || '', (k === 'trip' ? 'برحلة' : k === 'on' ? 'متصل' : 'غير متصل') + ' · آخر موقع قبل ' + Math.round(d.seen_s / 60) + ' د'])).addTo(layer);
         pts.push([d.lat, d.lng]);
@@ -585,25 +521,20 @@ var PAGES = {
     r.data.forEach(function (x) {
       var c = h('div', null, 'card'), top = h('div', null, 'row', c);
       h('b', (x.name || 'كابتن') + (x.phone ? ' · ' + x.phone : ''), null, top);
-      var bl = h('b', money(x.balance), null, top); bl.style.color = +x.balance < 0 ? '#B42318' : '#087443';
+      var bl = h('b', money(x.balance), null, top); bl.style.color = +x.balance < 0 ? '#ff8a8a' : '#3DDC84';
       if (stop != null && +x.balance <= stop) h('span', 'موقوف: ما بيوصله طلبات', 'tag t-cancelled', c);
       if (x.last_topup) h('div', 'آخر شحن: ' + when(x.last_topup), 'mut', c);
-      // الشحن من مكان واحد بس، حتى عملية معلّقة ما تنعاد من شاشة ثانية
-      if (window.adminRole === 'owner') h('button', 'شحن أو خصم', 'sm ok', c).onclick = function () { goTab('cash', x); };
+      var row = h('div', null, 'row', c); row.style.gap = '8px';
+      var amt = h('input', null, null, row); amt.type = 'number'; amt.step = '0.01'; amt.placeholder = 'المبلغ'; amt.style.flex = '1';
+      h('button', 'اشحن', 'sm ok', row).onclick = async function () {
+        var me = this, v = rr2(+amt.value), wp = walletPend(); me.disabled = true; try { if (wp && !(wp.c === x.captain_id && wp.v === v)) return await walletOp(x, v); if (!v) return alert('اكتب المبلغ');
+        if (!(await ylAsk((v > 0 ? 'شحن ' : 'خصم ') + money(Math.abs(v)) + (v > 0 ? ' لـ ' : ' من ') + (x.name || 'الكابتن') + '؟'))) return;
+        await walletOp(x, v); } finally { me.disabled = false; }
+      };
     });
     if (!r.data.length) h('p', 'ما في كباتن', 'mut');
   },
   mfa: async function () { await mfaSetup(); },
-  cash: async function () { body.innerHTML = ''; rrCash(sb, h('div'), cashTab); },
-  more: async function () {
-    body.innerHTML = ''; var g = h('div', null, 'grid3'), own = window.adminRole === 'owner';
-    [['cash', 'شحن', 'cash'], ['wallets', 'المحافظ', 'wal'], ['promos', 'أكواد الخصم', 'tag'], ['settings', 'الأسعار', 'gear'], ['map', 'الخريطة', 'map'], ['ratings', 'التقييمات', 'star'], ['cancels', 'الإلغاءات', 'x'], ['push', 'الإشعارات', 'bell'], ['news', 'الإعلانات', 'mega'], ['complaints', 'الشكاوي', 'chat'], ['sos', 'الطوارئ', 'sos'], ['deletions', 'طلبات الحذف', 'user'], ['audit', 'السجل', 'log'], ['errors', 'الأخطاء', 'alert']].forEach(function (t) {
-      if ((t[0] === 'cash' && !own) || (t[0] === 'settings' && window.adminRole === 'support')) return;
-      var b = h('button', null, 'card' + (t[0] === 'cash' ? ' hot' : ''), g); b.type = 'button'; b.append(ico(t[2], 28), t[1]); b.onclick = function () { goTab(t[0]); };
-    });
-    var s = h('button', null, 'card line'); s.type = 'button'; var d = document.createElement('span'); h('b', 'حسابي والأمان', null, d); h('small', 'كلمة السر، المصادقة، موبايل احتياط', null, d); s.append(ico('lock'), d); s.onclick = function () { goTab('mfa'); };
-    h('button', 'تسجيل خروج', 'card out').onclick = signOutHere;
-  },
   audit: async function () {
     var r = await sb.from('admin_audit').select('*').order('at', { ascending: false }).limit(150);
     if (r.error) throw r.error;
@@ -748,7 +679,7 @@ var PAGES = {
         pushDraft = { aud: cap ? 'captain' : 'passenger', promo: cap || bal ? '' : p.code,
           title: cap || bal ? 'رصيد هدية ' + money(p.amount) + ' 🎁' : 'خصم ' + (p.percent ? p.percent + '%' : money(p.amount)) + ' على رحلتك 🎁',
           body: 'استعمل الكود ' + p.code + (p.expires_at ? ' قبل ' + fmtDay(p.expires_at) : '') };
-        goTab('push');
+        app.querySelector('nav button[data-t=push]').click();
       };
     });
   },
@@ -969,9 +900,9 @@ function orderCard(o, live) {
   }
   h('div', 'الزبون: ' + (o.customer || '-') + (live && o.customer_phone ? ' (' + o.customer_phone + ')' : '') +
     ' · الكابتن: ' + (o.driver || '-') + (live && o.driver_phone ? ' (' + o.driver_phone + ')' : '') + ' · ' + when(o.at), 'mut', c);
-  var fl = h('div', o.km_flag ? '⚠️ راجع الطريق والسعر: قياس المسافة ناقص أو غريب' : '', 'mut', c); fl.style.color = '#8A5300';
+  var fl = h('div', o.km_flag ? '⚠️ راجع الطريق والسعر: قياس المسافة ناقص أو غريب' : '', 'mut', c); fl.style.color = '#ffcf6b';
   if (o.trip_id) revTrip(o.trip_id, function (a) { fl.textContent = '⚠️ ' + a.join(' + '); });
-  if (o.cancel_reason) h('div', 'سبب الإلغاء: ' + o.cancel_reason, 'mut', c).style.color = '#B42318';
+  if (o.cancel_reason) h('div', 'سبب الإلغاء: ' + o.cancel_reason, 'mut', c).style.color = '#ff9c9c';
   // رحلة علقانة: الإدارة بتقدر تنهيها أو تلغيها
   if (live && ['coming', 'arrived', 'started'].indexOf(o.status) > -1) {
     var row = h('div', null, 'row', c);
@@ -993,10 +924,10 @@ async function driverCard(d, st, pct, parent) {
   h('span', d.approval === 'approved' ? 'مقبول' : d.approval === 'rejected' ? 'مرفوض' : d.approval === 'suspended' ? 'موقوف' : 'بانتظار المراجعة',
     'tag ' + (d.approval === 'approved' ? 't-finished' : d.approval === 'pending' ? 't-pending' : 't-cancelled'), top);
   h('div', 'الهاتف: ' + (d.phone || '-') + ' · السيارة: ' + (d.car_type || '-') + (d.car_color ? ' ' + d.car_color : '') + ' ' + (d.plate || ''), 'mut', box);
-  if (d.edited_at && d.approval === 'suspended') h('div', '⚠️ غيّر بياناته وهو موقوف (' + when(d.edited_at) + '). راجعها قبل ما ترجّعه.', null, box).style.color = '#B42318';
+  if (d.edited_at && d.approval === 'suspended') h('div', '⚠️ غيّر بياناته وهو موقوف (' + when(d.edited_at) + '). راجعها قبل ما ترجّعه.', null, box).style.color = '#ff8a8a';
   if (st) h('div', 'رحلات: ' + st.trips + ' · دخل: ' + money(st.revenue) + ' · عمولة (' + pct + '%): ' + money(st.commission) +
     ' · تقييم: ' + (st.rating != null ? st.rating + ' ⭐' : '-') + ' · ' + (d.status === 'available' ? '🟢 متصل' : d.status === 'busy' ? '🟡 برحلة' : '⚫ غير متصل'), null, box);
-  var rv = h('div', '', null, box); rv.style.color = '#8A5300';
+  var rv = h('div', '', null, box); rv.style.color = '#ffcf6b';
   revAll().then(function (m) {
     var x = m[d.id]; if (!x) return;
     rv.textContent = [x.n ? '⚠️ ملاحظات آخر 30 يوم: ' + x.n + ' (' + x.kinds.map(function (k) { return k.label + ': ' + k.n; }).join('، ') + ')' : '', x.cancels ? 'لغى ' + x.cancels + (x.cancels_arrived ? '، منها ' + x.cancels_arrived + ' بعد ما وصل' : '') : ''].filter(Boolean).join(' · ');
@@ -1005,10 +936,10 @@ async function driverCard(d, st, pct, parent) {
   var ex = h('div', null, 'row', box); ex.style.cssText = 'flex-wrap:wrap;gap:8px;margin:6px 0';
   [['license_expires', 'انتهاء الرخصة'], ['papers_expires', 'انتهاء أوراق السيارة']].forEach(function (f) {
     var l = h('label', f[1] + ' ', 'mut', ex); var i = h('input', null, null, l); i.type = 'date'; i.value = d[f[0]] || '';
-    var soon = d[f[0]] && (new Date(d[f[0]]) - Date.now()) < 30 * 864e5; if (soon) l.style.color = '#B42318';
+    var soon = d[f[0]] && (new Date(d[f[0]]) - Date.now()) < 30 * 864e5; if (soon) l.style.color = '#ffb4b4';
     i.onchange = async function () { var patch = {}; patch[f[0]] = i.value || null; var u = await sb.from('drivers').update(patch).eq('id', d.id); if (u.error) alert(u.error.message); };
   });
-  if (st && st.rating != null && +st.rating < 3.5) { var w = h('div', '⚠️ تقييمه نزل تحت 3.5، تواصل معه', null, box); w.style.cssText = 'color:#B42318;font-weight:800'; box.style.borderColor = '#b91c1c'; }
+  if (st && st.rating != null && +st.rating < 3.5) { var w = h('div', '⚠️ تقييمه نزل تحت 3.5، تواصل معه', null, box); w.style.cssText = 'color:#ffb4b4;font-weight:800'; box.style.borderColor = '#b91c1c'; }
   // آخر التقييمات مع تعليقات الزبائن (بتنجاب لما تكبس)
   var rb = h('button', '⭐ التقييمات والتعليقات', 'sm', box), rl = null;
   rb.onclick = async function () {
@@ -1020,7 +951,7 @@ async function driverCard(d, st, pct, parent) {
     if (!q.data.length) { rl.textContent = 'ما في تقييمات لسا'; return; }
     q.data.forEach(function (x) {
       var it = h('div', null, null, rl); it.style.cssText = 'padding:6px 0;border-bottom:1px solid var(--line)';
-      var st = h('b', '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), null, it); st.style.cssText = 'color:#B77900;letter-spacing:1px;direction:ltr;display:inline-block';
+      var st = h('b', '★'.repeat(x.stars) + '☆'.repeat(5 - x.stars), null, it); st.style.cssText = 'color:#F5B301;letter-spacing:1px;direction:ltr;display:inline-block';
       h('span', '  ' + when(x.at) + (x.customer ? ' · ' + x.customer : '') + (x.blocked ? ' · 🚫 حظره' : ''), 'mut', it);
       if (x.note) h('div', x.note, null, it);
     });
@@ -1029,7 +960,7 @@ async function driverCard(d, st, pct, parent) {
   for (var doc of [['الهوية', d.id_url], ['الرخصة', d.license_url], ['السيارة', d.vehicle_url]]) {
     if (!doc[1]) { h('span', doc[0] + ': ما انرفعت  ', 'mut', links); continue; }
     // الورقة لازم تكون بمجلد الكابتن نفسه (ما يحط رابط لورقة كابتن تاني)
-    if (!d.auth_id || String(doc[1]).indexOf(d.auth_id + '/') !== 0 || String(doc[1]).indexOf('..') > -1) { var bad = h('span', doc[0] + ': ⚠️ رابط مش إلو  ', null, links); bad.style.color = '#B42318'; continue; }
+    if (!d.auth_id || String(doc[1]).indexOf(d.auth_id + '/') !== 0 || String(doc[1]).indexOf('..') > -1) { var bad = h('span', doc[0] + ': ⚠️ رابط مش إلو  ', null, links); bad.style.color = '#ffb4b4'; continue; }
     var s = await sb.storage.from('captain-docs').createSignedUrl(doc[1], 3600);
     if (s.error) { h('span', doc[0] + ': خطأ  ', 'mut', links); continue; }
     var a = h('a', 'عرض ' + doc[0], null, links); a.href = s.data.signedUrl; a.target = '_blank'; a.style.marginLeft = '14px';
@@ -1077,3 +1008,24 @@ async function driverCard(d, st, pct, parent) {
 sb.auth.getSession().then(function (r) { if (r.data.session) return start(); if (window.rrStay && rrStay(sb, 'rr-admin-auth', r)) return; login(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
+// عملية شحن ما وصل ردها بتضل محفوظة برقمها لحد ما تنحسم، وما بتنعمل عملية غيرها قبلها
+function walletPend() { try { return JSON.parse(localStorage.getItem('rr_adm_topup')); } catch (e) { return null; } }
+async function walletOp(x, v) {
+  var q = walletPend(), K = 'rr_adm_topup';
+  var pendName = q ? null : (x.name || 'الكابتن');
+  if (q && q.c !== x.captain_id) { var dr; try { dr = await Promise.race([sb.from('drivers').select('name,first_name,phone').eq('auth_id', q.c).maybeSingle(), new Promise(function(r){setTimeout(r,5000)})]); } catch(e3){ dr = null; } pendName = dr && dr.data ? (dr.data.first_name || dr.data.name || ('كابتن ' + String(dr.data.phone || q.c).slice(0,4) + '…')) : (q.n || 'كابتن غير معروف'); }
+  else if (q) pendName = x.name || 'الكابتن';
+  if (q && !(q.c === x.captain_id && q.v === v) && !(await ylAsk('في عملية قبلها ما وصلنا ردها: ' + rrMoney(q.v) + ' لـ ' + pendName + '. لازم نتأكد منها أول، وما رح تنحسب مرتين. نتأكد هلأ؟'))) return;
+  if (!q) { q = { op: crypto.randomUUID(), c: x.captain_id, v: v, n: pendName }; localStorage.setItem(K, JSON.stringify(q)); }
+  var u; try { u = await sb.rpc('topup_charge', { p_op: q.op, p_captain: q.c, p_amount: q.v, p_note: null }); } catch (e) { u = { error: e }; }
+  if (u.error) {
+    var m = String(u.error.message || '');
+    if (!/owner_only|bad_amount|bad_op|no_captain|op_reused/.test(m)) return alert('ما وصلنا رد. اضغط كمان مرة، ما رح تنحسب مرتين.');
+    localStorage.removeItem(K);
+    return alert(/owner_only/.test(m) ? 'تعديل المحافظ بس لصاحب التطبيق، وبعد رمز التحقق' : /bad_amount/.test(m) ? 'المبلغ لازم يكون لحد 500 دينار، وبخانتين بعد الفاصلة' : 'ما زبطت العملية. حدّث الصفحة وجرّب كمان مرة.');
+  }
+  localStorage.removeItem(K);
+  if (u.data.dup) await alert('العملية (' + rrMoney(q.v) + ' لـ ' + pendName + ') كانت واصلة من أول مرة، وما انحسبت مرة ثانية. رصيده هلأ: ' + rrMoney(u.data.balance) + '. إذا دفعلك من جديد، اعمل عملية جديدة.');
+  else await alert((q.v > 0 ? 'انشحن ' : 'انخصم ') + rrMoney(Math.abs(q.v)) + ' · ' + pendName + '. رصيده هلأ: ' + rrMoney(u.data.balance));
+  document.querySelector('nav button.on').click();
+}
