@@ -70,13 +70,14 @@
   .pill{display:inline-flex;align-items:center;gap:9px;background:var(--bg2);border:1px solid var(--line-2);
     padding:8px 15px;border-radius:999px;font-weight:800;font-size:13.5px;color:var(--ink-2);box-shadow:var(--shadow-s)}
   .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-soft)}
-  .hero h1{font-size:clamp(38px,6vw,68px);letter-spacing:-.5px;margin:20px 0 14px}
+  .hero h1{line-height:1.3;font-size:clamp(38px,6vw,68px);letter-spacing:-.5px;margin:20px 0 14px}
   .hero h1 .l2{color:var(--red)}
   .hero p.lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:540px;font-weight:500}
   .hero-cta{display:flex;flex-wrap:wrap;gap:13px;margin-top:30px}
   .btn{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:16.5px;padding:15px 26px;border-radius:14px;transition:.2s;cursor:pointer;border:none}
   .btn-red{background:var(--red);color:#fff;box-shadow:0 12px 26px rgba(224,26,43,.30)}
   .btn-red:hover{background:var(--red-ink);transform:translateY(-2px)}
+  .btn svg{flex:none}
   .btn-ghost{background:var(--bg2);color:var(--ink);border:1.5px solid var(--line-2);box-shadow:var(--shadow-s)}
   .btn-ghost:hover{border-color:var(--ink);transform:translateY(-2px)}
   .hero-trust{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
@@ -276,6 +277,7 @@
     .hero{padding:40px 0 20px}
     .strip-in .sep{display:none}
     .hero-cta .btn{flex:1 1 100%;justify-content:center}
+    .f1{right:-6px}.f2{left:-6px}.f3{right:-4px}
   }
   .burger{flex:none}
   @media(max-width:440px){.nav-in{gap:10px}.brand{gap:9px;flex:none}.brand-tx span{display:none}.nav-cta{padding:10px 13px;font-size:14px;margin-inline-start:auto}.nav-cta svg{display:none}}
@@ -325,18 +327,9 @@
   <div class="wrap hero-grid">
     <div class="hero-tx">
       <span class="pill rv"><span class="dot"></span> خدمة تنقّل أردنية · إربد</span>
-      <h1 class="rv">مشاويرك في إربد<br><span class="l2">بضغطة زر</span></h1>
+      <h1 class="rv">مشاويرك في إربد<br><span class="l2">قريبا</span></h1>
       <p class="lead rv">اطلب سيارة من مكانك، شوف السعر التقريبي قبل ما تأكّد، وتابع كابتنك لحظة بلحظة على الخريطة لحد ما يوصلك — وادفع كاش بكل بساطة.</p>
-      <div class="hero-cta rv">
-        <a href="#app" class="btn btn-red">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 16l2-6h12l2 6v3H4z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.3" fill="#fff"/><circle cx="16.5" cy="16.5" r="1.3" fill="#fff"/></svg>
-          شوف التطبيق
-        </a>
-        <a href="#download" class="btn btn-ghost">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14" stroke="#14151c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          حمّل التطبيق
-        </a>
-      </div>
+      <div class="hero-cta rv"><a class="btn btn-red" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="btn btn-ghost" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div>
       <div class="hero-trust rv">
         <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 19l-4.8 2.5.9-5.4L4.2 8.3l5.4-.8z" fill="#d79a1e"/></svg> أسعار واضحة بالعداد</div>
         <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15a35a" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#15a35a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> كاش عند الوصول</div>
@@ -489,9 +482,9 @@
 <section class="pad" id="download" style="background:linear-gradient(180deg,var(--bg),#fff)">
   <div class="wrap">
     <div class="shead rv">
-      <span class="tag">حمّل التطبيق</span>
-      <h2>ابدأ مع RooRide الآن</h2>
-      <p>اختر تطبيق الراكب أو الكابتن، وقريباً بتلاقيهم على Google Play.</p>
+      <span class="tag">التطبيقات</span>
+      <h2>RooRide قريبا</h2>
+      <p>تطبيق الراكب وتطبيق الكابتن قريبا على Google Play. تابعنا لتعرف الموعد.</p>
     </div>
     <div class="dl-grid">
       <div class="dl rv">
@@ -535,7 +528,7 @@
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أدفع؟</h4><span class="chev">▾</span></div><div class="qa"><p>الدفع كاش للكابتن عند الوصول. وتقدر تستخدم كود خصم قبل تأكيد الرحلة إذا كان عندك.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>هل أقدر أتابع الكابتن؟</h4><span class="chev">▾</span></div><div class="qa"><p>أكيد. بتشوف موقع الكابتن على الخريطة والوقت المتوقّع لوصوله، وتقدر تتواصل معه مباشرة عبر الاتصال أو الواتساب أو الرسالة من داخل التطبيق.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>في زر طوارئ؟</h4><span class="chev">▾</span></div><div class="qa"><p>نعم، يوجد زر طوارئ متاح أثناء الرحلة لأي موقف طارئ. سلامتك أولويتنا.</p></div></div>
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>وين الخدمة متوفرة؟</h4><span class="chev">▾</span></div><div class="qa"><p>خدمة RooRide متوفرة داخل مدينة إربد ومناطقها.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>وين رح تكون الخدمة متوفرة؟</h4><span class="chev">▾</span></div><div class="qa"><p>قريبا، والبداية من مدينة إربد ومناطقها.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>أقدر أضيف ملاحظة أو أطلب لشخص ثاني؟</h4><span class="chev">▾</span></div><div class="qa"><p>نعم، من شاشة تفاصيل الرحلة تقدر تضيف ملاحظة للكابتن أو تطلب الرحلة لشخص ثاني.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>أقدر ألغي الرحلة؟</h4><span class="chev">▾</span></div><div class="qa"><p>تقدر تلغي قبل ما تبلش الرحلة، حتى لو الكابتن وصل. حاول تلغي بأسرع وقت احتراماً لوقت الكابتن.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أحذف حسابي؟</h4><span class="chev">▾</span></div><div class="qa"><p>من القائمة بالتطبيق ← "حذف حسابي"، أو ابعتلنا على rooridejo@gmail.com. <a href="delete-account/" style="color:var(--red);font-weight:800">كل التفاصيل هون</a>.</p></div></div>
@@ -686,6 +679,8 @@
         <h5>تواصل</h5>
         <a href="https://wa.me/962781972621">واتساب: <span class="en">+962 78 197 2621</span></a>
         <a href="mailto:rooridejo@gmail.com"><span class="en">rooridejo@gmail.com</span></a>
+        <a href="https://www.instagram.com/rooride/" rel="noopener">انستقرام</a>
+        <a href="https://www.facebook.com/1455426014328139" rel="noopener">فيسبوك</a>
         <a href="customer/terms.html">شروط الاستخدام</a>
         <a href="privacy/">سياسة الخصوصية</a>
         <a href="delete-account/">حذف الحساب</a>
