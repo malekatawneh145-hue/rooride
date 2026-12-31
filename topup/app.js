@@ -64,7 +64,9 @@
   }
 
   // ===== الرئيسية =====
+  var seen = false;
   function home() {
+    if (!seen && window.rrSeen) { seen = true; rrSeen(sb, 'cash'); }
     var nav = h('nav', { 'aria-label': 'الأقسام' });
     [['charge', 'شحن'], ['code', 'كود كليك'], ['log', 'السجل']].forEach(function (t) { nav.append(h('button', { type: 'button', 'data-t': t[0], onclick: function () { go(t[0]); } }, t[1])); });
     body = h('div', { className: 'body' });
