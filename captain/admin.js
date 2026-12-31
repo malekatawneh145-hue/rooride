@@ -138,13 +138,7 @@ async function start(force) {
   app.innerHTML = '';
   var role = await sb.rpc('admin_role').then(function (r) { return r.data; }, function () { return null; });
   var hd = h('header', null, null, app), li = h('img', null, null, hd); li.src = 'admin-192.png?v=5'; li.alt = '';
-  var ttl = h('b', '', null, hd), who = h('button', '', 'who', hd); who.hidden = true; who.type = 'button'; who.title = 'غيّر اسمك';
-  who.onclick = async function () {
-    var v = await ylPrompt('اسمك اللي بيطلع فوق وبالسجل', window.myName || ''); if (v == null || v.trim() === window.myName) return;
-    var r; try { r = await sb.rpc('set_my_name', { p_name: v }); } catch (e) { r = { error: e }; }
-    if (r.error) return alert(/bad_name/.test(r.error.message || '') ? 'الاسم لازم يكون من حرفين لـ40 حرف' : isNet(r.error) ? 'ما في نت. تأكد من الاتصال' : 'ما زبط، جرّب كمان مرة');
-    window.myName = who.textContent = r.data; ylToast('تغيّر الاسم');
-  };
+  var ttl = h('b', '', null, hd), who = h('span', '', 'who', hd); who.hidden = true;
   sb.rpc('my_name').then(function (r) { if (r.data) { window.myName = r.data; who.textContent = r.data; who.hidden = false; } }, function () {});
   body = h('main', null, null, app);
   var nav = h('nav', null, 'bn', app); nav.setAttribute('aria-label', 'الأقسام');
