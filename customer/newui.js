@@ -70,7 +70,6 @@ function fill(){
 var who=function(x){return '<div class="av">'+((/^https:/.test(x.avatar||''))?'<img src="'+esc(x.avatar)+'" alt="">':I('user',44,1))+'</div><div style="flex:1"><b style="font-size:19px">'+esc(x.name)+'</b><div style="font-weight:700;font-size:15px">'+(x.rating!=null?'<span style="color:#F5A400">★</span> '+esc(x.rating):'')+'</div></div>'};
 var car=function(x){return '<div><b style="font-size:17px">'+esc([x.car_type,x.car_color].filter(Boolean).join(' · '))+'</b><div class="pl">'+esc(x.plate)+'</div></div>'};
 var fare=function(x){
-  if(x.status=='started')return ''; // السعر النهائي بالفاتورة
   var d=+x.discount||0,v=x.price!=null?x.price:x.meter_fare;
   return '<div class="fr2"><span>'+(x.price!=null?'السعر التقريبي · كاش':'حسب العداد · كاش')+(x.promo_code?'<small>كود '+esc(x.promo_code)+'</small>':'')+'</span><b>'+(v!=null?mny(v-d):'')+'</b></div>'};
 setInterval(function(){

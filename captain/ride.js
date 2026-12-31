@@ -192,7 +192,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=7.02' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=9.02' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -297,19 +297,13 @@ window.rideHome = async function (sb, driver) {
   // أثر السيارة: خط بينرسم وراها من مكانها (عرض بس). فراغ بالموقع بيبلّش خط جديد بدل خط مستقيم
   // محفوظ بالموبايل، لو تسكّر التطبيق وانفتح بيرجع
   var trs = [], trK = null, trP = null, trS = 0;
-  // فاصل بالموقع (الشاشة كانت مطفية): منمشي الخط مع الطريق بدل خط مستقيم فوق البيوت، إذا النقطتين عالطريق
-  function road(a, b) {
-    var c = linePts; if (!c || c.length < 3) return [a, b];
-    function near(p) { var bi = -1, bd = .06; for (var i = 0; i < c.length; i++) { var d = kmTo(c[i], p); if (d < bd) { bd = d; bi = i; } } return bi; }
-    var i = near(a), j = near(b); return i < 0 || j <= i ? [a, b] : [a].concat(c.slice(i, j + 1), [b]);
-  }
   function trail(p, acc) {
     var k = curTrip ? (curTrip.trip_id || curTrip) + (curSt === 'started' ? 's' : 'c') : null;
     if (k !== trK) {
       trs.forEach(function (t) { map.remove(t.l); if (t.dl) map.remove(t.dl); }); trs = []; trP = null;
       try {
         if (!k) localStorage.removeItem('rr_cap_trail');
-        else { var o = JSON.parse(localStorage.getItem('rr_cap_trail') || 'null'); if (o && o.k === k) o.s.forEach(function (q, qi) { var pts = q.p || q; var dl = null; if (q.d && qi > 0) { var prev = trs[trs.length - 1]; if (prev && prev.pts.length) dl = map.dashline(road(prev.pts[prev.pts.length - 1], pts[0])); } trs.push({ pts: pts, dash: q.d, l: pts.length > 1 ? map.line(pts) : null, dl: dl }); trP = pts[pts.length - 1]; }); }
+        else { var o = JSON.parse(localStorage.getItem('rr_cap_trail') || 'null'); if (o && o.k === k) o.s.forEach(function (q, qi) { var pts = q.p || q; var dl = null; if (q.d && qi > 0) { var prev = trs[trs.length - 1]; if (prev && prev.pts.length) dl = map.dashline([prev.pts[prev.pts.length - 1], pts[0]]); } trs.push({ pts: pts, dash: q.d, l: pts.length > 1 ? map.line(pts) : null, dl: dl }); trP = pts[pts.length - 1]; }); }
       } catch (e) {}
       trK = k;
     }
@@ -317,7 +311,7 @@ window.rideHome = async function (sb, driver) {
     if (acc > 30) return;
     var d = trP ? kmTo(trP, p) * 1000 : 0, t = trs[trs.length - 1];
     if (!t || (d > 60 && d < 5000)) {
-      if (t && t.pts.length > 0 && d > 60) { var dl = map.dashline(road(t.pts[t.pts.length - 1], p)); trs.push({ pts: [p], l: null, dl: dl, dash: true }); }
+      if (t && t.pts.length > 0 && d > 60) { var dl = map.dashline([t.pts[t.pts.length - 1], p]); trs.push({ pts: [p], l: null, dl: dl, dash: true }); }
       else trs.push({ pts: [p], l: null, dl: null });
     }
     else if (d >= 5000) { trs.push({ pts: [p], l: null, dl: null }); trP = p; return; }
@@ -335,20 +329,7 @@ window.rideHome = async function (sb, driver) {
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) saveTrail(); });
   window.addEventListener('pagehide', saveTrail);
-  // طلع عن الطريق المرسوم أكثر من 80 متر، 3 مواقع ورا بعض: منجيب طريق جديد من مكانه (مرة كل 30 ثانية بالكثير)
-  var offN = 0, offAt = 0;
-  function reroute() {
-    if (!me || !linePts || linePts.length < 3 || !curTrip) { offN = 0; return; }
-    var kx = 111320 * Math.cos(me[0] * Math.PI / 180), bd = 1e9;
-    for (var i = 1; i < linePts.length; i++) {
-      var a = linePts[i - 1], b = linePts[i], ax = (a[1] - me[1]) * kx, ay = (a[0] - me[0]) * 111320, dx = (b[1] - a[1]) * kx, dy = (b[0] - a[0]) * 111320, l = dx * dx + dy * dy, u = l ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l)) : 0;
-      bd = Math.min(bd, Math.hypot(ax + u * dx, ay + u * dy));
-    }
-    offN = bd > 80 && meAcc < 40 ? offN + 1 : 0;
-    if (offN >= 3 && Date.now() - offAt > 30000 && routed) { offN = 0; offAt = Date.now(); var g = routed.split(',').map(Number); routed = null; drawRoute(g, true); }
-  }
   function moveCar(p) {
-    reroute();
     var now = Date.now(), v = Math.max(0, +p.coords.speed || 0) * 3.6, s = onLine(me);
     lineDir = s ? s.dir : null; to2 = s ? s.ll : me;
     wantZ = v < 25 ? 17.5 : v > 90 ? 15.8 : 17.5 - (v - 25) / 65 * 1.7;
@@ -488,12 +469,12 @@ window.rideHome = async function (sb, driver) {
     goalMark = line = routed = linePts = null;
   }
 
-  async function drawRoute(goal, keep) { // keep: الخط القديم بيضل لحد ما يجي الجديد، بلا رمش
+  async function drawRoute(goal) {
     var key = goal.join();
     if (routed === key) return;
-    if (!keep) clearRoute();
+    clearRoute();
     routed = key;
-    if (!keep) goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="' + (curSt === 'started' ? '#E50920' : '#087443') + '" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
+    goalMark = map.mark(goal, '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="' + (curSt === 'started' ? '#E50920' : '#087443') + '" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>', 30, 40, 15, 40);
     if (!me) { map.setView(goal, 15); routed = null; return; }
     var pts = [me, goal], km = kmTo(me, goal), min = null;
     try {
@@ -504,10 +485,9 @@ window.rideHome = async function (sb, driver) {
       min = Math.ceil(j.routes[0].duration / 60);
     } catch (e) { setTimeout(function () { if (routed === key) routed = null; }, 25000); }
     if (routed !== key) return;
-    if (keep && pts.length < 3) return;
     map.remove(line);
+    line = null; // الخط ورا السيارة بس (trail)
     linePts = pts;
-    line = pts.length > 2 ? map.line(pts, true) : null; // الطريق للوجهة. إذا الخدمة ما ردت: بلا خط مستقيم
     // الطريق كامل مرة وحدة لكل وجهة أو حالة. إعادة الرسم (مثلاً رجع النت) ما بتحرّك الخريطة
     if (fitKey !== key + curSt) { fitKey = key + curSt; map.fit(pts); overview(); }
     if (q('rpanel')._meter) return; // بالرحلة الخانات للعداد بس

@@ -52,8 +52,7 @@
   pr.append(el('div','pr',x.price!=null?rrMoney(Number(x.price)-disc):meter?rrMoney(Number(x.meter_fare)-disc):'حسب العداد'),el('div','pm',x.price==null?'عداد · كاش':'كاش · تقريبي'));
   var w=el('div');w.style.cssText='display:flex;align-items:center;gap:10px';
   var l=el('div');l.style.cssText='flex:1;min-width:0';l.append(r1,r2);
-  if(x.status==='started')w.append(l);else w.append(l,pr); // السعر النهائي بالفاتورة
-  b.appendChild(w);
+  w.append(l,pr);b.appendChild(w);
   // العداد لطلبات بدون وجهة (كيلومترات بس)
   if(x.promo_code){
    var pc=el('div','pm','كود '+x.promo_code+(disc?' · وفّرت '+rrMoney(disc):' · الخصم بينحسب آخر الرحلة'));

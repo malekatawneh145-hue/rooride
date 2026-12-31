@@ -162,7 +162,7 @@
    cell('المسافة',dk!=null?dk.toFixed(1)+' كم':'-');
    cell('الوقت',dk!=null?minTxt(Math.max(1,Math.round(dk/22*60))):'-');
    var pr=x.price!=null?rrMoney(+x.price-(+x.discount||0)):'بالعداد';
-   if(x.status!=='started')cell('السعر',pr);c.appendChild(st);
+   cell('السعر',pr);c.appendChild(st);
    var a2=el('div','acts');
    a2.appendChild(act('share','شارك الرحلة',function(){share(x)}));
    var so=act('sos','طوارئ',function(){close();sos(x)});so.style.color='var(--red)';a2.appendChild(so);
