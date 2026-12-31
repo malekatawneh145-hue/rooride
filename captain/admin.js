@@ -269,13 +269,15 @@ async function livePage() {
   var who = h('div'), days = h('div'), last = '', lastD = '';
   function from(x) { return x.since ? 'من ' + new Date(x.since).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) : ''; }
   function open_(t, ph) { goTab(t); var n = 0, w = setInterval(function () { var q = tab === t && body.querySelector('input'); if (q) { clearInterval(w); q.value = ph; if (q.oninput) q.oninput(); } else if (++n > 40) clearInterval(w); }, 100); }
-  function list(title, L, none, say, t) { h('h3', title + ' (' + L.length + ')', null, who); var c = h('div', null, 'card', who); if (!L.length) h('div', none, 'mut', c); L.forEach(function (x) { var r = h(t && x.phone ? 'button' : 'div', null, 'row lrow', c); if (t && x.phone) { r.type = 'button'; r.onclick = function () { open_(t, x.phone); }; } var a = h('span', null, null, r); h('b', x.name, null, a); if (x.phone) { var f = h('small', x.phone, 'mut', a); f.dir = 'ltr'; } h('span', say(x), 'mut', r); }); }
+  function list(title, L, none, say, t) { h('h3', title + ' (' + L.length + ')', null, who); var c = h('div', null, 'card', who); if (!L.length) h('div', none, 'mut', c); L.forEach(function (x) { var r = h(t && x.phone ? 'button' : 'div', null, 'row lrow', c); if (t && x.phone) { r.type = 'button'; r.onclick = function () { open_(typeof t === 'function' ? t(x) : t, x.phone); }; } var a = h('span', null, null, r); h('b', x.name, null, a); if (x.phone) { var f = h('small', x.phone, 'mut', a); f.dir = 'ltr'; } h('span', say(x), 'mut', r); }); }
   function paint() {
     var d = D; if (!d) return; Object.keys(B).forEach(function (k) { B[k].setAttribute('aria-pressed', String(k === pick)); });
-    var s = JSON.stringify([pick, d.customers, d.captains, d.admin, d.cash]); if (s === last) return; last = s; who.innerHTML = '';
+    var s = JSON.stringify([pick, d.customers, d.captains, d.admin, d.cash, d.recent, Math.floor(Date.now() / 60000)]); if (s === last) return; last = s; who.innerHTML = '';
     if (pick === 'passenger') list('الزبائن النشطين الآن', d.customers, 'ما في زبون نشط الآن', function (x) { return x.state === 'trip' ? 'برحلة' : x.state === 'wait' ? 'بيستنى كابتن' : from(x); }, 'customers');
     else list({ captain: 'الكباتن النشطين الآن', online: 'الكباتن المتصلين', on_trip: 'الكباتن برحلة' }[pick], d.captains.filter(function (x) { return pick === 'captain' ? x.open : pick === 'online' ? x.online : x.trip; }), 'ما في كابتن هلأ', function (x) { return x.trip ? 'برحلة' : x.online ? (x.open ? 'متصل' : 'متصل، والتطبيق بالخلفية') : 'فاتح، بس مش متصل'; }, 'drivers');
     if (d.admin) list('تطبيق الإدارة', d.admin, 'ما حدا', from); list('تطبيق الكاش', d.cash, 'ما حدا', from);
+    // اللي سكّر أو نزّل التطبيق: بيضل مبيّن ساعة
+    if (d.recent) list('طلعوا قبل شوي', d.recent, 'ما حدا طلع بآخر ساعة', function (x) { var m = Math.max(0, Math.floor((Date.now() - new Date(x.seen)) / 60000)); return { passenger: 'زبون', captain: 'كابتن', cash: 'كاش' }[x.app] + ' · ' + (m < 1 ? 'هلأ' : m === 1 ? 'قبل دقيقة' : m === 2 ? 'قبل دقيقتين' : m < 11 ? 'قبل ' + m + ' دقايق' : 'قبل ' + m + ' دقيقة'); }, function (x) { return x.app === 'captain' ? 'drivers' : 'customers'; });
   }
   async function go() {
     if (document.hidden) return; if (!g.isConnected) return clearInterval(me);
