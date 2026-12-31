@@ -217,7 +217,7 @@ async function show(quiet) {
 
 var PAGES = {
   home: async function () {
-    var d = await overview();
+    var d = await overview(), ps = await sb.rpc('admin_phone_signup').then(function (x) { return x.data; }, function () { return null; });
     body.innerHTML = '';
     h('h3', 'اليوم');
     var t = h('div', null, 'tiles');
@@ -226,6 +226,15 @@ var PAGES = {
       var b = h('div', x[0], 'tile', t); h('b', String(x[1]), null, b);
       if (x[2]) { var sm = h('div', x[2], 'mut', b); sm.style.fontSize = '12px'; }
     });
+    if (ps) { // تسجيل رقم الشريحة: عدّاد وزر توقيف
+      var pc = h('div', null, 'card'); h('b', '📞 تسجيل بالرقم: ' + (ps.on ? 'شغّال' : 'متوقف'), null, pc);
+      h('div', 'آخر 24 ساعة: ' + ps.ok + ' من ' + ps.max + ' · مرفوض: ' + ps.no + (ps.ok >= 20 ? ' ⚠️ أكثر من العادة' : ''), 'mut', pc);
+      if (ps.on) h('button', 'وقّف التسجيل بالرقم', 'sm no', pc).onclick = async function () {
+        if (!(await ylAsk('توقف التسجيل بالرقم؟\nاللي عندهم حساب بيضلوا يدخلوا عادي، والجداد بيسجّلوا بالإيميل. الترجيع بدو المطوّر.'))) return;
+        var u = await sb.rpc('owner_stop_phone_signup'); if (u.error) return alert(/owner_only/.test(u.error.message) ? 'هاي لصاحب التطبيق بس' : 'ما زبط، جرّب كمان مرة');
+        show();
+      };
+    }
     if (d.pending_drivers > 0) {
       var go = h('button', '⏳ في ' + d.pending_drivers + ' كابتن بانتظار موافقتك', 'p');
       go.onclick = function () { document.querySelectorAll('nav button')[2].click(); };
@@ -293,6 +302,8 @@ var PAGES = {
       list.innerHTML = '';
       var r = await sb.rpc('admin_customers', { p_q: q.value.trim() || null });
       if (r.error) { h('p', r.error.message, null, list); return; }
+      var same = {}, sp = await sb.rpc('admin_same_phone').then(function (x) { return x; }, function () { return {}; });
+      (sp.data || []).forEach(function (x) { same[x.auth_id] = x; });
       r.data = r.data.filter(function (c) { return !(/^(deleted-|$)/.test(c.phone || '') && /@deleted\.invalid$/.test(c.email || '')); }); // المحذوفين ما بيبيّنوا
       h('p', r.data.length + ' زبون', 'mut', list);
       r.data.forEach(function (c) {
@@ -300,8 +311,19 @@ var PAGES = {
         var top = h('div', null, 'row', box);
         h('b', c.name || '-', null, top);
         if (c.blocked) h('span', 'موقوف', 'tag t-cancelled', top);
+        var sm = !c.blocked && same[c.auth_id];
+        if (sm) h('span', sm.allowed ? 'مسموح' : 'ممنوع يطلب', 'tag ' + (sm.allowed ? 't-finished' : 't-cancelled'), top);
         h('div', 'الرقم: ' + (c.phone || '-') + (c.email ? ' · 📧 ' + c.email : '') + ' · سجّل: ' + when(c.created_at) + (c.last_login ? ' · آخر دخول: ' + fmtDay(c.last_login) : ''), 'mut', box);
         h('div', 'طلبات: ' + c.orders + ' · منتهية: ' + c.finished + ' · ملغاة: ' + c.cancelled + (c.rating != null ? ' · تقييم الكباتن إلو: ' + c.rating + ' ⭐' : ''), 'mut', box);
+        if (sm) (function (c, sm) {
+          h('div', (sm.asked ? '📱 نفس موبايل حساب طلب الحذف ولسا ما انمسح: ' : '📱 نفس موبايل الموقوف: ') + sm.other + (sm.allowed ? '. إنت سمحتله يطلب.' : '. ما بيقدر يطلب.'), 'mut', box);
+          h('button', sm.allowed ? 'رجّع المنع' : 'اسمحله يطلب', 'sm ' + (sm.allowed ? 'no' : 'ok'), box).onclick = async function () {
+            if (!sm.allowed && !(await ylAsk('تسمح لـ' + (c.name || 'هالزبون') + ' يطلب، مع إنه من نفس موبايل ' + sm.other + '؟\nمناسب إذا الموبايل مشترك بين العيلة أو انباع لحدا ثاني.'))) return;
+            var u = await sb.rpc('admin_allow_phone', { p_auth: c.auth_id, p_ok: !sm.allowed });
+            if (u.error) return alert(/owner_only/.test(u.error.message) ? 'هاي لصاحب التطبيق بس' : 'ما زبط، جرّب كمان مرة');
+            load();
+          };
+        })(c, sm);
         (function (c, box) {
           var tb = h('button', '🧾 سجل رحلاته', 'sm', box), tl = null;
           tb.onclick = async function () {
@@ -336,14 +358,14 @@ var PAGES = {
         })(c, box);
         var b = h('button', c.blocked ? 'فك الإيقاف' : 'إيقاف الحساب', 'sm ' + (c.blocked ? 'ok' : 'no'), box);
         b.onclick = async function () {
-          if (!(await ylAsk((c.blocked ? 'فك الإيقاف عن ' : 'إيقاف ') + (c.name || 'الزبون') + '؟'))) return;
+          if (!(await ylAsk((c.blocked ? 'فك الإيقاف عن ' : 'إيقاف ') + (c.name || 'الزبون') + '؟' + (c.blocked ? '' : '\nوأي حساب جديد من نفس موبايله ما بيقدر يطلب.')))) return;
           var u = await sb.rpc('admin_set_customer_blocked', { p_id: c.id, p_blocked: !c.blocked });
           if (u.error) return alert(u.error.message);
           load();
         };
         // حذف نهائي، وبيقدر يسجّل من جديد بنفس الرقم أو الإيميل. الإيقاف غير: الحساب بيضل بس ما بيطلب
         if (c.auth_id) { var db = h('button', '🗑️ حذف الحساب', 'sm no', box); db.onclick = async function () {
-          if (!(await ylAsk('حذف حساب ' + (c.name || 'الزبون') + ' ' + (c.phone || c.email || '') + ' نهائياً؟\n\nاسمه ورقمه وإيميله بينمسحوا وما بيرجعوا، وبيقدر يعمل حساب جديد بنفس الرقم أو الإيميل.' + (c.blocked ? '\n\n⚠️ هالحساب موقوف. إذا حذفته بيقدر يرجع يسجّل.' : ''), 'احذف', 'لا'))) return;
+          if (!(await ylAsk('حذف حساب ' + (c.name || 'الزبون') + ' ' + (c.phone || c.email || '') + ' نهائياً؟\n\nاسمه ورقمه وإيميله بينمسحوا وما بيرجعوا، وبيقدر يعمل حساب جديد بنفس الرقم أو الإيميل.' + (c.blocked ? '\n\n⚠️ هالحساب موقوف. إذا حذفته بيقدر يرجع يسجّل، وبينفك المنع عن موبايله كمان.' : ''), 'احذف', 'لا'))) return;
           db.disabled = true;
           var u; try { u = await sb.rpc('owner_delete_customer', { p_auth: c.auth_id }); } catch (e) { u = { error: { message: String(e) } }; }
           db.disabled = false;
