@@ -1,14 +1,14 @@
-// RooRide كاش: للمدراء وموظفين الكاش. كل الفحوصات الحقيقية بالسيرفر (_topup_can)، الشاشة بس بتعرض.
+// RooRide شحن: لصاحب التطبيق فقط. كل الفحوصات الحقيقية بالسيرفر (is_owner)، الشاشة بس بتعرض.
 (function () {
   var sb = supabase.createClient('https://mdeelwztmnwrgvkuhtlr.supabase.co', 'sb_publishable_cjWSVroTHQaInEBMCcwkOQ_K4z619IJ', { auth: { storageKey: 'rr-topup-auth' } });
-  var app = document.getElementById('app'), toastEl = document.getElementById('toast'), tt, PEND = 'rr_topup_pending', body, tab = 'charge', me = null; // me: موظف الكاش، أو null للمدير
+  var app = document.getElementById('app'), toastEl = document.getElementById('toast'), tt, PEND = 'rr_topup_pending', body, tab = 'charge';
   function h(tag, p) {
     var e = document.createElement(tag); p = p || {};
     Object.keys(p).forEach(function (k) { if (p[k] == null || p[k] === false) return; if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), p[k]); else if (k in e) e[k] = p[k]; else e.setAttribute(k, p[k]); });
     [].slice.call(arguments, 2).flat().forEach(function (c) { if (c != null && c !== false) e.append(c); }); return e;
   }
   function toast(t) { clearTimeout(tt); toastEl.textContent = t; toastEl.className = 'on'; tt = setTimeout(function () { toastEl.className = ''; }, 3500); }
-  var E = { day_limit: 'وصلت الحد اليومي تبعك. احكي مع المدير.', no_deduct: 'الخصم للمدير بس.', min_topup: 'المبلغ أقل من الحد الأدنى للشحن', owner_only: 'حسابك ما إله صلاحية شحن. احكي مع المدير.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
+  var E = { min_topup: 'المبلغ أقل من الحد الأدنى للشحن', owner_only: 'هالتطبيق لصاحب التطبيق بس.', bad_amount: 'المبلغ لازم يكون بين قرش و500 دينار، وبخانتين بعد الفاصلة.', no_captain: 'هالكابتن مش موجود أو مش موافق عليه.', op_reused: 'هالعملية انسجلت من قبل بمبلغ ثاني. ابدأ من جديد.', code_used: 'الكود انصرف، ما بينلغى.' };
   function isNet(e) { return /fetch|network|timeout|load failed|abort/i.test((e && e.message) || '') || !navigator.onLine; }
   function err(e) { var m = (e && e.message) || ''; for (var k in E) if (m.indexOf(k) > -1) return E[k]; return isNet(e) ? 'ما في اتصال. تأكد من النت.' : 'صار خطأ. جرّب مرة ثانية.'; }
   async function rpc(n, a) {
@@ -24,20 +24,20 @@
 
   // ===== الدخول =====
   function login(msg) {
-    var e = h('p', { className: 'err', role: 'alert' }, msg || ''), em = h('input', { className: 'in', type: 'text', autocapitalize: 'none', spellcheck: false, placeholder: 'الإيميل أو اليوزر', 'aria-label': 'الإيميل أو اليوزر', autocomplete: 'username', dir: 'auto' }), pw = h('input', { className: 'in', type: 'password', placeholder: 'كلمة السر', 'aria-label': 'كلمة السر', autocomplete: 'current-password', dir: 'auto' }), b = h('button', { className: 'go' }, 'دخول');
+    var e = h('p', { className: 'err', role: 'alert' }, msg || ''), em = h('input', { className: 'in', type: 'email', placeholder: 'الإيميل', 'aria-label': 'الإيميل', autocomplete: 'username', dir: 'ltr' }), pw = h('input', { className: 'in', type: 'password', placeholder: 'كلمة السر', 'aria-label': 'كلمة السر', autocomplete: 'current-password', dir: 'ltr' }), b = h('button', { className: 'go' }, 'دخول');
     app.replaceChildren(h('form', { className: 'login', noValidate: true, onsubmit: async function (ev) {
-      ev.preventDefault(); if (!em.value.trim() || !pw.value) { e.textContent = 'اكتب الإيميل أو اليوزر، وكلمة السر'; return; }
+      ev.preventDefault(); if (!em.value.trim() || !pw.value) { e.textContent = 'اكتب الإيميل وكلمة السر'; return; }
       busy(b, true, 'لحظة...'); e.textContent = '';
-      var r = await sb.auth.signInWithPassword({ email: rrLoginMail(em.value), password: pw.value });
-      if (r.error) { busy(b, false, 'دخول'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : /banned/i.test(r.error.message) ? 'حسابك موقوف. احكي مع المدير' : 'الإيميل أو كلمة السر غلط'; return; }
+      var r = await sb.auth.signInWithPassword({ email: em.value.trim(), password: pw.value });
+      if (r.error) { busy(b, false, 'دخول'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : 'الإيميل أو كلمة السر غلط'; return; }
       gate();
-    } }, h('img', { src: 'mark.webp?v=1', alt: '' }), h('h1', {}, 'RooRide كاش'), em, pw, e, b, h('p', { className: 'mut', style: 'margin:0' }, 'نسيت كلمة السر؟ احكي مع المدير')));
+    } }, h('img', { src: 'icon-192.png', alt: '' }), h('h1', {}, 'RooRide شحن'), h('p', { className: 'mut', style: 'margin:0' }, 'لصاحب التطبيق فقط'), em, pw, e, b));
   }
   function mfa(f) {
     var e = h('p', { className: 'err', role: 'alert' }), c = h('input', { className: 'in', inputMode: 'numeric', autocomplete: 'one-time-code', maxLength: 6, placeholder: '6 أرقام', 'aria-label': 'رمز التحقق', style: 'text-align:center;font-size:26px;letter-spacing:6px', dir: 'ltr' }), b = h('button', { className: 'go' }, 'تأكيد');
     app.replaceChildren(h('form', { className: 'login', noValidate: true, onsubmit: async function (ev) {
       ev.preventDefault(); busy(b, true, 'لحظة...');
-      var r, v = c.value.replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; }).trim(); for (var x of f) { r = await sb.auth.mfa.challengeAndVerify({ factorId: x.id, code: v }); if (!r.error) break; }
+      var r = await sb.auth.mfa.challengeAndVerify({ factorId: f, code: c.value.replace(/[٠-٩]/g, function (x) { return x.charCodeAt(0) - 1632; }).trim() });
       if (r.error) { busy(b, false, 'تأكيد'); e.textContent = isNet(r.error) ? 'ما في اتصال. تأكد من النت.' : 'الرمز غلط. جرّب الرمز الجديد.'; c.value = ''; c.focus(); return; }
       gate();
     } }, h('h1', {}, 'رمز التحقق'), h('p', { className: 'mut', style: 'margin:0' }, 'افتح تطبيق المصادقة واكتب رمز RooRide'), c, e, b, h('button', { type: 'button', className: 'sec', onclick: out }, 'رجوع')));
@@ -56,9 +56,8 @@
     try {
       var s = await sb.auth.getSession(); if (!s.data.session) { if (window.rrStay && rrStay(sb, 'rr-topup-auth', s)) return; return login(); }
       var l = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (l.data && l.data.nextLevel === 'aal2' && l.data.currentLevel !== 'aal2') { var f = await sb.auth.mfa.listFactors(), t = f.data && f.data.totp && f.data.totp.filter(function (x) { return x.status === 'verified'; }); if (t && t.length) return mfa(t); }
-      var ok = await new Promise(function (y, n) { rrStaffSetup(sb, app, function (m) { me = m && m.kind === 'cashier' ? m : null; y(true); }, function (m) { sb.auth.signOut({ scope: 'local' }).then(function () { login(m); }, function () { login(m); }); y(false); }).catch(n); }); if (!ok) return;
-      if (!me && !(await rpc('is_owner'))) { await sb.auth.signOut({ scope: 'local' }); return login('هالحساب ما إله صلاحية على تطبيق الشحن'); }
+      if (l.data && l.data.nextLevel === 'aal2' && l.data.currentLevel !== 'aal2') { var f = await sb.auth.mfa.listFactors(), t = f.data && f.data.totp && f.data.totp[0]; if (t) return mfa(t.id); }
+      if (!(await rpc('is_owner'))) { await sb.auth.signOut({ scope: 'local' }); return login('هالحساب ما إله صلاحية على تطبيق الشحن'); }
       home();
     } catch (x) { app.replaceChildren(h('div', { className: 'login' }, h('h1', {}, 'ما قدرنا نفتح'), h('p', { className: 'err' }, err(x)), h('button', { className: 'go', onclick: gate }, 'جرّب كمان مرة'), h('button', { className: 'sec', onclick: askOut }, 'خروج'))); }
   }
@@ -68,7 +67,7 @@
     var nav = h('nav', { 'aria-label': 'الأقسام' });
     [['charge', 'شحن'], ['code', 'كود كليك'], ['log', 'السجل']].forEach(function (t) { nav.append(h('button', { type: 'button', 'data-t': t[0], onclick: function () { go(t[0]); } }, t[1])); });
     body = h('div', { className: 'body' });
-    app.replaceChildren(h('header', {}, h('b', {}, me ? 'كاش · ' + me.name : 'RooRide كاش'), h('button', { type: 'button', onclick: askOut }, 'خروج')), nav, body); go(tab);
+    app.replaceChildren(h('header', {}, h('b', {}, 'RooRide شحن'), h('button', { type: 'button', onclick: askOut }, 'خروج')), nav, body); go(tab);
   }
   // زر الرجوع بالموبايل: من أي قسم لـ"شحن" أول، بدل ما يسكّر التطبيق
   var hist = false;
@@ -87,7 +86,7 @@
     var q = pend(); if (!q || q.op === op) return false;
     show(pendCard(), h('p', { className: 'mut', style: 'text-align:center' }, 'لازم نتأكد منها قبل أي شحن أو كود جديد.')); return true;
   }
-  var KNOWN = ['day_limit', 'no_deduct', 'min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
+  var KNOWN = ['min_topup', 'owner_only', 'bad_amount', 'bad_op', 'no_captain', 'op_reused'], sending = false;
   async function send(p, b, e) {
     if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
@@ -117,8 +116,7 @@
       } catch (x) { if (me === n) list.replaceChildren(h('p', { className: 'err' }, err(x)), h('button', { type: 'button', className: 'sec', onclick: function () { load(q); } }, 'جرّب كمان مرة')); }
       list.removeAttribute('aria-busy');
     }
-    var left = h('p', { className: 'mut', style: 'margin:0' }); if (me) sb.rpc('staff_me').then(function (r) { if (r.data) left.textContent = 'اليوم قبضت ' + rrMoney(r.data.today) + ' من حد ' + rrMoney(r.data.daily_limit) + ' دينار'; }, function () {});
-    show(me && left, h('h1', {}, 'لمين بدك تشحن؟'), h('input', { className: 'in', type: 'search', placeholder: 'رقم الموبايل أو الاسم أو اللوحة', 'aria-label': 'ابحث عن كابتن', oninput: function (e) { clearTimeout(tm); var v = e.target.value; tm = setTimeout(function () { load(v); }, 300); } }), list); load('');
+    show(h('h1', {}, 'لمين بدك تشحن؟'), h('input', { className: 'in', type: 'search', placeholder: 'رقم الموبايل أو الاسم أو اللوحة', 'aria-label': 'ابحث عن كابتن', oninput: function (e) { clearTimeout(tm); var v = e.target.value; tm = setTimeout(function () { load(v); }, 300); } }), list); load('');
   }
   function form(c, minus) {
     if (blocked()) return;
@@ -127,7 +125,7 @@
       h('h1', {}, minus ? 'قديش بدك تخصم؟' : 'قديش دفعلك؟'), a,
       !minus && h('div', { className: 'quick' }, [5, 10, 20, 50].map(function (v) { return h('button', { type: 'button', onclick: function () { a.value = v; e.textContent = ''; } }, String(v)); })), n, e,
       h('button', { type: 'button', className: 'go', onclick: function () { var v = amount(a.value); if (!v) { e.textContent = E.bad_amount; return; } if (minus && !n.value.trim()) { e.textContent = 'اكتب سبب الخصم'; return; } confirm(c, minus ? -v : v, n && n.value.trim()); } }, 'التالي'),
-      h('div', { className: 'two' }, h('button', { type: 'button', className: 'sec', onclick: find }, 'رجوع'), me ? null : !minus ? h('button', { type: 'button', className: 'sec', onclick: function () { form(c, true); } }, 'خصم لتصحيح غلط') : h('button', { type: 'button', className: 'sec', onclick: function () { form(c); } }, 'رجوع للشحن')));
+      h('div', { className: 'two' }, h('button', { type: 'button', className: 'sec', onclick: find }, 'رجوع'), !minus ? h('button', { type: 'button', className: 'sec', onclick: function () { form(c, true); } }, 'خصم لتصحيح غلط') : h('button', { type: 'button', className: 'sec', onclick: function () { form(c); } }, 'رجوع للشحن')));
     a.focus();
   }
   function confirm(c, v, note) {
@@ -160,13 +158,12 @@
     day = day || today; var box = h('div', { style: 'display:grid;gap:12px' }, h('p', { className: 'mut' }, 'لحظة...'));
     show(h('div', { className: 'day' }, h('input', { className: 'in', type: 'date', value: day, max: today, 'aria-label': 'اليوم', onchange: function (e) { log(e.target.value || today); } }), day !== today && h('button', { type: 'button', className: 'lnk', onclick: function () { log(); } }, 'اليوم')), box);
     rpc('topup_log', { p_day: day }).then(function (r) {
-      box.replaceChildren.apply(box, [h('div', { className: 'card done', style: 'padding:18px' }, h('div', { className: 'mut' }, day === today ? 'مجموع اليوم' : 'المجموع'), h('div', { className: 'big' }, rrMoney(rr2(+r.charged + +r.coded - +r.deducted))), h('div', { className: 'mut' }, 'دينار')),
+      box.replaceChildren(h('div', { className: 'card done', style: 'padding:18px' }, h('div', { className: 'mut' }, day === today ? 'مجموع اليوم' : 'المجموع'), h('div', { className: 'big' }, rrMoney(rr2(+r.charged + +r.coded - +r.deducted))), h('div', { className: 'mut' }, 'دينار')),
         h('div', { className: 'sum' }, [['شحن مباشر', r.charged], ['أكواد كليك', r.coded], ['خصم', r.deducted]].map(function (x) { return h('div', { className: 'card' }, h('b', {}, rrMoney(x[1])), h('span', { className: 'mut' }, x[0])); })),
-        r.people && r.people.length && h('div', { className: 'card', style: 'padding-block:4px' }, r.people.map(function (x) { return h('div', { className: 'it' }, h('span', {}, h('b', {}, x.name), h('span', { className: 'mut' }, 'عدد العمليات: ' + x.n)), bal(+x.total)); })),
         r.items.length ? h('div', { className: 'card', style: 'padding-block:4px' }, r.items.map(function (i) {
-          return h('div', { className: 'it' }, h('span', {}, h('b', {}, i.name || (i.kind === 'code' ? 'كود ' : 'كابتن')), i.code && h('span', { className: 'mut' }, h('bdi', { dir: 'ltr' }, i.code), ' '), h('span', { className: 'mut' }, K[i.kind] + ' · ' + new Date(i.at).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) + (i.by_name ? ' · عملها ' + i.by_name : '') + (i.kind !== 'topup' && i.note ? ' · ' + i.note : '')),
+          return h('div', { className: 'it' }, h('span', {}, h('b', {}, i.name || (i.kind === 'code' ? 'كود ' : 'كابتن')), i.code && h('span', { className: 'mut' }, h('bdi', { dir: 'ltr' }, i.code), ' '), h('span', { className: 'mut' }, K[i.kind] + ' · ' + new Date(i.at).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) + (i.kind !== 'topup' && i.note ? ' · ' + i.note : '')),
             i.state && h('div', {}, h('span', { className: 'tag ' + i.state }, S[i.state]), i.state === 'open' && h('button', { type: 'button', className: 'lnk', onclick: function (ev) { var b = ev.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'أكيد؟ اضغط كمان مرة'; return; } b.disabled = true; rpc('topup_code_cancel', { p_code: i.code }).then(function () { toast('انلغى الكود'); log(day); }, function (x) { toast(err(x)); log(day); }); } }, 'إلغاء الكود'))), bal(+i.amount));
-        })) : h('p', { className: 'mut', style: 'text-align:center;padding:20px 0' }, 'ما في عمليات بهاليوم')].filter(Boolean));
+        })) : h('p', { className: 'mut', style: 'text-align:center;padding:20px 0' }, 'ما في عمليات بهاليوم'));
     }, function (x) { box.replaceChildren(h('p', { className: 'err' }, err(x)), h('button', { type: 'button', className: 'sec', onclick: function () { log(day); } }, 'جرّب كمان مرة')); });
   }
   gate();
