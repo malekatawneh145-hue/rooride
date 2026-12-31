@@ -10,7 +10,7 @@ function h(tag, text, cls, parent) {
   (parent || body).appendChild(e);
   return e;
 }
-var ICO = {car:'M5 17h14M4 17v-4l2-5h12l2 5v4M6.500 17v2M17.500 17v2M4 13h16',home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',more:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',wal:'M3 7h18v12H3zM3 7l12-3v3M16 13h2',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',map:'M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',tag:'M3 12V4h8l10 10-8 8zM7.500 8.500h.01',sos:'M12 3l9 16H3zM12 10v4M12 17h.01',chat:'M4 5h16v11H9l-5 4z',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .500-1.500-1.500.500-2-3-1-1 2h-2l-1-2-3 1 .500 2L6 8.500 4 8l-1 3 2 1-2 1 1 3 2-.500 1.500 1.500-.500 2 3 1 1-2h2l1 2 3-1-.500-2 1.500-1.500 2 .500 1-3z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',log:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',mega:'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',cash:'M3 7h18v10H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',alert:'M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',x:'M9 9l6 6M15 9l-6 6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'};
+var ICO = {live:'M4 13h3l3-8 4 14 3-6h3',car:'M5 17h14M4 17v-4l2-5h12l2 5v4M6.500 17v2M17.500 17v2M4 13h16',home:'M3 11l9-8 9 8v9h-6v-6H9v6H3z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',more:'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',wal:'M3 7h18v12H3zM3 7l12-3v3M16 13h2',bell:'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',map:'M12 21s7-6.500 7-12a7 7 0 1 0-14 0c0 5.500 7 12 7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',star:'M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.900z',tag:'M3 12V4h8l10 10-8 8zM7.500 8.500h.01',sos:'M12 3l9 16H3zM12 10v4M12 17h.01',chat:'M4 5h16v11H9l-5 4z',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .500-1.500-1.500.500-2-3-1-1 2h-2l-1-2-3 1 .500 2L6 8.500 4 8l-1 3 2 1-2 1 1 3 2-.500 1.500 1.500-.500 2 3 1 1-2h2l1 2 3-1-.500-2 1.500-1.500 2 .500 1-3z',lock:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',log:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',mega:'M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6',cash:'M3 7h18v10H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',alert:'M12 8v5M12 16h.01M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',x:'M9 9l6 6M15 9l-6 6M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'};
 function ico(n, z) { var d = document.createElement('i'); d.className = 'ic'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<svg width="' + (z || 24) + '" height="' + (z || 24) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICO[n] + '"/></svg>'; return d; }
 function money(n) { return rrMoney(Number(n) || 0); }
 function when(t) { return new Date(t).toLocaleString('ar-JO-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }); }
@@ -55,7 +55,7 @@ function newPass() {
 }
 
 // التحقق بخطوتين: إذا الحساب مفعّل عليه، منطلب الرمز من التطبيق قبل ما نفتح اللوحة
-var TITLES = { orders: 'الطلبات', drivers: 'الكباتن', customers: 'الزبائن', more: 'المزيد', cash: 'شحن', wallets: 'المحافظ', promos: 'أكواد الخصم', settings: 'الأسعار والإعدادات', map: 'الخريطة', ratings: 'التقييمات', cancels: 'أسباب الإلغاء', push: 'إشعارات الموبايل', news: 'الإعلانات', complaints: 'الشكاوي', sos: 'الطوارئ', staff: 'الموظفين', deletions: 'طلبات الحذف', audit: 'السجل', errors: 'الأخطاء', mfa: 'حسابي والأمان' };
+var TITLES = { orders: 'الطلبات', drivers: 'الكباتن', customers: 'الزبائن', more: 'المزيد', cash: 'شحن', wallets: 'المحافظ', promos: 'أكواد الخصم', settings: 'الأسعار والإعدادات', map: 'الخريطة', ratings: 'التقييمات', cancels: 'أسباب الإلغاء', push: 'إشعارات الموبايل', news: 'الإعلانات', complaints: 'الشكاوي', sos: 'الطوارئ', live: 'مين فاتح هلأ', staff: 'الموظفين', deletions: 'طلبات الحذف', audit: 'السجل', errors: 'الأخطاء', mfa: 'حسابي والأمان' };
 var cashTab = 'charge';
 async function signOutHere() { if (!(await ylAsk('هل أنت متأكد أنك تريد تسجيل خروج؟', 'نعم', 'لا'))) return; for (var i = 0; i < 2; i++) { var o; try { o = await Promise.race([sb.auth.signOut({ scope: 'local' }), new Promise(function (r) { setTimeout(r, 4000); })]); } catch (e) { o = { error: e }; } if (o && !o.error) break; } try { localStorage.removeItem('rr-admin-auth'); } catch (e) {} login(); }
 async function mfaGate() {
@@ -164,6 +164,7 @@ async function start(force) {
     if (window.Back) Back.push('tab', function () { tab = prev; cashTab = pc; markTab(); show(); });
   };
   window.adminRole = role; markTab();
+  if (!window.rrSeenOn && window.rrSeen) { window.rrSeenOn = true; rrSeen(sb, 'admin'); }
   show();
   clearInterval(auto);
   auto = setInterval(function () { if (tab === 'home' && !document.hidden) show(true); sosCheck(); }, 15000);
@@ -248,6 +249,33 @@ async function purgeFiles(uid) {
       if (!d.data || !d.data.length) throw new Error('ما في صلاحية لمسح الملفات');
     }
   }
+}
+
+// مين فاتح هلأ: بتتحدث لحالها كل 3 ثواني وهي مفتوحة
+var liveT = 0;
+async function liveGet() { try { var r = await sb.rpc('live_stats'); return r.error ? null : r.data; } catch (e) { return null; } }
+function liveCard(box) {
+  var dot = h('span', null, 'dot', box), tx = h('b', 'هلأ: ...', null, box); h('span', '‹', 'mut', box);
+  clearInterval(liveT);
+  async function go() { if (document.hidden) return; if (!box.isConnected) return clearInterval(me); var d = await liveGet(); if (!d) { if (tx.textContent === 'هلأ: ...') box.hidden = true; return; } box.hidden = false; tx.textContent = 'هلأ: ' + d.passenger + ' زبون · ' + d.captain + ' كابتن'; }
+  var me = liveT = setInterval(go, 3000); go();
+}
+async function livePage() {
+  body.innerHTML = ''; clearInterval(liveT);
+  var top = h('div', null, 'row'); h('span', null, 'dot', top); var up = h('span', 'لحظة...', 'mut', top); up.style.flex = '1';
+  var g = h('div', null, 'grid2'), N = {}; [['passenger', 'زبون فاتح التطبيق'], ['captain', 'كابتن فاتح التطبيق'], ['online', 'كابتن متصل للطلبات'], ['on_trip', 'كابتن برحلة']].forEach(function (x) { var b = h('div', x[1], 'tile', g); N[x[0]] = h('b', '-', null, b); });
+  var who = h('div'), days = h('div'), last = '', lastD = '';
+  function list(title, L, none) { h('h3', title + ' (' + L.length + ')', null, who); var c = h('div', null, 'card', who); if (!L.length) h('div', none, 'mut', c); L.forEach(function (x) { var r = h('div', null, 'row', c); r.style.padding = '6px 0'; h('b', x.name, null, r); h('span', x.since ? 'من ' + new Date(x.since).toLocaleTimeString('ar-JO-u-nu-latn', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Amman' }) : x.trip ? 'برحلة' : x.open ? 'فاتح التطبيق' : 'متصل، والتطبيق بالخلفية', 'mut', r); }); }
+  async function go() {
+    if (document.hidden) return; if (!g.isConnected) return clearInterval(me);
+    var d = await liveGet(); if (!g.isConnected) return;
+    if (!d) { up.textContent = 'ما في اتصال. الأرقام مش محدّثة'; g.style.opacity = '.45'; return; }
+    g.style.opacity = ''; up.textContent = 'مباشر · آخر تحديث ' + new Date().toLocaleTimeString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman' });
+    Object.keys(N).forEach(function (k) { if (N[k].textContent !== String(d[k])) N[k].textContent = d[k]; });
+    var s = JSON.stringify([d.captains, d.admin, d.cash]); if (s !== last) { last = s; who.innerHTML = ''; list('الكباتن', d.captains, 'ما في كابتن هلأ'); if (d.admin) list('تطبيق الإدارة', d.admin, 'ما حدا'); list('تطبيق الكاش', d.cash, 'ما حدا'); }
+    s = JSON.stringify(d.days); if (s !== lastD) { lastD = s; days.innerHTML = ''; h('h3', 'كم واحد فتح كل يوم', null, days); var c = h('div', null, 'card', days), hd = h('div', null, 'row dayr', c); ['اليوم', 'زبائن', 'كباتن'].forEach(function (x) { h('span', x, 'mut', hd); }); d.days.slice().reverse().forEach(function (x, i) { var r = h('div', null, 'row dayr', c); h('b', i ? new Date(x.day + 'T12:00:00').toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric' }) : 'اليوم', null, r); h('b', String(x.passenger), null, r); h('b', String(x.captain), null, r); }); }
+  }
+  var me = liveT = setInterval(go, 3000); await go();
 }
 
 // المدراء وموظفين الكاش. كل واحد بحسابه، والمنع الحقيقي بالسيرفر
@@ -340,6 +368,7 @@ var PAGES = {
     var cm = d.today.commission != null ? d.today.commission : null, inc = h('div', null, 'card inc'); h('span', 'دخلك اليوم', null, inc);
     h('b', money(cm != null ? cm : (Number(d.today.revenue) || 0) * d.commission_percent / 100), null, inc); h('i', ' دينار', null, inc); h('div', 'من رحلات قيمتها ' + money(d.today.revenue) + ' دينار · عمولتك ' + d.commission_percent + '%', null, inc);
     if (window.adminRole === 'owner') { var qk = h('div', null, 'grid2'); [['charge', 'شحن كابتن', 'cash'], ['code', 'كود كليك', 'tag']].forEach(function (x) { var b = h('button', null, 'card quick2', qk); b.type = 'button'; b.append(ico(x[2], 26), x[1]); b.onclick = function () { goTab('cash', x[0]); }; }); }
+    if (window.adminRole === 'owner') { var lv = h('button', null, 'card livec'); lv.type = 'button'; lv.onclick = function () { goTab('live'); }; liveCard(lv); }
     var t = h('div', null, 'grid2');
     [['الطلبات اليوم', d.today.orders], ['خلصت', d.today.finished], ['انلغت', d.today.cancelled], ['كباتن متصلين', d.online_drivers]].forEach(function (x) { var b = h('div', x[0], 'tile', t); h('b', String(x[1]), null, b); });
     if (ps) { // تسجيل رقم الشريحة: عدّاد وزر توقيف
@@ -648,11 +677,12 @@ var PAGES = {
   },
   mfa: async function () { await mfaSetup(); },
   staff: async function () { await staffPage(); },
+  live: async function () { await livePage(); },
   cash: async function () { body.innerHTML = ''; rrCash(sb, h('div'), cashTab); },
   more: async function () {
     body.innerHTML = ''; var g = h('div', null, 'grid3'), own = window.adminRole === 'owner';
-    [['cash', 'شحن', 'cash'], ['wallets', 'المحافظ', 'wal'], ['promos', 'أكواد الخصم', 'tag'], ['settings', 'الأسعار', 'gear'], ['map', 'الخريطة', 'map'], ['ratings', 'التقييمات', 'star'], ['cancels', 'الإلغاءات', 'x'], ['push', 'الإشعارات', 'bell'], ['news', 'الإعلانات', 'mega'], ['complaints', 'الشكاوي', 'chat'], ['sos', 'الطوارئ', 'sos'], ['staff', 'الموظفين', 'user'], ['deletions', 'طلبات الحذف', 'user'], ['audit', 'السجل', 'log'], ['errors', 'الأخطاء', 'alert']].forEach(function (t) {
-      if (((t[0] === 'cash' || t[0] === 'staff') && !own) || (t[0] === 'settings' && window.adminRole === 'support')) return;
+    [['cash', 'شحن', 'cash'], ['wallets', 'المحافظ', 'wal'], ['promos', 'أكواد الخصم', 'tag'], ['settings', 'الأسعار', 'gear'], ['map', 'الخريطة', 'map'], ['ratings', 'التقييمات', 'star'], ['cancels', 'الإلغاءات', 'x'], ['push', 'الإشعارات', 'bell'], ['news', 'الإعلانات', 'mega'], ['complaints', 'الشكاوي', 'chat'], ['sos', 'الطوارئ', 'sos'], ['live', 'مين فاتح هلأ', 'live'], ['staff', 'الموظفين', 'user'], ['deletions', 'طلبات الحذف', 'user'], ['audit', 'السجل', 'log'], ['errors', 'الأخطاء', 'alert']].forEach(function (t) {
+      if (((t[0] === 'cash' || t[0] === 'staff' || t[0] === 'live') && !own) || (t[0] === 'settings' && window.adminRole === 'support')) return;
       var b = h('button', null, 'card' + (t[0] === 'cash' ? ' hot' : ''), g); b.type = 'button'; b.append(ico(t[2], 28), t[1]); b.onclick = function () { goTab(t[0]); };
     });
     var s = h('button', null, 'card line'); s.type = 'button'; var d = document.createElement('span'); h('b', 'حسابي والأمان', null, d); h('small', 'كلمة السر، المصادقة، موبايل احتياط', null, d); s.append(ico('lock'), d); s.onclick = function () { goTab('mfa'); };
