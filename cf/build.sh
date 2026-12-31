@@ -17,8 +17,6 @@ case "$SITE" in
     cp index.html "$OUT/"
     cp -r img "$OUT/img"
     cp robots.txt "$OUT/" 2>/dev/null || true
-    cp sitemap.xml "$OUT/"
-    cp -r irbid "$OUT/irbid"
     cp -r privacy "$OUT/privacy" 2>/dev/null || true
     cp -r delete-account "$OUT/delete-account" 2>/dev/null || true
     # admin.html stays in captain/ for GitHub Pages compat but shouldn't be accessible here
