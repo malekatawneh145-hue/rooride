@@ -18,6 +18,8 @@ window.rrCash = function (sb, box, tab) {
   function amount(s) { s = String(s).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[٫,]/g, '.').trim(); if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return null; var n = Number(s); return n > 0 && n <= 500 ? n : null; }
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, function (c) { return (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16); }); }
   function pend(v) { try { if (v === undefined) { var o = JSON.parse(localStorage.getItem('rr_adm_topup')); if (o && !localStorage.getItem(PEND)) { localStorage.setItem(PEND, JSON.stringify({ kind: 'charge', op: o.op, captain: o.c, amount: o.v, name: o.n })); localStorage.removeItem('rr_adm_topup'); } return JSON.parse(localStorage.getItem(PEND)); } if (v) localStorage.setItem(PEND, JSON.stringify(v)); else localStorage.removeItem(PEND); } catch (e) {} return null; }
+  // رد متأخر لعملية قديمة ما بيمسح عملية ثانية لسا معلّقة
+  function clear(p) { var q = pend(); if (q && q.op === p.op) pend(null); }
   function bal(n) { return h('span', { className: 'bal' + (n < 0 ? ' neg' : '') }, rrMoney(n)); }
   function busy(b, on, t) { b.disabled = on; b.textContent = t; }
 
@@ -41,13 +43,13 @@ window.rrCash = function (sb, box, tab) {
     if (sending || blocked(p.op)) return; sending = true;
     var t = b.textContent; pend(p); busy(b, true, 'لحظة...'); if (e) e.textContent = '';
     try {
-      if (p.kind === 'code') { var c = await rpc('topup_code_new', { p_op: p.op, p_amount: p.amount, p_note: p.note || null }); pend(null); codeDone(c); }
-      else { var r = await rpc('topup_charge', { p_op: p.op, p_captain: p.captain, p_amount: p.amount, p_note: p.note || null }); pend(null); done(p, +r.balance); }
+      if (p.kind === 'code') { var c = await rpc('topup_code_new', { p_op: p.op, p_amount: p.amount, p_note: p.note || null }); clear(p); codeDone(c); }
+      else { var r = await rpc('topup_charge', { p_op: p.op, p_captain: p.captain, p_amount: p.amount, p_note: p.note || null }); clear(p); done(p, +r.balance); }
     } catch (x) {
       busy(b, false, t);
       // بس رفض صريح من القاعدة معناه إنها ما تسجّلت. أي إشي ثاني (نت، 502، جلسة خلصت) بتضل معلّقة
       var no = KNOWN.some(function (k) { return ((x && x.message) || '').indexOf(k) > -1; });
-      if (no) { pend(null); if (e) e.textContent = err(x); else { toast(err(x)); go(tab); } }
+      if (no) { clear(p); if (e) e.textContent = err(x); else { toast(err(x)); go(tab); } }
       else if (e) e.textContent = 'ما وصلنا رد. اضغط كمان مرة، ما رح تنشحن مرتين.'; else toast('ما وصلنا رد. جرّب كمان مرة.');
     } finally { sending = false; }
   }
