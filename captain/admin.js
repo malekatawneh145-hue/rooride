@@ -267,21 +267,6 @@ async function purgeFiles(uid) {
   }
 }
 
-// حذف كابتن نهائياً. الإيقاف غير: حسابه بيضل بس ما بيشتغل
-function delCaptain(x, box, load) {
-  var act = h('button', 'حذف', 'sm red', box), more = h('div', null, 'acts', box); more.hidden = true; act.setAttribute('aria-expanded', 'false');
-  act.onclick = function () { more.hidden = !more.hidden; act.setAttribute('aria-expanded', String(!more.hidden)); };
-  var b = h('button', '🗑️ حذف حساب الكابتن', 'sm no', more), bal = +x.balance || 0;
-  b.onclick = async function () {
-    if (bal > 0) { if (await ylAsk('إله رصيد ' + money(bal) + ' دينار بالمحفظة. رجّعله ياه وصفّر رصيده أول، وبعدها احذفه.', 'صفّر رصيده', 'لا')) goTab('cash', { captain_id: x.auth_id, name: x.name, phone: x.phone, car_type: x.car_type, plate: x.plate, balance: bal, approval: x.approval }); return; }
-    if (!(await ylAsk('حذف حساب الكابتن ' + (x.name || '') + ' ' + (x.phone || '') + ' نهائياً؟\n\nاسمه ورقمه وسيارته وأوراقه بينمسحوا وما بيرجعوا. وإذا عنده حساب زبون بنفس الدخول، بينمسح كمان.' + (bal < 0 ? '\n\n⚠️ عليه إلك ' + money(-bal) + ' دينار. تأكد إنك أخذتهم.' : '') + (x.approval === 'suspended' ? '\n\n⚠️ هالكابتن موقوف. إذا حذفته بيقدر يسجّل من جديد.' : ''), 'احذف', 'لا'))) return;
-    b.disabled = true; var u; try { u = await sb.rpc('owner_delete_captain', { p_auth: x.auth_id }); } catch (e) { u = { error: { message: String(e) } }; } b.disabled = false;
-    if (u.error) { var m = u.error.message || ''; return alert(/has_balance/.test(m) ? 'إله رصيد بالمحفظة. صفّره أول.' : /active_trip/.test(m) ? 'معه رحلة شغّالة، أو طلب. استنى لتخلص.' : /owner_only/.test(m) ? 'هاي لصاحب التطبيق بس' : /is_admin/.test(m) ? 'هاد حساب إدارة، ما بينحذف.' : 'ما انحذف. جرّب كمان مرة'); }
-    try { await purgeFiles(x.auth_id); } catch (e) { await alert('الحساب انحذف، بس أوراقه ما انمسحت. امسحها من "طلبات حذف".'); }
-    ylToast('انحذف حساب الكابتن'); load();
-  };
-}
-
 var cache = null, pushDraft = null;
 async function overview() {
   var r = await sb.rpc('admin_overview');
@@ -356,7 +341,7 @@ var PAGES = {
       var rank = function (x) { return x.approval === 'pending' ? 0 : x.approval === 'approved' ? 1 : 2; };
       var qq = rich ? '' : q.value.trim().toLowerCase();
       var rows = r.data.filter(function (x) { var f = sel.value; return (!qq || [x.name, x.first_name, x.last_name, x.phone, x.plate].join(' ').toLowerCase().indexOf(qq) > -1) && (f === 'all' || (f === 'online' ? x.online || x.status === 'available' : x.approval === f)); });
-      rows = rows.filter(function (x) { return !/^deleted-/.test(x.phone || ''); }); rows.sort(function (a, b) { return rank(a) - rank(b); });
+      rows.sort(function (a, b) { return rank(a) - rank(b); });
       h('p', rows.length + ' كابتن', 'mut', list);
       for (var x of rows) {
         var box = await driverCard(x, stats[x.id], d.commission_percent, list);
@@ -364,7 +349,7 @@ var PAGES = {
           var inf = h('div', '📧 ' + (x.email || '-') + ' · سجّل: ' + fmtDay(x.created_at) + ' · آخر دخول: ' + fmtDay(x.last_login), 'mut');
           var inf2 = h('div', 'كل الرحلات: ' + x.trips + ' · التقييم: ' + (x.rating != null ? x.rating + ' ⭐' : '-') + ' · الرصيد: ' + money(x.balance) + (x.online ? ' · 🟢 متصل هلأ' : ''), 'mut');
           box.insertBefore(inf2, box.children[2] || null); box.insertBefore(inf, inf2);
-          (function (x, box) { var rb = h('button', '🔑 رابط تغيير كلمة السر', 'sm', box); rb.onclick = function () { sendReset(x.email, true, rb); }; if (window.adminRole === 'owner' && x.auth_id) delCaptain(x, box, load); })(x, box);
+          (function (x, box) { var rb = h('button', '🔑 رابط تغيير كلمة السر', 'sm', box); rb.onclick = function () { sendReset(x.email, true, rb); }; })(x, box);
         }
       }
       if (!rows.length) h('p', 'ما في كباتن', 'mut', list);
@@ -1074,8 +1059,6 @@ async function driverCard(d, st, pct, parent) {
       if (value === 'suspended') { var whyS = await ylPrompt('شو سبب الإيقاف؟ (بيوصل للكابتن، وفيك تتركه فاضي)', ''); if (whyS == null) return; patch.reject_reason = whyS.trim().slice(0, 200) || null; }
       var u = await sb.from('drivers').update(patch).eq('id', d.id).select();
       if (u.error || !u.data.length) return alert(u.error ? (/owner_only/.test(u.error.message) ? 'قبول وإيقاف الكباتن بس لصاحب التطبيق' : /plate_taken/.test(u.error.message) ? 'ما انقبل: رقم اللوحة ' + (d.plate || '') + ' مسجّل لكابتن ثاني. تأكد مين صاحبه، أو افتحله التعديل ليصلّحه.' : u.error.message) : 'ما تعدّل إشي، افحص الصلاحيات');
-      // الإشعار بيوصله لحاله إذا سامح بالإشعارات. الواتساب احتياط
-      if (value === 'approved' && d.approval !== 'suspended') { var w = String(d.phone || '').replace(/\D/g, '').replace(/^0/, '962'); if (/^9627\d{8}$/.test(w) && (await ylAsk('انقبل ✅\n\nوصله إشعار بالموافقة. إذا كان مانع الإشعارات بموبايله ما بيوصله. تبعتله واتساب كمان؟', 'واتساب', 'لا'))) window.open('https://wa.me/' + w + '?text=' + encodeURIComponent('أهلاً ' + (d.first_name || d.name || '') + '، تم قبولك ككابتن بـRooRide ✅\nبلّش الشغل الآن: افتح تطبيق الكابتن واستقبل الطلبات.'), '_blank'); }
       show();
     };
   }

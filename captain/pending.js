@@ -27,17 +27,6 @@ window.pendingHome = function (sb, d) {
   if (sus) q('#pcall').onclick = function () { var b = document.querySelector('#cm [data-go=support]'); if (b) b.click(); };
   q('#pgo').onclick = function () { box.scrollIntoView({ block: 'center' }); if (box.animate) box.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], 300); };
 
-  // إشعار القبول بيوصل لحاله. الإذن بيطلبه الموبايل نفسه مرة بلا زر منّا، بعد شاشة الأذونات. المتصفح ما بيقبل يسأل إلا مع كبسة
-  if (!sus && window.ylAskNotify) (function () {
-    var N = /RooPush/.test(navigator.userAgent) && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.PushNotifications, done = false;
-    function first() { var k = null; try { k = localStorage.getItem('rr_perms_1'); } catch (e) { k = '1'; } return !k || [].some.call(document.querySelectorAll('[role=dialog]'), function (x) { return x.getClientRects().length; }); }
-    function go() { if (done) return; done = true; ylAskNotify(); }
-    if (N) { var t = setInterval(function () { if (document.hidden || first()) return; clearInterval(t); go(); }, 1000); return; }
-    if (!window.Notification) return;
-    if (Notification.permission === 'granted') return go();
-    if (Notification.permission === 'default') document.addEventListener('click', go, { once: true });
-  })();
-
   (function menu(n) { if (window.cmPreview) cmPreview(); else if (n) setTimeout(menu, 200, n - 1); })(100);
 
   function load(tag, attr) { return new Promise(function (ok, no) { var e = document.createElement(tag); Object.assign(e, attr); e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
