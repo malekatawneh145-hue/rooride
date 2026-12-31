@@ -27,7 +27,7 @@
   }
 
   function clearLine() {
-    if (line && window.map) { try { if (line.addTo) map.removeLayer(line); } catch (e) {} }
+    if (line && line._l && window.map) { try { map.removeLayer(line._l); } catch (e) {} }
     line = null;
   }
 
@@ -47,9 +47,21 @@
         if (!r) return;
         clearLine();
         line = { _coords: r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) }; window.ylPlan = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
-        line._coords = r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+        // الطريق من السيارة للوجهة. اللي انمشى منه بينقص مع الحركة
+        line._l = L.polyline(line._coords, { color: '#1565F5', weight: 6, opacity: .55, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
       })
-      .catch(function () { clearTimeout(tm); fetchKey = ''; });
+      .catch(function () { clearTimeout(tm); if (fetchKey === key) { fetchKey = ''; lastFetch = Date.now() - MIN_REROUTE_MS + 6000; } }); // ما ردّت: محاولة بعد 6 ثواني
+  }
+
+  // بيشيل من الخط الجزء اللي صار ورا السيارة
+  function cutLine(p) {
+    if (!line || !line._l) return;
+    var c = line._coords, kx = Math.cos(p[0] * Math.PI / 180), bi = 0, bd = 1e9;
+    for (var i = 1; i < c.length; i++) {
+      var ax = (c[i - 1][1] - p[1]) * kx, ay = c[i - 1][0] - p[0], dx = (c[i][1] - c[i - 1][1]) * kx, dy = c[i][0] - c[i - 1][0], l = dx * dx + dy * dy, u = l ? Math.min(1, Math.max(0, -(ax * dx + ay * dy) / l)) : 0, d = Math.hypot(ax + u * dx, ay + u * dy);
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (bi) line._l.setLatLngs([p].concat(c.slice(bi)));
   }
 
   function ensureRecenter() {
@@ -118,7 +130,7 @@
       if (!destLL || dist(destLL, gLL) > 50) {
         destLL = gLL; if (window.ylGoalM) map.removeLayer(ylGoalM); window.ylGoalM = L.marker(gLL, { interactive: false, icon: L.divIcon({ className: '', iconSize: [30, 40], iconAnchor: [15, 38], html: '<svg width="30" height="40" viewBox="0 0 28 38"><path d="M14 1C7.4 1 2 6.4 2 13c0 9.2 12 24 12 24s12-14.8 12-24C26 6.4 20.6 1 14 1z" fill="' + (s === 'started' ? '#E50920' : '#087443') + '" stroke="#fff" stroke-width="2"/><circle cx="14" cy="13" r="4.5" fill="#fff"/></svg>' }) }).addTo(map);
         document.body.classList.add('has-goal');
-        fetchKey = '';
+        fetchKey = ''; lastFetch = 0; // وجهة جديدة: الطريق فوراً، بلا انتظار
         clearLine();
         drawOSRM(carLL, destLL);
       }
@@ -126,7 +138,7 @@
 
     if (destLL) {
       var offRoute = !line || !line._coords || nearestOnLine(carLL, line._coords) > MIN_REROUTE_M;
-      if (offRoute || !line) drawOSRM(carLL, destLL);
+      if (offRoute || !line) drawOSRM(carLL, destLL); else cutLine(carLL);
     }
 
     if (following && map.project) {
@@ -159,7 +171,9 @@ window.ylTrail=function(p,k){
   key=k}
  if(!k)return;
  var q=[p.lat,p.lng],d=last?map.distance(last,q):0,s=segs[segs.length-1];
- if(!s||d>60)segs.push({p:[q],l:null});
+ // التحديث كل 10 ثواني، يعني أكثر من 100 متر بالسرعة العادية: منوصلها عالطريق، والفراغ الكبير بس بيقطع الخط
+ if(!s||d>1500)segs.push({p:[q],l:null});
+ else if(d>60){var rd=window.ylRoad&&ylRoad(last,q);if(rd)for(var h=1;h<8;h++)s.p.push(rd(h/8));s.p.push(q);if(s.l)s.l.setLatLngs(s.p);else s.l=ln(s.p)}
  else if(d<5)return;
  else{s.p.push(q);if(s.p.length>1200)s.p=s.p.filter(function(x,n){return n%2===0||n>1190});if(s.l)s.l.setLatLngs(s.p);else s.l=ln(s.p)}
  last=q;

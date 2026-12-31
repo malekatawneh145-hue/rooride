@@ -30,7 +30,7 @@ window.pendingHome = function (sb, d) {
   (function menu(n) { if (window.cmPreview) cmPreview(); else if (n) setTimeout(menu, 200, n - 1); })(100);
 
   function load(tag, attr) { return new Promise(function (ok, no) { var e = document.createElement(tag); Object.assign(e, attr); e.onload = ok; e.onerror = no; document.head.appendChild(e); }); }
-  load('script', { src: 'map.js?v=6.02' }).then(function () {
+  load('script', { src: 'map.js?v=7.02' }).then(function () {
     var m = capMap(q('#rmapc'), load); m.setView([32.5556, 35.85], 14);
     if (window.ResizeObserver) new ResizeObserver(function () { m.resize(); }).observe(q('#rmap'));
   }).catch(function () {});
