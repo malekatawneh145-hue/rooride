@@ -276,32 +276,13 @@
       if(!window.pickupLatLng||!silent)locationHelp(r,!silent);
     })}
   }
-  // مكانه بنص الجزء اللي مبيّن من الخريطة، مش تحت لوحة "وين رايح؟"
-  // وهي مخفية (من تفاصيل الرحلة) منستعمل آخر ارتفاع كان إلها
-  function homeH(){var hm=document.getElementById('ylHome'),h=hm&&document.body.dataset.scr==='home'?hm.getBoundingClientRect().height:0;if(h)homeH.last=h;return h}
-  setInterval(function(){if(!document.hidden&&!window.destLatLng&&!window.activeRide)homeH()},1000);
-  function homeCenter(ll){
-    var hh=homeH()||homeH.last||0,mm=window.map;
-    return hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
-  }
-  // رجع من تفاصيل الرحلة: الوجهة والطريق بيروحوا فوراً، والخريطة بترجع على مكانه متل ما كانت
-  window.rrUndoDest=function(){
-    window.noDestination=false;
-    if(window.destLatLng)window.setDest(null);
-    ['q','dq'].forEach(function(i){var e=$(i);if(e)e.value=''});
-    var d=$('dest');if(d)d.classList.remove('typing');
-    if(window.activeRide)return;
-    if(window.rrRouteClear)rrRouteClear();
-    document.body.classList.remove('has-dest');
-    var ll=window.pickupLatLng;
-    if(ll&&window.map){window.map.stop();window.map.invalidateSize({animate:false});window.map.setView(homeCenter(ll),16,{animate:false});}
-  };
   function locateNow(silent){
     if(!silent&&$('msg'))$('msg').textContent='جاري تحديد موقعك...';
     navigator.geolocation.getCurrentPosition(function(p){
       var ll=[p.coords.latitude,p.coords.longitude];
       if(window.map&&!(silent&&window.activeRide)){ // برحلة: الخريطة على السيارة والزبون (status.js)
-        var mm=window.map,ct=homeCenter(ll);
+        // مكانه بنص الجزء اللي مبيّن من الخريطة، مش تحت لوحة "وين رايح؟"
+        var hm=document.getElementById('ylHome'),hh=hm?hm.getBoundingClientRect().height:0,mm=window.map,ct=hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
         if(!locateNow.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateNow.done=1;}
       window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(p.coords.accuracy||0)};
       var pickEl=$('pickupInput');
@@ -311,9 +292,8 @@
       if(window.map){
         if(me){me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(p.coords.accuracy)}
         else{
-          meAcc=L.circle(ll,{radius:p.coords.accuracy,stroke:false,fillColor:'#1a73e8',fillOpacity:.14}).addTo(window.map);
-          // علامة ثابتة الحجم: الدائرة المرسومة كانت تكبر وتغطي الشاشة والخريطة عم تقرّب
-          me=L.marker(ll,{interactive:false,keyboard:false,zIndexOffset:-1000,icon:L.divIcon({className:'',iconSize:[21,21],iconAnchor:[10.5,10.5],html:'<div style="box-sizing:border-box;width:21px;height:21px;border-radius:50%;background:#1a73e8;border:3px solid #fff"></div>'})}).addTo(window.map);
+          meAcc=L.circle(ll,{radius:p.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(window.map);
+          me=L.circleMarker(ll,{radius:9,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(window.map);
         }
       }
       var acc=Math.round(p.coords.accuracy||0);
@@ -909,7 +889,9 @@ setInterval(function(){
   function key() { return window.destLatLng ? 'd' : (window.noDestination === true ? 'n' : ''); }
   function undo() {
     pushed = false;
-    window.rrUndoDest();
+    window.noDestination = false;
+    if (window.destLatLng && window.setDest) window.setDest(null);
+    var q = document.getElementById('q'); if (q) q.value = '';
   }
   setInterval(function () {
     if (document.hidden) return;
