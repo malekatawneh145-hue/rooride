@@ -951,19 +951,8 @@ var PAGES = {
     });
   },
   cancels: async function () {
-    var d = await overview(), dr = await sb.rpc('admin_drops', { p_open: !dropAll });
+    var d = await overview();
     body.innerHTML = '';
-    if (window.adminRole === 'owner') { var au = await sb.rpc('admin_auto_accept'); if (!au.error) {
-      var ac = h('div', null, 'card'), ar = h('div', null, 'row', ac), on = au.data > 0; h('b', 'القبول التلقائي: ' + (on ? 'شغّال (' + au.data + ' ثواني)' : 'مطفي'), null, ar);
-      var ab = h('button', on ? 'أوقفه' : 'شغّله', 'sm', ar); ab.type = 'button'; ab.onclick = async function () { if (!(await ylAsk(on ? 'توقف القبول التلقائي عند كل الكباتن؟' : 'تشغّل القبول التلقائي (10 ثواني) عند كل الكباتن؟'))) return; ab.disabled = true; var z = await sb.rpc('admin_auto_accept', { p_s: on ? 0 : 10 }); if (z.error) { ab.disabled = false; return ylMsg('ما انحفظ، جرّب كمان مرة'); } goTab('cancels'); };
-      h('div', 'إذا الكابتن ما رد على الطلب، بينقبل لحاله.', 'mut', ac);
-    } }
-    if (!dr.error) {
-      var hd = h('div', null, 'row'); h('h3', dropAll ? 'إلغاءات الكباتن (60 يوم)' : 'كباتن ألغوا، وبانتظار قرارك', null, hd);
-      var tg = h('button', dropAll ? 'الجديدة بس' : 'كلها', 'sm', hd); tg.type = 'button'; tg.onclick = function () { dropAll = !dropAll; goTab('cancels'); };
-      if (!dr.data.length) h('p', 'ما في إلغاءات جديدة', 'mut');
-      dr.data.forEach(dropCard);
-    }
     h('h3', 'أسباب الإلغاء (آخر 30 يوم)');
     var total = d.cancel_reasons.reduce(function (s, x) { return s + x.n; }, 0);
     if (!total) h('p', 'ما في إلغاءات', 'mut');
@@ -1097,20 +1086,6 @@ function orderCard(o, live) {
   }
 }
 
-// كابتن لغى بعد ما قبل: السبب، وكم مرة تكرر، والقرار
-var dropAll = false;
-function dropCard(x) {
-  var c = h('div', null, 'card'), t = h('div', null, 'row', c); h('b', x.name || 'كابتن', null, t); h('span', when(x.at), 'mut', t);
-  h('div', (x.kind === 'left' ? 'الزبون تركه: ' : 'السبب: ') + x.reason, null, c).style.fontWeight = '800';
-  h('div', 'من ' + (x.pickup || '-') + ' · ' + (x.phone || '-'), 'mut', c);
-  var m = h('div', 'نفس السبب هالشهر: ' + x.same + ' · كل إلغاءاته: ' + x.total, 'mut', c); if (x.same >= 3) { m.style.color = '#B42318'; m.style.fontWeight = '800'; }
-  if (x.suspended) h('div', '⛔ حسابه موقوف', null, c).style.color = '#B42318'; else if (x.paused) h('div', '⏸ الطلبات متوقفة عنه لحد ' + new Date(x.paused).toLocaleTimeString('ar-JO-u-nu-latn', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Amman' }), null, c).style.color = '#8A5300';
-  if (x.msgs && x.msgs.length) { var mb = h('button', 'رسائلهم (' + x.msgs.length + ')', 'sm', c), ml = h('div', null, 'mut', c); mb.type = 'button'; ml.hidden = true; mb.onclick = function () { ml.hidden = !ml.hidden; }; x.msgs.forEach(function (g) { h('div', (g.from === 'captain' ? 'الكابتن: ' : 'الزبون: ') + g.body, null, ml); }); }
-  if (x.state !== 'open') { h('div', x.state === 'excused' ? '✅ عذر مقبول' : '❌ محسوبة عليه', null, c); if (x.state === 'excused') return; }
-  var r = h('div', null, 'row', c); r.style.marginTop = '8px';
-  var put = async function (ok) { bs.forEach(function (b) { b.disabled = true; }); var z = await sb.rpc('admin_drop_decide', { p_id: x.id, p_ok: ok }); if (z.error) { bs.forEach(function (b) { b.disabled = false; }); return ylMsg('ما انحفظ، جرّب كمان مرة'); } goTab('cancels'); };
-  var bs = [['عذر مقبول', true, 'p']].concat(x.state === 'open' ? [['تنحسب عليه', false, null]] : []).map(function (b) { var e = h('button', b[0], b[2], r); e.type = 'button'; e.onclick = function () { put(b[1]); }; return e; });
-}
 async function driverCard(d, st, pct, parent) {
   var box = h('div', null, 'card', parent);
   var top = h('div', null, 'row', box);
@@ -1121,7 +1096,6 @@ async function driverCard(d, st, pct, parent) {
   if (d.edited_at && d.approval === 'suspended') h('div', '⚠️ غيّر بياناته وهو موقوف (' + when(d.edited_at) + '). راجعها قبل ما ترجّعه.', null, box).style.color = '#B42318';
   if (st) h('div', 'رحلات: ' + st.trips + ' · دخل: ' + money(st.revenue) + ' · عمولة (' + pct + '%): ' + money(st.commission) +
     ' · تقييم: ' + (st.rating != null ? st.rating + ' ⭐' : '-') + ' · ' + (d.status === 'available' ? '🟢 متصل' : d.status === 'busy' ? '🟡 برحلة' : '⚫ غير متصل'), null, box);
-  if (d.approval === 'approved') { var pz = h('div', '', 'mut', box); sb.rpc('admin_captain_passes', { p_driver: d.id }).then(function (r) { var c = r.data; if (c && (c.reject || c.pass || c.customer)) pz.textContent = 'آخر 7 أيام: رفض ' + c.reject + ' · حوّل ' + c.pass + ' · لم يؤكد ' + c.customer; }, function () {}); }
   var rv = h('div', '', null, box); rv.style.color = '#8A5300';
   revAll().then(function (m) {
     var x = m[d.id]; if (!x) return;

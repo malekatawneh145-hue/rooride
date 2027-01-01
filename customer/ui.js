@@ -144,7 +144,7 @@
   window.setSavedPlace=function(k,ll){saved[k]=ll;try{localStorage.setItem('rr_saved',JSON.stringify(saved))}catch(e){}};
   function triggerSavedPlace(k){
     if(saved[k]){
-      window.rrCheckDest(k==='home'?'البيت':'الشغل',saved[k],k);
+      go(saved[k],true);
       if($('q'))$('q').value=(k==='home'?'البيت':'الشغل');
       window.hideSuggestions();
       return;
@@ -363,7 +363,11 @@
             if(window.map)window.map.setView(ll,16);
             if(inDest&&$('dq'))$('dq').focus();
           }else{
-            window.rrCheckDest(parts[0],ll); // بيشوفه على الخريطة وبيأكد
+            window.noDestination=false;
+            go(ll,true);
+            if($('q'))$('q').value=parts[0];
+            if(window.addRecent)addRecent(parts[0],ll);
+            if(window.closeDest)closeDest();
           }
           if(inDest){resultsList.innerHTML='';$('dresults').style.display='none';}
         };
