@@ -1,6 +1,6 @@
 // شبكة أولاً، ولو النت مقطوع منرجع آخر نسخة محفوظة من ملفات التطبيق
 // كل تطبيق بيمسح كاشاته هو بس (التطبيقين على نفس الدومين)
-var C='rrcap-v143';
+var C='rrcap-v144';
 var AH=/^admin\./.test(location.hostname);
 self.addEventListener('install',function(){self.skipWaiting()});
 // الاسم القديم cap-v3 مشترك مع تطبيق ثاني على نفس الدومين: منمسح ملفاتنا إحنا بس منه

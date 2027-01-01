@@ -106,7 +106,7 @@
   function start() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var f = document.createElement('link'); f.rel = 'stylesheet';
-    f.href = 'vendor/cairo.css'; document.head.appendChild(f);
+    f.href = 'vendor/font.css'; document.head.appendChild(f);
 
     var root = document.createElement('div'); root.id = 'cm'; window.cmRoot = root;
     root.innerHTML =
