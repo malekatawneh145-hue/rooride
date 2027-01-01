@@ -62,7 +62,7 @@
     '</div>'+
     '<div id="dresults"></div>'+
     '<div id="dhome">'+
-      '<div class="qk">'+opt('dmap',ylIco('map'),'اختار من الخريطة','حط الدبوس بإيدك')+opt('dskip',ylIco('meter'),'بدون وجهة','')+'</div>'+
+      '<div class="qk">'+opt('dmap',ylIco('map'),'اختار من الخريطة','حدد الموقع بدقة')+opt('dskip',ylIco('meter'),'بدون وجهة','')+'</div>'+
       '<div class="qk">'+opt('dsHome',ylIco('home'),'البيت','')+opt('dsWork',ylIco('work'),'الشغل','')+'</div>'+
       '<div id="dsFav" class="sec"></div>'+
       '<div id="drecentW" style="display:none"><div class="ttl">آخر الأماكن</div><div class="sec" id="drecent"></div></div>'+
