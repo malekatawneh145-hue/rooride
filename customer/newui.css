@@ -104,3 +104,5 @@ html body #ab .w .pn{height:54px;margin-bottom:10px;border-radius:14px;backgroun
 html body #ab .w *{font-family:Cairo,sans-serif}
 /* النماذج الطويلة: شعار أصغر وبعيد عن العلم */
 html body #ab .w:has(.two) .lgw{background-size:auto min(100%,118px);background-position:center 80%}
+/* لوحة الرئيسية أنحف: الخريطة أكبر، والأزرار كلها 44 وفوق */
+:root{--nav:58px}#nH{padding:10px 14px 10px}#nH .cd button{min-height:46px}#nH .t3{gap:8px;margin:8px 0}#nH .t3 button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;border-radius:13px}#nH .t3 svg{width:20px;height:20px;flex:none}#nH .cta{min-height:50px}#nBar button{gap:0}#nBar svg{width:22px;height:22px}
