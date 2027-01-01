@@ -54,11 +54,11 @@
   var o=document.createElement('div');
   o.id='dest';
   o.innerHTML=
-    '<div class="h"><button type="button" id="dback" aria-label="رجوع"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span>وين رايح؟</span></div>'+
+    '<div class="h"><button type="button" id="dback" aria-label="رجوع"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span>الوجهة</span></div>'+
     '<div class="box"><span class="ln"></span>'+
-      '<div class="row"><span class="dot"></span><input id="dpick" placeholder="من وين؟"><button type="button" class="pin" id="pickPin" aria-label="تحديث موقعي" title="تحديث موقعي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="4"/></svg></button><button type="button" class="clr" id="clearPick" aria-label="مسح">✕</button></div>'+
+      '<div class="row"><span class="dot"></span><input id="dpick" placeholder="حدد مكان الانطلاق"><button type="button" class="pin" id="pickPin" aria-label="تحديث موقعي" title="تحديث موقعي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="4"/></svg></button><button type="button" class="clr" id="clearPick" aria-label="مسح">✕</button></div>'+
       '<div class="sep"></div>'+
-      '<div class="row"><span class="sq"></span><input id="dq" placeholder="لوين رايح؟"><button type="button" class="clr" id="clearDest" aria-label="مسح">✕</button></div>'+
+      '<div class="row"><span class="sq"></span><input id="dq" placeholder="حدد وجهتك"><button type="button" class="clr" id="clearDest" aria-label="مسح">✕</button></div>'+
     '</div>'+
     '<div id="dresults"></div>'+
     '<div id="dhome">'+

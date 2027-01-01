@@ -15,7 +15,7 @@ var scr='',tab='',step='pay',cur=null,seenDrv=null;
 
 mk('nTop','','<div><button data-a="menu" aria-label="القائمة">'+I('menu')+'</button><span class="cty" style="pointer-events:none">'+I('dest',20,1,'#E50920')+'<span>إربد</span></span><img src="icon-192.png" alt="RooRide" width="46" height="46" style="border-radius:13px;box-shadow:0 2px 10px rgba(23,23,23,.14)"></div>');
 
-mk('nH','','<button class="loc" data-a="loc" aria-label="موقعي">'+I('loc',24,0,'#1565F5')+'</button><div class="cd"><button data-a="dest">'+I('nav',22,1,'#1565F5')+'<span class="fr">موقعي الحالي</span>'+G+'</button><button data-a="dest">'+I('search',22)+'<span>وين رايح؟</span>'+R+'</button></div><div class="t3"><button data-a="fav">'+I('star',24,1)+'المفضلة</button><button data-a="work">'+I('work',24)+'الشغل</button><button data-a="homep">'+I('home',24,1)+'البيت</button></div><button class="cta" data-a="dest">'+I('car',26)+'اطلب سيارة</button>');
+mk('nH','','<button class="loc" data-a="loc" aria-label="موقعي">'+I('loc',24,0,'#1565F5')+'</button><div class="cd"><button data-a="dest">'+I('nav',22,1,'#1565F5')+'<span class="fr">موقعي الحالي</span>'+G+'</button><button data-a="dest">'+I('search',22)+'<span>حدد وجهتك</span>'+R+'</button></div><div class="t3"><button data-a="fav">'+I('star',24,1)+'المفضلة</button><button data-a="work">'+I('work',24)+'الشغل</button><button data-a="homep">'+I('home',24,1)+'البيت</button></div><button class="cta" data-a="dest">'+I('car',26)+'اطلب سيارة</button>');
 
 mk('nBar','',[['me','حسابي','user'],['trips','الرحلات','clock'],['home','الرئيسية','home'],['wal','المحفظة','wallet'],['menu','المزيد','more']].map(function(x){return '<button data-a="t-'+x[0]+'">'+I(x[2],24,x[0]=='home')+''+x[1]+'</button>'}).join(''));
 

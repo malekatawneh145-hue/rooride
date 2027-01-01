@@ -14,8 +14,8 @@
     +'#fab{bottom:calc(var(--hb,200px) + 14px)!important}body.picking #fab{bottom:210px!important}body:not(.has-dest) .leaflet-bottom{bottom:calc(var(--hb,200px) + 2px)!important}body.picking .leaflet-bottom{bottom:190px!important}'
     +'html.yl-big #ylHome{zoom:1.15}';
   document.head.appendChild(css);
-  var w=document.createElement('section');w.id='ylHome';w.setAttribute('aria-label','وين رايح؟');
-  w.innerHTML='<button type="button" id="ylHomeQ">'+ylIco('search',24)+'<span>وين رايح؟</span></button><div class="f"></div><div class="rs"></div>';
+  var w=document.createElement('section');w.id='ylHome';w.setAttribute('aria-label','حدد وجهتك');
+  w.innerHTML='<button type="button" id="ylHomeQ">'+ylIco('search',24)+'<span>حدد وجهتك</span></button><div class="f"></div><div class="rs"></div>';
   document.body.appendChild(w);
   w.querySelector('#ylHomeQ').onclick=function(){openDest()};
   function draw(){
