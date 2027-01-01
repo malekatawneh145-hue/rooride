@@ -17,6 +17,11 @@
  go.parentNode.insertBefore(box,go);
  var ERR={promo_invalid:'الكود مش صحيح أو انتهى',promo_used_up:'هالكود خلص، ما عاد يشتغل',promo_already_used:'استعملت هالكود قبل',promo_too_many:'جرّبت أكواد كتير، استنى ساعة وجرّب'};
  window.promoErr=function(m){for(var k in ERR)if((m||'').indexOf(k)>-1)return ERR[k];return null;};
+ function label(p){
+  if(p.percent)return 'خصم '+p.percent+'%'+(p.max_discount?' (لحد '+rrMoney(p.max_discount)+')':'');
+  if(p.amount)return 'خصم '+rrMoney(p.amount);
+  return 'خصم';
+ }
  function closed(){window.promoCode=null;box.innerHTML='<button type="button" class="lnk">'+ylIco('ticket',20)+'<span>عندك كود خصم؟</span></button>';box.firstChild.onclick=open;}
  function open(){
   box.innerHTML='<div class="row"><input id="ylPromoIn" placeholder="اكتب الكود" maxlength="30" autocomplete="off"><button type="button" class="ap">تطبيق</button></div><div class="err"></div>';
@@ -37,7 +42,7 @@
  function applied(p){
   window.promoCode=p.code;
   box.innerHTML='<div class="chip">'+ylIco('ticket',20)+'<span></span><button type="button" aria-label="شيل الكود">✕</button></div>';
-  box.querySelector('span').textContent='تم تطبيق كود الخصم';
+  box.querySelector('span').textContent=p.code+' · '+label(p);
   box.querySelector('button').onclick=closed;
  }
  window.clearPromo=closed;

@@ -63,7 +63,6 @@
     + row('mSettings', I.gear, 'الإعدادات')
     + row('mAbout', I.info, 'عن RooRide')
     + '</div>'
-    + '<div class="fo"><b>تابعنا</b><button type="button" id="mIg" class="ig" aria-label="انستقرام"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></button><button type="button" id="mFb" class="fb" aria-label="فيسبوك"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.5v-8h2.7l.5-3.3h-3.2V8.1c0-1 .5-1.800 1.900-1.800H17V3.5c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg></button></div>'
     + '<div class="ft"><button type="button" class="lo" id="lo">' + I.out + ' تسجيل الخروج</button><div class="vr">RooRide · مشوارك أسهل، بسعر واضح</div></div>'
     + '</div>';
   document.body.appendChild(b); document.body.appendChild(p);
@@ -360,7 +359,7 @@
     var add = el('button', 'yl-bt g', '+ أضف مكان مفضل'); add.style.marginTop = '4px';
     add.onclick = function () { pl.close(); setTimeout(function () { if (window.addFavPlace) addFavPlace(); }, 150); };
     pl.body.appendChild(add);
-    var h = el('div', null, 'أماكنك محفوظة بحسابك، وبتلاقيها تحت "إلى أين تريد الذهاب؟".'); h.style.cssText = 'color:var(--muted);font-size:14px;text-align:center;margin-top:6px';
+    var h = el('div', null, 'أماكنك محفوظة بحسابك، وبتلاقيها تحت "وين رايح؟".'); h.style.cssText = 'color:var(--muted);font-size:14px;text-align:center;margin-top:6px';
     pl.body.appendChild(h);
   }
   p.querySelector('#mPlaces').onclick = function () { drawPlaces(); pl.open(); };
@@ -520,7 +519,6 @@
   // خدمة العملاء
   var SUPPORT = '962781972621';
   sb.from('app_config').select('value').eq('key', 'support_phone').maybeSingle().then(function (r) { if (r.data && r.data.value) SUPPORT = r.data.value.replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '962'); });
-  [['#mIg', 'https://www.instagram.com/rooride/'], ['#mFb', 'https://www.facebook.com/1455426014328139']].forEach(function (x) { p.querySelector(x[0]).onclick = function () { closeMenu(); window.open(x[1], '_blank'); }; });
   p.querySelector('#mHelp').onclick = function () { closeMenu(); window.open('https://wa.me/' + SUPPORT, '_blank'); };
 
   // عن التطبيق
