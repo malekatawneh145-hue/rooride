@@ -144,7 +144,7 @@
   window.setSavedPlace=function(k,ll){saved[k]=ll;try{localStorage.setItem('rr_saved',JSON.stringify(saved))}catch(e){}};
   function triggerSavedPlace(k){
     if(saved[k]){
-      go(saved[k],true);
+      window.rrCheckDest(k==='home'?'البيت':'الشغل',saved[k],k);
       if($('q'))$('q').value=(k==='home'?'البيت':'الشغل');
       window.hideSuggestions();
       return;
@@ -245,7 +245,7 @@
       if(a>=best)return;best=a;
       var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(a)};
       if(me){me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(a)}
-      if(window.map&&!window.activeRide&&!window.destLatLng){var z=window.map.getZoom();window.map.setView(homeCenter(ll,z),z);}
+      if(window.map&&!window.activeRide&&!window.destLatLng&&!document.body.classList.contains('picking')){var z=window.map.getZoom();window.map.setView(homeCenter(ll,z),z);}
       if($('msg'))$('msg').textContent=a>100?'موقعك تقريبي (± '+Math.round(a)+' متر). اسحب الخريطة لتحط الدبوس بمكانك بالزبط':'تم تحديد موقعك بدقة';
       if(a<=50)stop();
       updatePriceUI();
@@ -300,7 +300,7 @@
     if(!silent&&$('msg'))$('msg').textContent='جاري تحديد موقعك...';
     navigator.geolocation.getCurrentPosition(function(p){
       var ll=[p.coords.latitude,p.coords.longitude];
-      if(window.map&&!(silent&&window.activeRide)){ // برحلة: الخريطة على السيارة والزبون (status.js)
+      if(window.map&&!(silent&&window.activeRide)&&!document.body.classList.contains('picking')){ // برحلة: الخريطة على السيارة والزبون (status.js)
         var mm=window.map,ct=homeCenter(ll);
         if(!locateNow.done&&mm.flyTo)mm.flyTo(ct,16,{duration:1.2});else mm.setView(ct,16);locateNow.done=1;}
       window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(p.coords.accuracy||0)};
@@ -363,11 +363,7 @@
             if(window.map)window.map.setView(ll,16);
             if(inDest&&$('dq'))$('dq').focus();
           }else{
-            window.noDestination=false;
-            go(ll,true);
-            if($('q'))$('q').value=parts[0];
-            if(window.addRecent)addRecent(parts[0],ll);
-            if(window.closeDest)closeDest();
+            window.rrCheckDest(parts[0],ll); // بيشوفه على الخريطة وبيأكد
           }
           if(inDest){resultsList.innerHTML='';$('dresults').style.display='none';}
         };

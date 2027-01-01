@@ -87,6 +87,7 @@ window.ylRideStep=function(x,prev){
   if(_ylrs)_ylrs(x,prev);
   if(/finished|cancelled/.test(x.status)){cur=null;return}
   cur=x;
+  if(x.status=='pending'){seenDrv=null;var fh=$('#nS .hd'),ft=x.again?'نبحث لك عن كابتن آخر...':'عم ندوّر على كابتن...';if(fh&&fh.textContent!==ft)fh.textContent=ft}
   if(scr=='drv')setTimeout(fit,1300);
   var n=JSON.stringify([x.status,x.name,x.drv_lat,x.price,x.discount,x.promo_code,x.meter_fare,x.dest_name,x.phone,x.rating]);
   if(window.ylRideStep._n===n)return;
