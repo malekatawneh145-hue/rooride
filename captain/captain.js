@@ -204,7 +204,7 @@ window.normJoPhone = function (v) {
       phone: normJoPhone(m.phone) || m.phone, car_type: m.car_type, plate: m.plate
     });
     window.lastErr = ins.error ? ins.error.message : null;
-    // اللون مكانه جدول السيارة. إذا ما انحفظ: الإدارة بتفتحله التعديل
+    // اللون مكانه جدول السيارة. إذا ما انحفظ بيقدر يكتبه مرة وحدة من الإعدادات
     if (!ins.error && m.car_color) try { await sb.rpc('update_my_car', { p_type: m.car_type, p_color: m.car_color, p_plate: m.plate }); } catch (e) {}
     return !ins.error;
   }
@@ -313,14 +313,14 @@ window.normJoPhone = function (v) {
   }
 
   // الكابتن بيضل شغّال لو فتح التطبيق بلا نت (من آخر نسخة محفوظة بالموبايل)
-  function startPending(d) { var s = document.createElement('script'); s.src = 'pending.js?v=2.14'; s.onload = function () { pendingHome(sb, d); }; s.onerror = function () { d.approval === 'suspended' ? msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718') : msgScreen('حسابك مقفول حتى موافقة الإدارة', '', '#171717'); }; document.body.appendChild(s); }
+  function startPending(d) { var s = document.createElement('script'); s.src = 'pending.js?v=2.18'; s.onload = function () { pendingHome(sb, d); }; s.onerror = function () { d.approval === 'suspended' ? msgScreen('الحساب موقوف', 'تم إيقاف حسابك. تواصل مع الإدارة.', '#B90718') : msgScreen('حسابك مقفول حتى موافقة الإدارة', '', '#171717'); }; document.body.appendChild(s); }
   // مش مقبول بس عنده رحلة شغّالة: بيكمّلها عادي، وبعدها بيوقف
   async function liveTrip() {
     var r; try { r = await Promise.race([sb.rpc('current_ride'), new Promise(function (ok) { setTimeout(function () { ok({ error: 1 }); }, 8000); })]); } catch (e) { r = { error: e }; }
     if (!r.error) return !!(r.data && r.data.trip_id);
     try { return !!JSON.parse(localStorage.getItem('rr_cap_ride')); } catch (e) { return false; } // نت ضعيف: آخر رحلة محفوظة بالموبايل
   }
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=60.02'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=60.06'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {

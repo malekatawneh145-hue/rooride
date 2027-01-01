@@ -192,7 +192,7 @@ window.rideHome = async function (sb, driver) {
     location.reload();
   };
 
-  try { await load('script', { src: 'map.js?v=7.03' }); } catch (e) {
+  try { await load('script', { src: 'map.js?v=7.07' }); } catch (e) {
     q('rpanel').textContent = 'ما تحملت الخريطة، افحص النت وحدّث الصفحة';
     return;
   }
@@ -209,10 +209,10 @@ window.rideHome = async function (sb, driver) {
     var k = 'rr_cap_exp_' + new Date().toDateString();
     if (msgs.length && !localStorage.getItem(k)) { try { localStorage.setItem(k, '1'); } catch (e) {} showBill('⚠️ ' + msgs.join('\n') + '\nجدّدها وارفعها من "المستندات" مشان ما يتوقف حسابك.'); }
   });
-  // خريطة أماكن الطلبات (آخر 7 أيام): أحمر = طلبات كثيرة، برتقالي = وسط، أصفر = قليلة
+  // خريطة أماكن الطلبات (آخر 7 أيام): دواير خضرا، كل ما كانت أكبر في طلبات أكثر
   var heat = null, heatBtn = document.createElement('button');
   function ico(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
-  heatBtn.id = 'rheat'; heatBtn.type = 'button'; heatBtn.innerHTML = ico('<path d="M12 3c.6 3.4 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.7 2.2-4.9.2 1.5.9 2.4 1.8 2.7C10.2 8.6 10.3 5.4 12 3z"/>');
+  heatBtn.id = 'rheat'; heatBtn.type = 'button'; heatBtn.innerHTML = ico('<path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>');
   add(heatBtn, 'span', 'أماكن الطلبات');
   heatBtn.setAttribute('aria-label', 'عرض أماكن الطلبات الكثيرة على الخريطة');
   var tools = add(q('rmap'), 'div'); tools.id = 'rtools'; tools.appendChild(heatBtn);
@@ -237,15 +237,7 @@ window.rideHome = async function (sb, driver) {
     comp.firstChild.style.transform = 'rotate(' + -map.bearing() + 'deg)';
     paintDir(true);
   });
-  // اسم الزر بيطلع جنبه أول 3 مرات بس، وبعدها الشعلة لحالها
-  setTimeout(function () {
-    var n = 3; try { n = +localStorage.getItem('rr_heat_tip') || 0; } catch (e) {}
-    if (n >= 3 || curTrip || heat || !heatBtn.getClientRects().length || document.querySelector('#rpanel [data-oid]')) return;
-    try { localStorage.setItem('rr_heat_tip', n + 1); } catch (e) {}
-    heatBtn.classList.add('tip'); setTimeout(function () { heatBtn.classList.remove('tip'); }, 8000);
-  }, 2500);
   heatBtn.onclick = async function () {
-    heatBtn.classList.remove('tip');
     if (heat) { map.remove(heat); heat = null; heatBtn.className = ''; return; }
     var r = await sb.rpc('demand_points');
     if (r.error || !r.data) return showBill('ما قدرنا نجيب أماكن الطلبات');
@@ -619,7 +611,8 @@ window.rideHome = async function (sb, driver) {
       };
       p._meter = paint; p._t = t;
     }
-    var boxes = add(p, 'div', '', 'rrow rbx');
+    var boxes = add(p, 'div', '', 'rrow');
+    boxes.style.marginTop = '10px';
     (started ? [['المسافة', 'rkm'], ['الوقت', 'rmin'], ['باقي تقريبًا', 'rleft']] : [['الوقت', 'rmin'], ['المسافة', 'rkm']]).forEach(function (x) {
       var b = add(boxes, 'div', x[0], 'rbox');
       add(b, 'b', '-').id = x[1];
@@ -628,7 +621,8 @@ window.rideHome = async function (sb, driver) {
     var lat = started ? t.dest_lat : t.pickup_lat, lng = started ? t.dest_lng : t.pickup_lng;
     clearRoute();
     if (lat != null && lng != null) {
-      var nav = add(boxes, 'a', 'ملاحة', 'b'); // نفس الشكل والمكان بكل الحالات
+      var nav = add(started ? p : boxes, 'a', 'ملاحة', 'b');
+      if (started) nav.style.cssText = 'display:flex;justify-content:center;margin-top:10px';
       nav.href = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
       nav.target = '_blank';
       nav.addEventListener('click', function (ev) {
@@ -683,15 +677,14 @@ window.rideHome = async function (sb, driver) {
       if (step[1] === 'finished') { if (window.sendPath) sendPath(t.trip_id); window._billInfo = { trip: t.trip_id, km: act.km, from: t.pickup_name, to: t.dest_name, name: t.name, min: t.started_at ? Math.round((Date.now() - new Date(t.started_at).getTime()) / 60000) : null }; curTrip = null; lsSet('rr_cap_ride', null); waitDone(t.trip_id, r.data != null ? r.data : t.price, t.promo_code); }
       refresh();
     };
-    var low = started ? null : add(p, 'div', '', 'rlow');
     if (t.status === 'arrived') {
       // الزبون ما إجا: بيصير متاح بعد 5 دقايق من الوصول
-      var ns = add(low, 'button', '', 'rns');
+      var ns = add(p, 'button', '', 'rns');
       var at = t.arrived_at ? new Date(t.arrived_at).getTime() : Date.now();
       var tickNs = function () {
         var left = 300 - (Date.now() - at) / 1000;
         ns.disabled = left > 0;
-        ns.textContent = left > 0 ? 'الزبون لم يحضر (' + clock(left) + ')' : 'الزبون لم يحضر، إلغاء بدون احتساب'; low.classList.toggle('rdy', left <= 0);
+        ns.textContent = left > 0 ? 'الزبون ما إجا (بعد ' + clock(left) + ')' : 'الزبون ما إجا، إلغاء بدون ما ينحسب عليك';
       };
       tickNs(); liveH = setInterval(tickNs, 1000);
       ns.onclick = async function () {
@@ -699,11 +692,12 @@ window.rideHome = async function (sb, driver) {
         var r = await sb.rpc('driver_cancel_trip', { p_reason: 'no_show' });
         ping('ride');
         if (r.error) { ns.disabled = false; return showBill(/wait_5/.test(r.error.message) ? 'لازم تستنى 5 دقايق من وصولك' : 'ما زبط، جرّب كمان مرة'); }
-        curTrip = null; waitTrip(null); lsSet('rr_cap_ride', null); showBill('تم إلغاء الرحلة لأن الزبون لم يحضر ✅'); shown = null; refresh();
+        curTrip = null; waitTrip(null); lsSet('rr_cap_ride', null); showBill('انلغت الرحلة لأن الزبون ما إجا ✅'); shown = null; refresh();
       };
     }
     if (t.status === 'coming' || t.status === 'arrived') {
-      var cx = add(low, 'button', 'إلغاء الرحلة', 'rcxl');
+      var cx = add(p, 'button', 'إلغاء الرحلة');
+      cx.style.cssText = 'width:100%;justify-content:center;margin-top:10px;background:transparent;border:1.5px solid var(--line);color:var(--muted)';
       cx.onclick = askCancel;
     }
   }

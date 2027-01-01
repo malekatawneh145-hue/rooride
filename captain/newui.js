@@ -13,7 +13,7 @@ function run(){const p=$('#rpanel'),r=$('#ride');if(!p||!r)return;top.classList.
  nav.classList.toggle('on',!trip&&!r.classList.contains('trip'));
  const sos=[...p.querySelectorAll('button')].find(b=>/طوارئ|Emergency|SOS/i.test(b.getAttribute('aria-label')||b.textContent));if(sos&&!sos.classList.contains('osos'))sos.classList.add('osos');top.querySelector('button').hidden=!sos;
  const dot=top.querySelector('i');dot.style.display=st=='idle'?'':'none';const w=p.querySelector('.rwait');const dc=w&&!w.classList.contains('off')?'':'off';if(dot.className!==dc)dot.className=dc;
- if(trip){const l=(p.querySelector('.rcard>div')||{}).textContent||'';txt(s=='arrived'?T('التوجّه إلى الزبون','Go to customer'):s=='started'?T('بانتظار الزبون','Waiting for customer'):T('الوجهة','Destination'),l.replace(/^[^:]*:\s*/,''))}
+ if(trip){const l=(p.querySelector('.rcard>div')||{}).textContent||'';txt(s=='arrived'?T('روح للزبون','Go to customer'):s=='started'?T('ناطر الزبون','Waiting for customer'):T('الوجهة','Destination'),l.replace(/^[^:]*:\s*/,''))}
  else if(st=='offer'){const n=p.querySelectorAll('[data-step=accept]').length;txt(T('إنت متصل','You are online'),n>1?n+T(' طلبات جديدة',' new requests'):T('طلب جديد','New request'))}
  else txt(T('كابتن RooRide','RooRide captain'),(p.querySelector('.rwait b,.rgps b,.rh')||{}).textContent||T('لحظة...','One moment...'));
  p.querySelectorAll('.rprice').forEach(e=>{if(!/\d/.test(e.textContent))e.dataset.m=1});
