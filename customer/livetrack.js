@@ -141,8 +141,7 @@
       if (offRoute || !line) drawOSRM(carLL, destLL); else cutLine(carLL);
     }
 
-    // الزبون عم يختار مكان على الخريطة: ولا شي بيحرّكها من تحت الدبوس
-    if (following && map.project && !document.body.classList.contains('picking')) {
+    if (following && map.project) {
       var sh = document.getElementById('sheet');
       var shTop = sh ? sh.getBoundingClientRect().top : (innerHeight - 200);
       var topEl = document.getElementById('top'), topH = topEl ? topEl.offsetHeight : 56;
