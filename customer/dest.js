@@ -44,7 +44,7 @@
     'html #dest .qk .opt .i{width:38px;height:38px;border-radius:12px;background:#ECEEF1}html #dest .qk .opt b{font-size:15px}html #dest .qk .opt small{font-size:12px}html #dest .opt small:empty{display:none}'+
     'html #dest #dmap .i{background:#FDECEE;color:#E50920}html #dest #dmap b,html #dest .qk .opt b{white-space:normal;line-height:1.35}'+
     'html #dest .opt .ed{flex:none;width:36px;height:44px;border:0;background:none!important;padding:0;display:grid;place-items:center;cursor:pointer}'+
-    'html #dest .qk .opt .ed{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:40px;height:48px}html #dest .qk .opt:has(.ed:not([style*=none])) .t{padding-inline-end:28px}html #dest .ttl{margin:18px 22px 8px}html #dest .sec{margin:12px 16px 0;border-radius:18px;box-shadow:0 2px 10px rgba(20,24,31,.06)}html #dest .ttl+.sec{margin-top:0}html #dest #dsFav:empty{display:none}'+
+    'html #dest .qk .opt .ed{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:40px;height:48px}html #dest .qk .opt.sv .t{padding-inline-end:28px}html #dest .ttl{margin:18px 22px 8px}html #dest .sec{margin:12px 16px 0;border-radius:18px;box-shadow:0 2px 10px rgba(20,24,31,.06)}html #dest .ttl+.sec{margin-top:0}html #dest #dsFav:empty{display:none}'+
     'html #dest .sec .opt{min-height:54px;padding:6px 14px;gap:12px}html #dest .sec .opt .i{width:34px;height:34px;border-radius:50%;background:#ECEEF1;color:#5B6270}html #dest .sec .opt .i svg{width:19px;height:19px}html #dest .sec .opt b{font-size:15.5px;font-weight:700}'+
     'html #dest #dhome{padding-bottom:calc(20px + env(safe-area-inset-bottom))}'+
     'html.yl-dark #dest .qk .opt{background:#1E2125}html.yl-dark #dest .qk .opt .i,html.yl-dark #dest .sec .opt .i{background:#2A2E34;color:#EDEFF2}html.yl-dark #dest .row input::placeholder{color:#A9AFB9}html.yl-dark #dest #dmap .i{background:#3A2126;color:#FF7A86}html.yl-dark #dest .opt .ed{background:none!important}@media(max-width:350px){html #dest .qk{margin-inline:12px;gap:8px}html #dest .qk .opt{padding:8px;gap:8px}html #dest .qk .opt .i{width:32px;height:32px}html #dest .qk .opt b{font-size:13.5px}html #dest .qk .opt small{font-size:11.5px}}html[dir=ltr] #dest #dback svg,html.yl-en #dest #dback svg{transform:scaleX(-1)}';
@@ -296,7 +296,7 @@
         b.onclick=function(e){e.stopPropagation();window.savePlaceOnMap(k);};
         row.appendChild(b);
       }
-      b.style.display=sv[k]?'':'none';
+      b.style.display=sv[k]?'':'none';row.classList.toggle('sv',!!sv[k]);
     });
     // الأماكن المفضلة الزيادة (غير البيت والشغل)
     var fv=document.getElementById('dsFav');fv.innerHTML='';
@@ -371,5 +371,5 @@
   if(window.sb)sb.auth.onAuthStateChange(function(e,s){if(s)setTimeout(loadSrvRecent,1500)});
   var _show=showOverlay;
   showOverlay=function(f){// برحلة ما في "بدون وجهة": السيرفر ما بيقبلها
-    var cg=!!window.ylChangingDest;document.getElementById('dskip').style.display=cg?'none':'';document.getElementById('dmap').style.gridColumn=cg?'1/-1':'';drawSaved();drawRecent();document.getElementById('dresults').style.display='none';_show(f);typing();};
+    var cg=!!(window.ylChangingDest&&window.activeRide);document.getElementById('dskip').style.display=cg?'none':'';document.getElementById('dmap').style.gridColumn=cg?'1/-1':'';drawSaved();drawRecent();document.getElementById('dresults').style.display='none';_show(f);typing();};
 })();
