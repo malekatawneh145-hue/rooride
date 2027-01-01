@@ -7,7 +7,7 @@ setInterval(()=>{const t=get();if(t&&has('finished')&&km()>t.km){t.km=km();set(t
 function show(d){
   const o=document.createElement('div');
   o.style.cssText='position:fixed;inset:0;z-index:100000;background:#fff;color:#171717;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:20px Cairo,sans-serif';
-  o.innerHTML=(d.fare==='-'?'<div style="font-size:26px;font-weight:800">انتهت الرحلة</div><div style="padding:0 24px;text-align:center">المبلغ موجود في الرحلات السابقة</div>':'<div>الإجمالي</div><div style="font-size:56px;font-weight:700;color:#171717">'+d.fare+'</div><div style="font-size:15px;opacity:.75">بالدينار الأردني</div>')+'<div>المسافة: '+d.km+' كم</div><div>الوقت: '+(window.fmtMin&&d.min!=='-'?fmtMin(d.min):d.min+' دقيقة')+'</div><div style="margin-top:30px;padding:14px 70px;border-radius:14px;background:#E50920;color:#fff;font-weight:bold">تم</div>';
+  o.innerHTML='<div>الإجمالي</div><div style="font-size:56px;font-weight:700;color:#171717">'+d.fare+'</div><div style="font-size:15px;opacity:.75">بالدينار الأردني</div><div>المسافة: '+d.km+' كم</div><div>الوقت: '+(window.fmtMin&&d.min!=='-'?fmtMin(d.min):d.min+' دقيقة')+'</div><div style="margin-top:30px;padding:14px 70px;border-radius:14px;background:#E50920;color:#fff;font-weight:bold">تم</div>';
   o.lastChild.onclick=()=>{o.remove();if(window.showRate)showRate(d);};
   document.body.appendChild(o);
 }
@@ -19,19 +19,17 @@ document.addEventListener('click',e=>{
   const t=get();
   const m=document.body.textContent.match(/الأجرة:\s*([\d.,]+)/);
   const d={fare:m?m[1]:'-',km:t&&t.km?t.km.toFixed(1):'-',min:t?Math.max(1,Math.round((Date.now()-t.t0)/60000)):'-'};
-  let n=0; window._lastBill=null;
-  const rate=()=>{if(window.showRate)showRate(d);};
+  let n=0;
   const w=setInterval(()=>{
-    // فاتورة السيرفر (المبلغ النهائي) بتطلع لحالها، وبعد "استلمت المبلغ" منفتح تقييم الزبون.
-    // منفحصها أول إشي: ممكن يكبس بسرعة قبل ما تتحدّث اللوحة اللي وراها
-    const bill=document.getElementById('capBill');
-    if(window._lastBill!=null){clearInterval(w);d.fare=window._lastBill;if(bill)window._afterBill=rate;else rate();return;}
     if(!has('finished')){
       clearInterval(w);
       const p=document.getElementById('rpanel');
       if(p&&p.textContent.includes('صار خطأ')) return;
       if(document.getElementById('rrQueued')) return; // المبلغ النهائي بيطلع لما يرجع النت
-      show(d);
+      // فاتورة السيرفر (المبلغ النهائي) بتطلع لحالها، وبعد "استلمت المبلغ" منفتح تقييم الزبون
+      const bill=document.getElementById('capBill');
+      if(bill){if(window._lastBill!=null)d.fare=window._lastBill;window._afterBill=()=>{if(window.showRate)showRate(d);};}
+      else show(d);
     } else if(++n>40) clearInterval(w);
   },500);
 },true);
