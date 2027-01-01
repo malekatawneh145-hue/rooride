@@ -33,13 +33,28 @@
     '#mapPickerBar{display:none;position:fixed;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:100000;background:#fff;padding:12px;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.22);direction:rtl;font-family:Cairo,sans-serif}'+
     '#mapPickerPin{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);z-index:100000;pointer-events:none}'+
     '#confirmMapPinBtn{width:100%;height:50px;border:0;border-radius:14px;background:#E50920;color:#fff;font:700 17px Cairo;cursor:pointer}';
+  // ترتيب الشاشة: العنوان بالنص، والاختيارات المهمة فوق، والأماكن بأسطر أنحف
+  css.textContent+='html #dest .h{position:relative;justify-content:center;min-height:56px;padding:calc(10px + env(safe-area-inset-top)) 60px 4px;font:800 21px Cairo}'+
+    'html #dest .h #dback{position:absolute;inset-inline-start:10px;bottom:4px;width:48px;height:48px;border:0;background:none;color:var(--ink);display:grid;place-items:center;padding:0}'+
+    'html #dest .box{margin:6px 16px 0;padding:6px 12px;border-radius:20px;box-shadow:0 4px 18px rgba(20,24,31,.08)}'+
+    'html #dest .row{min-height:52px;padding:0}html #dest .ln{right:auto;inset-inline-start:21px;top:40px;bottom:40px}html #dest .sep{margin:0;margin-inline-start:32px}'+
+    'html #dest .row input::placeholder{color:#6B7280}'+
+    'html #dest .qk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 16px 0}'+
+    'html #dest .qk .opt{position:relative;gap:10px;min-height:64px;padding:8px 12px;border:0;border-radius:16px;background:var(--card,#fff);box-shadow:0 2px 10px rgba(20,24,31,.06)}'+
+    'html #dest .qk .opt .i{width:38px;height:38px;border-radius:12px;background:#ECEEF1}html #dest .qk .opt b{font-size:15px}html #dest .qk .opt small{font-size:12px}html #dest .opt small:empty{display:none}'+
+    'html #dest #dmap .i{background:#FDECEE;color:#E50920}html #dest #dmap b,html #dest .qk .opt b{white-space:normal;line-height:1.35}'+
+    'html #dest .opt .ed{flex:none;width:36px;height:44px;border:0;background:none!important;padding:0;display:grid;place-items:center;cursor:pointer}'+
+    'html #dest .ttl{margin:18px 22px 8px}html #dest .sec{margin:12px 16px 0;border-radius:18px;box-shadow:0 2px 10px rgba(20,24,31,.06)}html #dest .ttl+.sec{margin-top:0}html #dest #dsFav:empty{display:none}'+
+    'html #dest .sec .opt{min-height:54px;padding:6px 14px;gap:12px}html #dest .sec .opt .i{width:34px;height:34px;border-radius:50%;background:#ECEEF1;color:#5B6270}html #dest .sec .opt .i svg{width:19px;height:19px}html #dest .sec .opt b{font-size:15.5px;font-weight:700}'+
+    'html #dest #dhome{padding-bottom:calc(20px + env(safe-area-inset-bottom))}'+
+    'html.yl-dark #dest .qk .opt{background:#1E2125}html.yl-dark #dest .qk .opt .i,html.yl-dark #dest .sec .opt .i{background:#2A2E34;color:#EDEFF2}html.yl-dark #dest .row input::placeholder{color:#A9AFB9}html.yl-dark #dest #dmap .i{background:#3A2126;color:#FF7A86}html.yl-dark #dest .opt .ed{background:none!important}@media(max-width:350px){html #dest .qk{margin-inline:12px;gap:8px}html #dest .qk .opt{padding:8px;gap:8px}html #dest .qk .opt .i{width:32px;height:32px}html #dest .qk .opt b{font-size:13.5px}html #dest .qk .opt small{font-size:11.5px}}html[dir=ltr] #dest #dback svg,html.yl-en #dest #dback svg{transform:scaleX(-1)}';
   document.head.appendChild(css);
 
   function opt(id,icon,title,sub){return '<div class="opt" id="'+id+'"><span class="i">'+icon+'</span><span class="t"><b>'+title+'</b><small>'+sub+'</small></span></div>';}
   var o=document.createElement('div');
   o.id='dest';
   o.innerHTML=
-    '<div class="h"><span id="dback">&#8594;</span><span>وين رايح؟</span></div>'+
+    '<div class="h"><button type="button" id="dback" aria-label="رجوع"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span>وين رايح؟</span></div>'+
     '<div class="box"><span class="ln"></span>'+
       '<div class="row"><span class="dot"></span><input id="dpick" placeholder="من وين؟"><button type="button" class="pin" id="pickPin" aria-label="تحديث موقعي" title="تحديث موقعي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="4"/></svg></button><button type="button" class="clr" id="clearPick" aria-label="مسح">✕</button></div>'+
       '<div class="sep"></div>'+
@@ -47,10 +62,10 @@
     '</div>'+
     '<div id="dresults"></div>'+
     '<div id="dhome">'+
-      '<div class="ttl">أماكني</div>'+
-      '<div class="sec">'+opt('dsHome',ylIco('home'),'البيت','')+opt('dsWork',ylIco('work'),'الشغل','')+'<div id="dsFav"></div></div>'+
+      '<div class="qk">'+opt('dmap',ylIco('map'),'اختار من الخريطة','حط الدبوس بإيدك')+opt('dskip',ylIco('meter'),'بدون وجهة','')+'</div>'+
+      '<div class="qk">'+opt('dsHome',ylIco('home'),'البيت','')+opt('dsWork',ylIco('work'),'الشغل','')+'</div>'+
+      '<div id="dsFav" class="sec"></div>'+
       '<div id="drecentW" style="display:none"><div class="ttl">آخر الأماكن</div><div class="sec" id="drecent"></div></div>'+
-      '<div class="sec">'+opt('dmap',ylIco('map'),'اختار من الخريطة','حرّك الخريطة وحط الدبوس مكان ما بدك')+opt('dskip',ylIco('meter'),'بدون وجهة','قول للكابتن لوين، والأجرة حسب العداد')+'</div>'+
     '</div>';
   document.body.appendChild(o);
 
@@ -272,13 +287,12 @@
   function readSaved(){try{return JSON.parse(localStorage.getItem('rr_saved')||'{}')}catch(e){return {}}}
   function drawSaved(){
     var sv=readSaved();
-    document.querySelector('#dsHome small').textContent=sv.home?'اضغط وروح عالبيت':'ما حفظته لسا، اضغط لتحدده';
-    document.querySelector('#dsWork small').textContent=sv.work?'اضغط وروح عالشغل':'ما حفظته لسا، اضغط لتحدده';
+    document.querySelector('#dsHome small').textContent=sv.home?'اضغط وروح':'اضغط لتضيفه';
+    document.querySelector('#dsWork small').textContent=sv.work?'اضغط وروح':'اضغط لتضيفه';
     ['home','work'].forEach(function(k){
       var row=document.getElementById(k==='home'?'dsHome':'dsWork'),b=row.querySelector('.ed');
       if(!b){
-        b=document.createElement('button');b.type='button';b.className='ed';b.innerHTML=ylIco('edit',14)+' تعديل';
-        b.style.cssText='margin-inline-start:auto;flex:none;border:1.5px solid var(--line,#DEDEDA);background:#fff;color:#E50920;border-radius:12px;padding:6px 12px;font:700 13px Cairo,sans-serif;cursor:pointer';
+        b=document.createElement('button');b.type='button';b.className='ed';b.innerHTML=ylIco('edit',18);b.setAttribute('aria-label','تعديل');
         b.onclick=function(e){e.stopPropagation();window.savePlaceOnMap(k);};
         row.appendChild(b);
       }
