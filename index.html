@@ -88,8 +88,6 @@
   .hero-visual{position:relative;display:grid;place-items:center;min-height:560px}
   .phone{position:relative;width:300px;aspect-ratio:1179/2556;background:#0b0d12;border-radius:46px;
     padding:12px;box-shadow:var(--shadow-l), 0 0 0 2px #0b0d12;z-index:2}
-  .phone::after{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);
-    width:120px;height:26px;background:#0b0d12;border-radius:0 0 16px 16px;z-index:3}
   .phone .screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:#eef1f5;position:relative}
   .phone .screen img{width:100%;height:100%;object-fit:cover;display:block}
   .float{position:absolute;background:var(--bg2);border:1px solid var(--line);border-radius:16px;
@@ -159,7 +157,7 @@
     background:var(--bg2);color:var(--ink-2);cursor:pointer;transition:.2s}
   .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   .seg button:not(.on):hover{border-color:var(--ink)}
-  .mini-note{text-align:center;color:var(--muted-2);font-size:13px;margin-top:30px;font-weight:600}
+  .mini-note{text-align:center;color:var(--muted);font-size:13px;margin-top:30px;font-weight:600}
 
   /* ---------- CAPTAIN BAND ---------- */
   .cap{background:var(--navy);color:#fff;border-radius:var(--r-xl);padding:56px;position:relative;overflow:hidden}
@@ -235,7 +233,7 @@
   .legal-panel p{color:var(--muted);font-size:15.5px;margin-bottom:10px;font-weight:500}
   .legal-panel ul{margin:0 20px 10px;color:var(--muted);font-size:15.5px;font-weight:500}
   .legal-panel li{margin-bottom:7px}
-  .legal-upd{margin-top:24px;font-size:13.5px;color:var(--muted-2);font-weight:700}
+  .legal-upd{margin-top:24px;font-size:13.5px;color:var(--muted);font-weight:700}
 
   /* ---------- FOOTER ---------- */
   footer{background:var(--navy);color:#cfd4e0;padding:56px 0 30px}
@@ -331,7 +329,7 @@
       <p class="lead rv">اطلب سيارة من مكانك، شوف السعر التقريبي قبل ما تأكّد، وتابع كابتنك لحظة بلحظة على الخريطة لحد ما يوصلك — وادفع كاش بكل بساطة.</p>
       <div class="hero-cta rv"><a class="btn btn-red" href="https://www.instagram.com/rooride/" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg> انستقرام</a><a class="btn btn-ghost" href="https://www.facebook.com/1455426014328139" rel="noopener"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.500v-8h2.700l.5-3.300h-3.200V8.100c0-1 .5-1.800 1.900-1.800H17V3.500c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg> فيسبوك</a></div>
       <div class="hero-trust rv">
-        <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 19l-4.8 2.5.9-5.4L4.2 8.3l5.4-.8z" fill="#d79a1e"/></svg> أسعار واضحة بالعداد</div>
+        <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.8 6.2 19.9l1.1-6.5L2.6 8.8l6.5-.9z" fill="#d79a1e"/></svg> أسعار واضحة بالعداد</div>
         <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#15a35a" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#15a35a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> كاش عند الوصول</div>
         <div><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.1-7-10a7 7 0 1114 0c0 4.9-7 10-7 10z" stroke="#e01a2b" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.4" fill="#e01a2b"/></svg> كباتن إربد الموثوقين</div>
       </div>
@@ -343,7 +341,7 @@
       </div>
       <div class="float f1"><span class="ic ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.1-7-10a7 7 0 1114 0c0 4.9-7 10-7 10z" stroke="#15a35a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="#15a35a"/></svg></span><span>كابتن قريب منك<small>بتشوفه على الخريطة</small></span></div>
       <div class="float f2"><span class="ic ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 16l2-6h12l2 6" stroke="#e01a2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.5" cy="16.5" r="1.4" fill="#e01a2b"/><circle cx="16.5" cy="16.5" r="1.4" fill="#e01a2b"/></svg></span><span><span class="en">1.26</span> د.أ<small>السعر التقريبي</small></span></div>
-      <div class="float f3"><span class="ic ic-gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 19l-4.8 2.5.9-5.4L4.2 8.3l5.4-.8z" fill="#d79a1e"/></svg></span><span>كابتن موثوق<small>بتشوف تقييمه قبل ما يوصل</small></span></div>
+      <div class="float f3"><span class="ic ic-gold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 16.8 6.2 19.9l1.1-6.5L2.6 8.8l6.5-.9z" fill="#d79a1e"/></svg></span><span>كابتن موثوق<small>بتشوف تقييمه قبل ما يوصل</small></span></div>
     </div>
   </div>
 </section>
@@ -435,7 +433,7 @@
     <div class="show" id="pane-rider">
       <div class="shot rv"><div class="frame"><img src="img/customer-1-home.webp" alt="الشاشة الرئيسية — خريطة إربد"/></div><h4>الشاشة الرئيسية</h4><p>خريطة إربد، موقعك الحالي، واختصارات البيت والشغل والمفضّلة.</p></div>
       <div class="shot rv"><div class="frame"><img loading="lazy" src="img/customer-2-price.webp" alt="تفاصيل الرحلة والسعر التقريبي"/></div><h4>تفاصيل الرحلة والسعر</h4><p>السعر التقريبي قبل التأكيد، طريقة الدفع، وكود الخصم.</p></div>
-      <div class="shot rv"><div class="frame"><img loading="lazy" src="img/customer-3-tracking.webp" alt="تتبّع الكابتن على الخريطة"/></div><h4>تابع الكابتن</h4><p>موقع الكابتن ووقت وصوله، مع اتصال وواتساب ورسالة وزر طوارئ.</p></div>
+      <div class="shot rv"><div class="frame"><img loading="lazy" src="img/customer-3-tracking-2.webp" alt="تتبّع الكابتن على الخريطة"/></div><h4>تابع الكابتن</h4><p>موقع الكابتن ووقت وصوله، مع اتصال وواتساب ورسالة وزر طوارئ.</p></div>
     </div>
 
     <div class="show" id="pane-captain" style="display:none">
@@ -465,7 +463,7 @@
         <div class="cap-steps">
           <h3>كيف تسجّل ككابتن؟</h3>
           <ol>
-            <li>نزّل تطبيق الكابتن وابدأ التسجيل.</li>
+            <li>أول ما ينزل تطبيق الكابتن، حمّله وابدأ التسجيل.</li>
             <li>أدخل بياناتك الشخصية وبيانات مركبتك.</li>
             <li>ارفع الوثائق المطلوبة من خلال التطبيق.</li>
             <li>انتظر مراجعة فريقنا والموافقة.</li>
@@ -535,7 +533,7 @@
     </div>
 
     <div class="faq-list" id="faq-captain" style="display:none">
-      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أسجّل ككابتن؟</h4><span class="chev">▾</span></div><div class="qa"><p>نزّل تطبيق الكابتن، ابدأ التسجيل، أدخل بياناتك وبيانات مركبتك، ارفع الوثائق المطلوبة، وانتظر مراجعة فريقنا والموافقة.</p></div></div>
+      <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أسجّل ككابتن؟</h4><span class="chev">▾</span></div><div class="qa"><p>أول ما ينزل تطبيق الكابتن على Google Play، حمّله وابدأ التسجيل، أدخل بياناتك وبيانات مركبتك، ارفع الوثائق المطلوبة، وانتظر مراجعة فريقنا والموافقة.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>شو المتطلبات والوثائق المطلوبة؟</h4><span class="chev">▾</span></div><div class="qa"><p>تظهر متطلبات التسجيل وتفاصيل المركبة والوثائق المطلوبة بالكامل داخل التطبيق أثناء التسجيل.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أستقبل الطلبات؟</h4><span class="chev">▾</span></div><div class="qa"><p>بعد الموافقة وشحن الرصيد، شغّل استقبال الطلبات. بيوصلك الطلب مع المسافة والسعر، واسحب لقبول الرحلة.</p></div></div>
       <div class="q"><div class="qh" onclick="tgl(this)"><h4>كيف أتحكّم بساعات عملي؟</h4><span class="chev">▾</span></div><div class="qa"><p>إنت اللي بتقرّر. شغّل استقبال الطلبات لمّا تكون جاهز، ووقّفه وقت ما بدك تاخد استراحة. لا التزامات ولا ساعات محددة.</p></div></div>
@@ -687,7 +685,7 @@
       </div>
     </div>
     <div class="foot-bottom">
-      <span>© <span class="en">2026</span> RooRide — جميع الحقوق محفوظة.</span>
+      <span>© <span class="en">2027</span> RooRide — جميع الحقوق محفوظة.</span>
       <span class="en">RooRide · Irbid, Jordan</span>
     </div>
   </div>
