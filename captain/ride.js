@@ -240,7 +240,7 @@ window.rideHome = async function (sb, driver) {
   // اسم الزر بيطلع جنبه أول 3 مرات بس، وبعدها الشعلة لحالها
   setTimeout(function () {
     var n = 3; try { n = +localStorage.getItem('rr_heat_tip') || 0; } catch (e) {}
-    if (n >= 3 || curTrip || heat || !heatBtn.getClientRects().length) return;
+    if (n >= 3 || curTrip || heat || !heatBtn.getClientRects().length || document.querySelector('#rpanel [data-oid]')) return;
     try { localStorage.setItem('rr_heat_tip', n + 1); } catch (e) {}
     heatBtn.classList.add('tip'); setTimeout(function () { heatBtn.classList.remove('tip'); }, 8000);
   }, 2500);

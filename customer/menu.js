@@ -482,7 +482,7 @@
     s.c.append(t, y, n);
   };
 
-  // الإعدادات: وضع ليلي، خط أكبر، توفير الإنترنت
+  // الإعدادات: وضع ليلي، خط أكبر
   var sp = page('settings', 'الإعدادات');
   function drawSettings() {
     var b = sp.body; b.innerHTML = '';
@@ -513,8 +513,6 @@
       lgr.appendChild(x);
     });
     lg.appendChild(lgr); b.appendChild(lg);
-    b.appendChild(el('div', 'yl-fl', 'الإنترنت'));
-    toggle('توفير الإنترنت', 'منحدّث السيارات القريبة أقل، وما منجيب أسماء الشوارع من النت', !!P.get('save'), function (v) { P.set('save', v); });
   }
   p.querySelector('#mSettings').onclick = function () { drawSettings(); sp.open(); };
 
