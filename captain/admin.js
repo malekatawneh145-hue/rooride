@@ -279,17 +279,15 @@ async function livePage() {
     // اللي سكّر أو نزّل التطبيق: بيضل مبيّن ساعة
     if (d.recent) list('طلعوا قبل شوي', d.recent, 'ما حدا طلع بآخر ساعة', function (x) { var m = Math.max(0, Math.floor((Date.now() - new Date(x.seen)) / 60000)); return { passenger: 'زبون', captain: 'كابتن', cash: 'كاش' }[x.app] + ' · ' + (m < 1 ? 'هلأ' : m === 1 ? 'قبل دقيقة' : m === 2 ? 'قبل دقيقتين' : m < 11 ? 'قبل ' + m + ' دقايق' : 'قبل ' + m + ' دقيقة'); }, function (x) { return x.app === 'captain' ? 'drivers' : 'customers'; });
   }
-  // كل ثانية، بس ما بيطلب طلب جديد قبل ما يرجع اللي قبله. إذا علق أكثر من 8 ثواني بيتركه
-  var busy = false;
   async function go() {
-    if (document.hidden || busy) return; if (!g.isConnected) return clearInterval(me);
-    busy = true; var d = await Promise.race([liveGet(), new Promise(function (ok) { setTimeout(ok, 8000); })]); busy = false; if (!g.isConnected) return;
+    if (document.hidden) return; if (!g.isConnected) return clearInterval(me);
+    var d = await liveGet(); if (!g.isConnected) return;
     if (!d) { up.textContent = 'ما في اتصال. الأرقام مش محدّثة'; g.style.opacity = '.45'; return; }
     g.style.opacity = ''; up.textContent = 'مباشر · آخر تحديث ' + new Date().toLocaleTimeString('ar-JO-u-nu-latn', { timeZone: 'Asia/Amman' });
     Object.keys(N).forEach(function (k) { if (N[k].textContent !== String(d[k])) N[k].textContent = d[k]; });
     D = d; paint(); var s = JSON.stringify(d.days); if (s !== lastD) { lastD = s; days.innerHTML = ''; h('h3', 'كم واحد فتح كل يوم', null, days); var c = h('div', null, 'card', days), hd = h('div', null, 'row dayr', c); ['اليوم', 'زبائن', 'كباتن'].forEach(function (x) { h('span', x, 'mut', hd); }); d.days.slice().reverse().forEach(function (x, i) { var r = h('div', null, 'row dayr', c); h('b', i ? new Date(x.day + 'T12:00:00').toLocaleDateString('ar-JO-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric' }) : 'اليوم', null, r); h('b', String(x.passenger), null, r); h('b', String(x.captain), null, r); }); }
   }
-  var me = liveT = setInterval(go, 1000); await go();
+  var me = liveT = setInterval(go, 3000); await go();
 }
 
 // المدراء وموظفين الكاش. كل واحد بحسابه، والمنع الحقيقي بالسيرفر
