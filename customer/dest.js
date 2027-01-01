@@ -77,7 +77,6 @@
   var barEl=document.createElement('div');
   barEl.id='mapPickerBar';
   barEl.innerHTML=
-    '<div id="mapPickerAsk"><b></b><span></span></div>'+
     '<div id="mapPickerAddr" style="font-size:14px;font-weight:700;margin-bottom:8px;text-align:center;color:#1d1d1f">حرّك الخريطة لتحديد الموقع</div>'+
     '<button type="button" id="confirmMapPinBtn">تأكيد</button>'+
     '<button type="button" id="cancelMapPinBtn" style="width:100%;margin-top:6px;height:40px;border:0;background:none;color:#6b6b6b;font:600 15px Cairo;cursor:pointer">إلغاء</button>';
@@ -140,22 +139,6 @@
   }
   // حفظ البيت/الشغل: دبوس ثابت بالنص والزبون بيحرك الخريطة من تحته
   window.savePlaceOnMap=function(k){startMapPicker('save:'+k);};
-  // أي مكان بيختاره (بيت، شغل، مفضلة، آخر الأماكن، بحث): بيشوفه على الخريطة وبيأكده، وبعدها تفاصيل الرحلة
-  var chk=null;
-  function metres(a,b){var r=Math.PI/180,x=(b[1]-a[1])*Math.cos(a[0]*r),y=b[0]-a[0];return Math.sqrt(x*x+y*y)*111320;}
-  window.rrCheckDest=function(name,ll,key){
-    ll=[+(ll.lat!==undefined?ll.lat:ll[0]),+(ll.lng!==undefined?ll.lng:ll[1])];
-    if(!window.map){window.noDestination=false;if(window.setDest)window.setDest(ll);if(mainQ)mainQ.value=name;dq.value=name;return;}
-    window.noDestination=false;
-    startMapPicker('dest');chk={n:name,ll:ll,key:key||null};
-    window.map.stop&&window.map.stop();window.map.invalidateSize({animate:false});window.map.setView(ll,17,{animate:false});
-    showAsk();showAddr();
-  };
-  function atChk(){if(!chk)return false;var c=window.map.getCenter();return metres(chk.ll,[c.lat,c.lng])<20;}
-  function showAsk(){
-    var k=document.getElementById('mapPickerAsk'),on=!!chk;k.style.display=on?'block':'none';if(!on)return;
-    var same=atChk();k.firstChild.textContent=same?chk.n:'مكان جديد';k.lastChild.textContent=same?'تأكد من المكان. إذا مش صحيح، حرّك الخريطة.':'الدبوس على المكان الجديد';
-  }
   window.pickPickupOnMap=function(){startMapPicker('pickup');};
 
   // اسم الشارع تحت الدبوس (بنستنى توقف الخريطة شوي قبل ما نسأل عن الاسم)
@@ -166,8 +149,8 @@
     clearTimeout(addrT);
     addrT=setTimeout(function(){
       if(!pickerMode||saveKind()||!window.placeName)return;
-      var k=c.lat.toFixed(4)+','+c.lng.toFixed(4);
-      window.placeName(c.lat,c.lng).then(function(n){var d=window.map.getCenter();if(pickerMode&&!saveKind()&&d.lat.toFixed(4)+','+d.lng.toFixed(4)===k)box.textContent=n;});
+      var k=c.lat+','+c.lng;
+      window.placeName(c.lat,c.lng).then(function(n){var d=window.map.getCenter();if(pickerMode&&!saveKind()&&d.lat+','+d.lng===k)box.textContent=n;});
     },700);
   }
   function stopMapPicker(){
@@ -175,13 +158,12 @@
     pickerMode=null;document.body.classList.remove('picking');
     pinEl.style.display='none';
     barEl.style.display='none';
-    if(chk){chk=null;if(!window.destLatLng){if(window.rrUndoDest)rrUndoDest();else{if(mainQ)mainQ.value='';dq.value='';}}}showAsk();
   }
 
   function bindPickerMove(m){
     m.on('move',function(){
       if(!pickerMode||saveKind())return;
-      showAddr();showAsk();
+      showAddr();
     });
   }
   if(window.map&&window.map.on)bindPickerMove(window.map);
@@ -207,15 +189,9 @@
       if(document.getElementById('msg'))document.getElementById('msg').textContent='تم تحديد موقع بداية الرحلة';
     }else{
       window.noDestination=false;
-      var was=chk;
-      if(was&&atChk()){txt=was.n;ll=was.ll;}
-      else if(was&&was.key&&window.ylAsk){ // البيت كان محفوظ غلط: منعرض نصلّحه
-        ylAsk('هل تريد حفظ المكان الجديد بدل القديم؟','نعم، احفظه','لهذه الرحلة فقط').then(function(y){if(!y)return;if(window.setSavedPlace)window.setSavedPlace(was.key,ll);drawSaved();if(window.ylHomeDraw)ylHomeDraw();if(window.toast)toast('تم حفظ المكان الجديد');});
-      }
-      if(was&&!was.key&&window.addRecent)window.addRecent(txt,ll);
+      if(typeof window.setDest==='function')window.setDest(ll);
       if(mainQ)mainQ.value=txt;
       dq.value=txt;
-      if(typeof window.setDest==='function')window.setDest(ll);
       if(document.getElementById('msg'))document.getElementById('msg').textContent='';
     }
     stopMapPicker();
@@ -333,8 +309,12 @@
   function useSaved(k){
     var sv=readSaved(),name=placeName(k);
     if(!sv[k])return window.savePlaceOnMap(k); // بيسكّر الصفحة لحاله
+    if(o.style.display==='block')hideOverlay();
     if(sv[k]){
-      rrCheckDest(name,sv[k],k);
+      window.noDestination=false;
+      if(window.map)window.map.setView(sv[k],16);
+      if(typeof window.setDest==='function')window.setDest(sv[k]);
+      if(mainQ)mainQ.value=name;dq.value=name;
     }else window.savePlaceOnMap(k);
   }
   document.getElementById('dsHome').onclick=function(){useSaved('home');};
@@ -364,7 +344,11 @@
     return out;
   }
   function goRecent(x){
-    rrCheckDest(x.n,x.ll);
+    if(o.style.display==='block')hideOverlay();
+    window.noDestination=false;
+    if(window.map)window.map.setView(x.ll,16);
+    if(typeof window.setDest==='function')window.setDest(x.ll);
+    if(mainQ)mainQ.value=x.n;dq.value=x.n;
   }
   // للشاشة الرئيسية (home.js)
   window.ylPlaces={saved:readSaved,recent:allRecent,go:goRecent,use:useSaved};
