@@ -359,7 +359,7 @@
     var add = el('button', 'yl-bt g', '+ أضف مكان مفضل'); add.style.marginTop = '4px';
     add.onclick = function () { pl.close(); setTimeout(function () { if (window.addFavPlace) addFavPlace(); }, 150); };
     pl.body.appendChild(add);
-    var h = el('div', null, 'أماكنك محفوظة بحسابك، وبتلاقيها تحت "حدد وجهتك".'); h.style.cssText = 'color:var(--muted);font-size:14px;text-align:center;margin-top:6px';
+    var h = el('div', null, 'أماكنك محفوظة بحسابك، وبتلاقيها تحت "إلى أين تريد الذهاب؟".'); h.style.cssText = 'color:var(--muted);font-size:14px;text-align:center;margin-top:6px';
     pl.body.appendChild(h);
   }
   p.querySelector('#mPlaces').onclick = function () { drawPlaces(); pl.open(); };
