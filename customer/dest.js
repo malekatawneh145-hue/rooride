@@ -41,7 +41,7 @@
     'html #dest .row input::placeholder{color:#6B7280}'+
     'html #dest .qk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 16px 0}'+
     'html #dest .qk .opt{position:relative;gap:10px;min-height:64px;padding:8px 12px;border:0;border-radius:16px;background:var(--card,#fff);box-shadow:0 2px 10px rgba(20,24,31,.06)}'+
-    'html #dest .qk .opt .i{width:38px;height:38px;border-radius:12px;background:#ECEEF1}html #dest .qk .opt b{font-size:15px}html #dest .qk .opt small{font-size:12px}html #dest .opt small:empty{display:none}'+
+    'html #dest .qk .opt .i{width:38px;height:38px;border-radius:12px;background:#ECEEF1}html #dest .qk .opt b{font-size:15px}html #dest .qk .opt small{font-size:12px}html #dest .opt small:empty{display:none}html #dest .qk .opt:not(.sv)[data-add] small{color:#B90718;font-weight:700}html #dest [data-add]:not(.sv) small::before{content:"";display:inline-block;width:11px;height:11px;margin-inline-end:5px;vertical-align:-1px;background:linear-gradient(currentColor,currentColor) center/11px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 11px no-repeat}html.yl-dark #dest .qk .opt:not(.sv)[data-add] small{color:#FF9AA3}'+
     'html #dest #dmap .i{background:#FDECEE;color:#E50920}html #dest #dmap b,html #dest .qk .opt b{white-space:normal;line-height:1.35}'+
     'html #dest .opt .ed{flex:none;width:36px;height:44px;border:0;background:none!important;padding:0;display:grid;place-items:center;cursor:pointer}'+
     'html #dest .qk .opt .ed{position:absolute;inset-inline-end:2px;top:50%;transform:translateY(-50%);width:40px;height:48px}html #dest .qk .opt.sv .t{padding-inline-end:28px}html #dest .ttl{margin:18px 22px 8px}html #dest .sec{margin:12px 16px 0;border-radius:18px;box-shadow:0 2px 10px rgba(20,24,31,.06)}html #dest .ttl+.sec{margin-top:0}html #dest #dsFav:empty{display:none}'+
@@ -287,8 +287,8 @@
   function readSaved(){try{return JSON.parse(localStorage.getItem('rr_saved')||'{}')}catch(e){return {}}}
   function drawSaved(){
     var sv=readSaved();
-    document.querySelector('#dsHome small').textContent=sv.home?'':'اضغط لتضيفه';
-    document.querySelector('#dsWork small').textContent=sv.work?'':'اضغط لتضيفه';
+    document.querySelector('#dsHome small').textContent=sv.home?'':'أضف المكان';
+    document.querySelector('#dsWork small').textContent=sv.work?'':'أضف المكان';
     ['home','work'].forEach(function(k){
       var row=document.getElementById(k==='home'?'dsHome':'dsWork'),b=row.querySelector('.ed');
       if(!b){
@@ -296,7 +296,7 @@
         b.onclick=function(e){e.stopPropagation();window.savePlaceOnMap(k);};
         row.appendChild(b);
       }
-      b.style.display=sv[k]?'':'none';row.classList.toggle('sv',!!sv[k]);
+      b.style.display=sv[k]?'':'none';row.classList.toggle('sv',!!sv[k]);row.dataset.add='';
     });
     // الأماكن المفضلة الزيادة (غير البيت والشغل)
     var fv=document.getElementById('dsFav');fv.innerHTML='';
