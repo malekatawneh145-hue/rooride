@@ -15,6 +15,7 @@ window.FARE=null;var FARE=null; function estMin(km){km=Math.max(km,0);return Mat
  info.id='ylInfo';
  var m=document.getElementById('msg');m.parentNode.insertBefore(info,m.nextSibling);
  var last='',line=null;
+ window.rrRouteClear=function(){if(line){map.removeLayer(line);line=null}last='';info.textContent=''};
  setInterval(function(){
   var a=window.pickupLatLng,b=window.destLatLng;if(!a||!b||window.activeRide){if(line){map.removeLayer(line);line=null}if(last){last="";info.textContent=""}return;}
   var key=String(a)+'|'+String(b);if(key===last)return;last=key;
