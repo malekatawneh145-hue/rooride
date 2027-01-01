@@ -65,7 +65,7 @@
       '<div class="qk">'+opt('dmap',ylIco('map'),'اختار من الخريطة','حدد الموقع بدقة')+opt('dskip',ylIco('meter'),'بدون وجهة','')+'</div>'+
       '<div class="qk">'+opt('dsHome',ylIco('home'),'البيت','')+opt('dsWork',ylIco('work'),'الشغل','')+'</div>'+
       '<div id="dsFav" class="sec"></div>'+
-      '<div id="drecentW" style="display:none"><div class="ttl rch"><span>آخر الأماكن</span><button type="button" id="drclr">مسح الكل</button></div><div class="sec" id="drecent"></div></div>'+
+      '<div id="drecentW" style="display:none"><div class="ttl">آخر الأماكن</div><div class="sec" id="drecent"></div></div>'+
     '</div>';
   document.body.appendChild(o);
 
@@ -355,22 +355,8 @@
 
   // آخر الأماكن اللي رحتلها
   function readRecent(){try{return JSON.parse(localStorage.getItem('rr_recent')||'[]')}catch(e){return []}}
-  // اللي حذفه الزبون: بيختفي حتى لو إجا من السيرفر (رحلاته نفسها ما بتنمسح). بيرجع بس إذا اختار المكان من جديد
-  function hidden(){try{return JSON.parse(localStorage.getItem('rr_recent_hide')||'[]')}catch(e){return []}}
-  function setHidden(h){try{localStorage.setItem('rr_recent_hide',JSON.stringify(h.slice(-60)))}catch(e){}}
-  function dropRecent(names){
-    try{localStorage.setItem('rr_recent',JSON.stringify(readRecent().filter(function(x){return names.indexOf(x.n)<0})))}catch(e){}
-    setHidden(hidden().filter(function(n){return names.indexOf(n)<0}).concat(names));
-    drawRecent();if(window.ylHomeDraw)ylHomeDraw();
-  }
-  document.getElementById('drclr').onclick=function(){
-    (window.ylAsk?ylAsk('هل تريد مسح كل آخر الأماكن؟','مسح','رجوع'):Promise.resolve(confirm('هل تريد مسح كل آخر الأماكن؟'))).then(function(y){
-      if(y)dropRecent(readRecent().concat(srvRecent||[]).map(function(x){return x.n}).filter(function(n,i,a){return a.indexOf(n)===i}));
-    });
-  };
   window.addRecent=function(name,ll){
     if(!name||!ll)return;
-    setHidden(hidden().filter(function(n){return n!==name}));
     var r=readRecent().filter(function(x){return x.n!==name});
     r.unshift({n:name,ll:[+ll[0],+ll[1]]});
     try{localStorage.setItem('rr_recent',JSON.stringify(r.slice(0,5)))}catch(e){}
@@ -386,7 +372,7 @@
     },function(){});
   }
   function allRecent(){
-    var seen={},out=[];hidden().forEach(function(n){seen[n]=1});
+    var seen={},out=[];
     readRecent().concat(srvRecent||[]).forEach(function(x){if(!seen[x.n]&&out.length<5){seen[x.n]=1;out.push(x)}});
     return out;
   }
@@ -405,9 +391,7 @@
       var i=document.createElement('span');i.className='i';i.innerHTML=ylIco('clock');
       var t=document.createElement('span');t.className='t';
       var b=document.createElement('b');b.textContent=x.n;t.appendChild(b);
-      var z=document.createElement('button');z.type='button';z.className='rx';z.setAttribute('aria-label',(window.ylLang==='en'?'Remove ':'حذف ')+x.n);z.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      z.onclick=function(e){e.stopPropagation();dropRecent([x.n])};
-      d.append(i,t,z);
+      d.append(i,t);
       d.onclick=function(){goRecent(x)};
       box.appendChild(d);
     });
