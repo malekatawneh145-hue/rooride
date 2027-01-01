@@ -376,12 +376,11 @@
     // النص من إعدادات الإدارة
     var txt = 'ابعت كودك لأصحابك. صاحبك بياخد خصم على أول رحلة، وإنت بتاخد خصم لما يخلّص رحلته الأولى.';
     try { var cfg = await sb.from('app_config').select('value').eq('key', 'invite_reward_text').maybeSingle(); if (cfg.data && cfg.data.value) txt = cfg.data.value; } catch (e) {}
-    txt = rrTxt('invite.text', txt);
     top.append(el('div', null, txt));
     var code = el('div', null, d.code); code.style.cssText = 'font:800 30px Cairo,sans-serif;letter-spacing:4px;color:var(--brand);margin:10px 0;direction:ltr';
     var sh = el('button', 'yl-bt', 'شارك كودي'); sh.type = 'button';
     sh.onclick = function () {
-      var url = location.origin + location.pathname, text = rrTxt('invite.share', 'جرّب RooRide، وادخل كود الدعوة {الكود} من القائمة ← "ادعُ أصحابك" وبتاخد خصم {النسبة}% على أول رحلة', { 'الكود': d.code, 'النسبة': pct }) + '\n' + url;
+      var url = location.origin + location.pathname, text = 'جرّب RooRide، وادخل كود الدعوة ' + d.code + ' من القائمة ← "ادعُ أصحابك" وبتاخد خصم ' + pct + '% على أول رحلة\n' + url;
       if (navigator.share) navigator.share({ title: 'RooRide', text: text }).catch(function () {}); else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     };
     top.append(code, sh, el('div', null, 'صحابك اللي سجّلوا بكودك: ' + (d.friends || 0)));

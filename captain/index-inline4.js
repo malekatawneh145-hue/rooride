@@ -33,8 +33,7 @@ function sync(){
     if(!sw){sw=make(b);all.set(b,sw);}
     b.classList.add('sw-hide');
     if(b.nextSibling!==sw) b.after(sw);
-    // نص المدير (txt.js) من المصدر، حتى ما يتصارعوا على نفس السطر
-    const raw=PULL+b.textContent.trim(),t=window.rrTxt?rrTxt('ui.'+raw.trim(),raw):raw;
+    const t=PULL+b.textContent.trim();
     if(sw.lastChild.textContent!==t) sw.lastChild.textContent=t;
     const d=b.style.display==='none'?'none':'flex';
     if(sw.style.display!==d) sw.style.display=d;
