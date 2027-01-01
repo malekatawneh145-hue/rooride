@@ -141,7 +141,7 @@ var act={
   dest:function(){if(window.openDest)openDest()},
   work:function(){if(window.ylPlaces)ylPlaces.use('work')},
   homep:function(){if(window.ylPlaces)ylPlaces.use('home')},
-  undo:function(){if(window.setDest)setDest(null);window.noDestination=false;var q=$('#q');if(q)q.value=''},
+  undo:function(){if(window.rrUndoDest)rrUndoDest()},
   go:function(){click('go')},
   cancel:function(){click('ylCancel')},
   follow:function(){seenDrv=cur&&cur.order_id},

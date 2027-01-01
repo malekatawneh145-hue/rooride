@@ -1,6 +1,6 @@
 // الخريطة بتتحمّل بعد أول رسم — المحرّك وقت هدوء المتصفح
 setTimeout(function(){
- var map=L.map('map',{zoomSnap:0.25}).fitBounds([[32.46,35.76],[32.64,36.03]]);
+ var map=L.map('map',{zoomSnap:0.25}).setView([32.5556,35.85],13);
  map.attributionControl.setPrefix(false);
  window.map=map;
  if(window.onMapReady)window.onMapReady(map);
