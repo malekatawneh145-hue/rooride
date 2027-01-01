@@ -245,7 +245,7 @@
       if(a>=best)return;best=a;
       var ll=[p.coords.latitude,p.coords.longitude];mine=ll;window.setPick(ll);window._pickGps={at:Date.now(),acc:Math.round(a)};
       if(me){me.setLatLng(ll);meAcc.setLatLng(ll).setRadius(a)}
-      if(window.map&&!window.activeRide&&!window.destLatLng){var z=window.map.getZoom();window.map.setView(homeCenter(ll,z),z);}
+      if(window.map)window.map.setView(ll,window.map.getZoom());
       if($('msg'))$('msg').textContent=a>100?'موقعك تقريبي (± '+Math.round(a)+' متر). اسحب الخريطة لتحط الدبوس بمكانك بالزبط':'تم تحديد موقعك بدقة';
       if(a<=50)stop();
       updatePriceUI();
@@ -280,9 +280,9 @@
   // وهي مخفية (من تفاصيل الرحلة) منستعمل آخر ارتفاع كان إلها
   function homeH(){var hm=document.getElementById('ylHome'),h=hm&&document.body.dataset.scr==='home'?hm.getBoundingClientRect().height:0;if(h)homeH.last=h;return h}
   setInterval(function(){if(!document.hidden&&!window.destLatLng&&!window.activeRide)homeH()},1000);
-  function homeCenter(ll,z){z=z||16;
+  function homeCenter(ll){
     var hh=homeH()||homeH.last||0,mm=window.map;
-    return hh?mm.unproject(mm.project(ll,z).add([0,(hh-60)/2]),z):ll;
+    return hh?mm.unproject(mm.project(ll,16).add([0,(hh-60)/2]),16):ll;
   }
   // رجع من تفاصيل الرحلة: الوجهة والطريق بيروحوا فوراً، والخريطة بترجع على مكانه متل ما كانت
   window.rrUndoDest=function(){
