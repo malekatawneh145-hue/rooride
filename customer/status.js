@@ -186,6 +186,25 @@
    if(b.length>1)map.fitBounds(b,{paddingTopLeft:[60,100],paddingBottomRight:[60,Math.min(290,innerHeight*.4)],maxZoom:16});}
  }
 
+ // الكابتن انقبل عنه الطلب لحاله وما أكّد خلال دقيقة: الزبون بيختار. "أنتظر" بتخفيها دقيقة
+ var okT={id:null,at:0};
+ function noOk(x){
+  var e=document.getElementById('ylNoOk');
+  if(x.status!=='coming'||!(x.no_ok||x.far)||(okT.id===x.trip_id&&Date.now()-okT.at<60000)){if(e)e.remove();return}
+  if(e)return;
+  e=document.createElement('div');e.id='ylNoOk';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');
+  e.innerHTML='<div class="bx"><b>'+(x.no_ok?'الكابتن لم يؤكد بعد':'الكابتن لا يقترب منك')+'</b><p>يمكنك الانتظار، أو البحث عن كابتن آخر بنفس السعر.</p><button type="button" class="o">البحث عن كابتن آخر</button><button type="button" class="w">سأنتظر</button></div>';
+  var o=e.querySelector('.o'),w=e.querySelector('.w');
+  w.onclick=function(){okT={id:x.trip_id,at:Date.now()};e.remove()};
+  o.onclick=async function(){
+   o.disabled=w.disabled=true;var r=await sb.rpc('ask_other_captain').then(function(r){return r},function(z){return{error:z}});
+   if(r.error&&!/captain_confirmed/.test(r.error.message||'')){o.disabled=w.disabled=false;if(window.toast)toast('لم يتم الطلب، حاول مرة أخرى');return}
+   if(r.error&&window.toast)toast('الكابتن أكّد، وهو في الطريق إليك');
+   e.remove();if(window.ylTick)ylTick();
+  };
+  document.body.appendChild(e);if(window.ylAlert)ylAlert({title:x.no_ok?'الكابتن لم يؤكد بعد':'الكابتن لا يقترب منك',body:'يمكنك الانتظار أو البحث عن كابتن آخر',tag:'ride'});
+ }
+
  var busy=false;
  async function tick(){
   if(busy)return;busy=true;
@@ -201,6 +220,7 @@
    }else try{
     if(r.data&&/^(pending|coming|arrived|started)$/.test(r.data.status)&&me)localStorage.setItem('rr_ride',JSON.stringify({u:me,at:Date.now(),x:r.data}));else localStorage.removeItem('rr_ride');
    }catch(e){}
+   if(!r.data||/^(finished|cancelled)$/.test(r.data.status)){var nk=document.getElementById('ylNoOk');if(nk)nk.remove()}
    if(!r.data){
     if(window.activeRide==null)window.activeRide=false;
     if(seen){seen=null;lastStatus=null;cur=null;window.activeRide=false;window._ylCardSig=null;clearInterval(timerH);go.disabled=false;cancel.style.display='none';card.innerHTML='';showCar({});document.body.classList.remove('ride-on');document.getElementById('msg').textContent='';}
@@ -210,7 +230,8 @@
    var text=TEXT[s];
    // طلب قديم منتهي من جلسة سابقة: ما نعرضه
    if(!text||(done&&seen!==x.order_id)){window.activeRide=false;return;}
-   seen=done?null:x.order_id;cur=x;
+   seen=done?null:x.order_id;cur=x;noOk(x);
+   if(s==='pending'&&x.again)text='نبحث لك عن كابتن آخر';
    window.activeRide=!done;
    document.getElementById('msg').textContent=done?'':text;
    go.disabled=!done;
@@ -249,6 +270,7 @@
    }
    if(!done&&lastStatus&&s!==lastStatus&&window.ylAlert){
     if(s==='coming')ylAlert({title:'لقينالك كابتن',body:(x.name||'')+' جاي عليك',tag:'ride'});
+    else if(s==='pending'&&x.again)ylAlert({title:'نبحث لك عن كابتن آخر',body:'الكابتن لم يتمكن من الحضور. السعر نفسه.',tones:[660,440],tag:'ride'});
     else if(s==='arrived')ylAlert({title:'الكابتن وصل',body:'الكابتن ناطرك بمكانك',tag:'ride'});
    }
    if(window.ylRideStep)try{ylRideStep(x,lastStatus)}catch(e){}

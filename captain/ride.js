@@ -563,7 +563,7 @@ window.rideHome = async function (sb, driver) {
   setInterval(function () { if (alive && online && !curTrip && document.visibilityState === 'visible') goOnline(); }, 180000);
   function showRide(t) {
     if (onRoad !== (t.status === 'started')) { onRoad = !onRoad; sentPt = null; }
-    clearInterval(liveH); curSt = t.status;
+    clearInterval(liveH); curSt = t.status; goSheet(t);
     var p = q('rpanel');
     p.innerHTML = ''; p._meter = p._t = null;
     var top = add(p, 'div', '', 'rrow');
@@ -720,15 +720,17 @@ window.rideHome = async function (sb, driver) {
   }
 
   // الكابتن بيلغي الرحلة مع السبب
-  var CANCEL_REASONS = ['الزبون ما طلع / ما إجا', 'ما قدرت أتواصل مع الزبون', 'الزبون طلب مني ألغي', 'العنوان غلط أو بعيد كثير', 'عطل بالسيارة', 'سبب ثاني'];
+  var CANCEL_REASONS = ['عطل أو بنشر', 'حادث أو ظرف طارئ', 'الزبون طلب مني الإلغاء', 'مكان الزبون غلط', 'سبب ثاني'];
   function askCancel() {
     var bg = document.createElement('div');
     bg.id = 'rcx';
     bg.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;direction:rtl;font-family:Cairo,sans-serif';
     var bx = add(bg, 'div');
     bx.style.cssText = 'width:100%;max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))';
-    add(bx, 'b', 'ليش بدك تلغي الرحلة؟').style.cssText = 'display:block;font-size:20px';
-    add(bx, 'div', 'الزبون رح يشوف السبب', 'rmut').style.marginBottom = '10px';
+    add(bx, 'b', 'ما سبب الإلغاء؟').style.cssText = 'display:block;font-size:20px';
+    add(bx, 'div', 'سيُحوَّل الطلب لكابتن آخر. السبب يصل للإدارة، والعذر المقبول لا يُحسب عليك.', 'rmut').style.marginBottom = '4px';
+    var lf = add(bx, 'div', '', 'rmut'); lf.style.cssText = 'color:#B90718;font-weight:800;margin-bottom:10px;min-height:22px';
+    sb.rpc('my_drops').then(function (r) { var n = r.data && r.data.left; if (n != null) lf.textContent = n <= 1 ? 'تنبيه: هذا الإلغاء سيوقف الطلبات عنك ساعة' : n === 2 ? 'بعد هذا الإلغاء، يبقى لك إلغاء واحد اليوم' : ''; }, function () {});
     var pick = null, other = document.createElement('textarea'), ok = document.createElement('button');
     CANCEL_REASONS.forEach(function (t) {
       var b = add(bx, 'button', t);
@@ -758,14 +760,78 @@ window.rideHome = async function (sb, driver) {
       ping('ride');
       bg.remove();
       if (r.error) { showBill(r.error.message.indexOf('nothing_to_cancel') > -1 ? 'ما بتقدر تلغي، الرحلة بلشت أو خلصت' : 'ما زبط الإلغاء، جرّب كمان مرة'); }
-      else { curTrip = null; waitTrip(null); showBill('انلغت الرحلة ✅ وصار فيك تستلم طلبات'); }
+      else { okDone[q('rgo') ? q('rgo')._id : ''] = 1; goSheet(null); curTrip = null; farAt = 0; waitTrip(null); lsSet('rr_cap_ride', null); walAt = 0; ping('orders'); showBill(/^الزبون طلب/.test(reason) ? 'تم إلغاء الرحلة' : 'تم تحويل الطلب لكابتن آخر'); }
       shown = null; refresh();
     };
     document.body.appendChild(bg);
   }
 
+  // القبول التلقائي: الطلب الأول إله 10 ثواني. ما رفض وما كبس: بينقبل لحاله.
+  // بيعدّ بس والشاشة قدامه (مش بالخلفية، ومش وهو جوا القائمة أو بنافذة)، وكل طلب بينجرّب مرة وحدة
+  var AUTO = 10, rejected = {}, auto = null, autoDone = {};
+  function autoSeen() { var r0 = q('ride'); return !document.hidden && online && alive && !curTrip && !!r0 && !document.querySelector('#cm.open,#cm .pn.show,.yl-dlg,#ylRad'); }
+  setInterval(function () {
+    var c = document.querySelector('#rpanel [data-oid]'), id = c && c.getAttribute('data-oid'), now = Date.now();
+    if (!c || !autoSeen() || autoDone[id]) { auto = null; var b0 = c && c.querySelector('.rauto'); if (b0) b0.style.visibility = 'hidden'; return; }
+    if (!auto || auto.id !== id || now - auto.at > 2500) auto = { id: id, end: now + AUTO * 1000 };
+    auto.at = now;
+    var left = Math.max(0, auto.end - now), bar = c.querySelector('.rauto'), n = Math.ceil(left / 1000);
+    if (bar) { bar.style.visibility = ''; bar.lastChild.textContent = n; bar.firstChild.style.transform = 'scaleX(' + (left / (AUTO * 1000)).toFixed(3) + ')'; }
+    if (left > 0) return;
+    autoDone[id] = 1; auto = null;
+    var b = c.querySelector('button[data-step=accept]'); if (b && !b.disabled) { b._auto = true; b.click(); }
+  }, 200);
+  function reject(o) {
+    rejected[o.id] = 1; auto = null; shown = null;
+    sb.rpc('reject_order', { p_order_id: o.id }).then(function () { ping('orders'); }, function () {});
+    refresh();
+  }
+
+  // انقبل لحاله: لازم يأكّد إنه رايح. بيرن كل 6 ثواني لحد دقيقة، أو لحد ما يكبس
+  var okDone = {}, ringT = null;
+  function goSheet(t) {
+    var o = q('rgo'), want = !!(t && t.trip_id && t.need_ok && !okDone[t.trip_id]);
+    if (!want || (o && o._id !== t.trip_id)) { if (o) o.remove(); clearInterval(ringT); ringT = null; o = null; }
+    if (!want || o) return;
+    o = add(root, 'div'); o.id = 'rgo'; o._id = t.trip_id; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    var bx = add(o, 'div', '', 'bx');
+    add(bx, 'span', '', 'ck').innerHTML = ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+    add(bx, 'b', 'تم قبول الطلب تلقائياً'); add(bx, 'p', 'الزبون بانتظارك');
+    var pl = add(bx, 'div', t.pickup_name || '-', 'pl');
+    if (me && t.pickup_lat != null) add(pl, 'small', distTxt(kmTo(me, [+t.pickup_lat, +t.pickup_lng])));
+    var ok = add(bx, 'button', 'أنا في الطريق', 'ok'), no = add(bx, 'button', 'لا أستطيع، حوّله لكابتن آخر', 'no'); ok.type = no.type = 'button';
+    ok.onclick = async function () {
+      ok.disabled = no.disabled = true;
+      var r = await withTimeout(sb.rpc('captain_on_way'), 12000).catch(function (e) { return { error: e }; });
+      if (r.error) { ok.disabled = no.disabled = false; return showBill('لم يصل التأكيد، حاول مرة أخرى'); }
+      okDone[t.trip_id] = 1; goSheet(null);
+    };
+    no.onclick = askCancel;
+    var ring = function () { if (window.ylAlert) ylAlert({ title: 'تم قبول الطلب تلقائياً', body: 'الزبون بانتظارك', tag: 'trip' }); }, n = 0;
+    ring(); ringT = setInterval(function () { if (++n >= 10) { clearInterval(ringT); ringT = null; return; } ring(); }, 6000);
+  }
+  // بعيد وما عم يقرّب: بيرن كل دقيقة، والزبون بيقدر يختار كابتن ثاني
+  var farAt = 0;
+  function farCheck(t) {
+    if (!t || !t.far) { farAt = 0; return; }
+    if (Date.now() - farAt < 60000) return; farAt = Date.now();
+    if (window.ylAlert) ylAlert({ title: 'الزبون بانتظارك', body: 'لم تقترب منه بعد', tag: 'trip' });
+    showBill('الزبون بانتظارك، ولم تقترب منه بعد');
+  }
+  // موقوف ساعة: 3 إلغاءات بنفس اليوم
+  function pausedPanel(d) {
+    waitTrip(null); clearRoute();
+    var p = q('rpanel'); p.innerHTML = '';
+    add(p, 'b', 'الطلبات متوقفة مؤقتاً', 'rh');
+    var c = add(p, 'div', '', 'rcard'), m = Math.max(1, Math.ceil(d.paused_s / 60));
+    add(c, 'b', 'تعود بعد ' + (window.fmtMin ? fmtMin(m) : m + ' دقيقة')).style.cssText = 'display:block;font-size:18px';
+    add(c, 'div', 'ألغيت 3 طلبات اليوم. إذا كان لديك عذر، تواصل مع خدمة العملاء.');
+    var b = add(c, 'button', 'خدمة العملاء', 'big'); b.type = 'button'; b.style.cssText = 'min-height:50px;padding:10px;margin-top:12px';
+    b.onclick = function () { var m = window.cmRoot && cmRoot.querySelector('[data-go=support]'); if (m) m.click(); };
+  }
+
   function showOrders(list) {
-    clearInterval(liveH);
+    goSheet(null); clearInterval(liveH);
     if (window.ylChat) ylChat.stop();
     waitTrip(null);
     alertNew(list);
@@ -779,8 +845,9 @@ window.rideHome = async function (sb, driver) {
       state(p, 'إشارة الموقع ضعيفة', 'موقعك شغّال بس ما عم يلقط. اطلع لمكان مكشوف أو قرّب من الشباك.', 1);
       askBtn(p, 'جرّب كمان مرة', 0);
     } else state(p, 'عم نحدد موقعك...', 'ثواني وبتبلّش توصلك الطلبات.');
-    list.forEach(function (o) {
+    list.forEach(function (o, ix) {
       var c = add(p, 'div', '', 'rcard'); c.setAttribute('data-oid', o.id);
+      if (!ix) { var au = add(c, 'div', '', 'rauto'); au.style.visibility = 'hidden'; add(au, 'i'); add(au, 'span', 'القبول التلقائي خلال'); add(au, 'b', String(AUTO)); }
       var hd = add(c, 'div', '', 'rrow');
       add(hd, 'span', o.price == null ? 'بالعداد' : rrMoney(o.price), 'rprice');
       if (o.km != null) {
@@ -791,6 +858,7 @@ window.rideHome = async function (sb, driver) {
       var pb = add(c, 'div', '', 'rpt b'); add(pb, 'i'); add(pb, 'span', 'إلى: ' + (o.dest_name || '-'));
       addExtras(c, o);
       var btn = add(c, 'button', 'قبول الرحلة', 'big'); btn.setAttribute('data-step', 'accept');
+      var rj = add(c, 'button', 'رفض الطلب', 'rrej'); rj.type = 'button'; rj.onclick = function () { if (!accepting) reject(o); };
       var accepting = false;
       btn.onclick = async function () {
         if (accepting) return;
@@ -804,11 +872,12 @@ window.rideHome = async function (sb, driver) {
             shown = null; return;
           }
         }
-        var r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000);
+        var self = btn._auto, fn = self ? 'accept_order_auto' : 'accept_order'; btn._auto = false;
+        var r = await withTimeout(sb.rpc(fn, { p_order_id: o.id }), 12000);
         if (r.error && r.error.message && r.error.message.indexOf('location_stale') > -1) {
           btn.textContent = 'عم نحدّث موقعك...';
           var sent2 = await freshLoc();
-          if (sent2) r = await withTimeout(sb.rpc('accept_order', { p_order_id: o.id }), 12000);
+          if (sent2) r = await withTimeout(sb.rpc(fn, { p_order_id: o.id }), 12000);
         }
         if (r.error && r.error.message === 'timeout') {
           var cr = await withTimeout(sb.rpc('current_ride'), 8000);
@@ -817,7 +886,8 @@ window.rideHome = async function (sb, driver) {
         ping('orders'); ping('ride');
         if (r.error) {
           var m = r.error.message;
-          showBill(m.indexOf('own_order') > -1 ? 'هاد طلبك إنت، ما بتقدر تقبله' : m.indexOf('order_taken') > -1 ? 'الطلب أخده كابتن ثاني' : m.indexOf('order_expired') > -1 ? 'هاد الطلب انتهت مهلته' : m.indexOf('driver_busy') > -1 ? 'عندك رحلة شغّالة، خلّصها أول' : m.indexOf('no_car') > -1 ? 'ما في سيارة مسجّلة على حسابك، تواصل مع الإدارة' : m.indexOf('driver_offline') > -1 ? 'لازم تكون متصل لتقبل طلبات' : m.indexOf('location_stale') > -1 ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع والنت شغّالين وجرّب كمان مرة' : m.indexOf('not_your_turn') > -1 ? 'هالطلب لسا لكابتن أقرب منك. إذا ما أخده خلال ثواني بيوصلك' : m.indexOf('too_far') > -1 ? 'إنت بعيد كتير عن هالزبون' : m.indexOf('wallet_low') > -1 ? 'رصيد محفظتك خلص. اشحنها لترجع توصلك الطلبات' : (window.ylErr ? ylErr(m) : 'صار خطأ، جرّب كمان مرة'));
+          if (!self) showBill( // القبول التلقائي: بلا رسالة، هو ما كبس إشي
+            m.indexOf('own_order') > -1 ? 'هاد طلبك إنت، ما بتقدر تقبله' : m.indexOf('order_taken') > -1 ? 'الطلب أخده كابتن ثاني' : m.indexOf('order_expired') > -1 ? 'هاد الطلب انتهت مهلته' : m.indexOf('driver_paused') > -1 ? 'الطلبات متوقفة عنك مؤقتاً' : m.indexOf('driver_busy') > -1 ? 'عندك رحلة شغّالة، خلّصها أول' : m.indexOf('no_car') > -1 ? 'ما في سيارة مسجّلة على حسابك، تواصل مع الإدارة' : m.indexOf('driver_offline') > -1 ? 'لازم تكون متصل لتقبل طلبات' : m.indexOf('location_stale') > -1 ? 'موقعك ما وصل للسيرفر من شوي. تأكد إن الموقع والنت شغّالين وجرّب كمان مرة' : m.indexOf('not_your_turn') > -1 ? 'هالطلب لسا لكابتن أقرب منك. إذا ما أخده خلال ثواني بيوصلك' : m.indexOf('too_far') > -1 ? 'إنت بعيد كتير عن هالزبون' : m.indexOf('wallet_low') > -1 ? 'رصيد محفظتك خلص. اشحنها لترجع توصلك الطلبات' : (window.ylErr ? ylErr(m) : 'صار خطأ، جرّب كمان مرة'));
           shown = null; btn.textContent = 'قبول الرحلة'; btn.disabled = false; accepting = false;
         }
         refresh();
@@ -877,7 +947,7 @@ window.rideHome = async function (sb, driver) {
     b.onclick = function () { shown = null; refresh(); };
   }
   // رصيده وصل لحد التوقيف: ما بيوصله طلبات لحد ما يشحن
-  var wal = null, walAt = 0;
+  var wal = null, walAt = 0, paus = null;
   function walletLow(w) {
     waitTrip(null); clearRoute();
     var p = q('rpanel'); p.innerHTML = '';
@@ -923,7 +993,10 @@ window.rideHome = async function (sb, driver) {
       window.capOnTrip = !!data;
       if (window.capGps) capGps(online || !!data);
       if (online && !data) capGpsProbe(); // بيكشف إذا طفّى الموقع وهو متصل
+      var waited = q('rgo') && q('rgo')._id === curTrip; if (!data) goSheet(null);
+      if (data) farCheck(data);
       if (data) curTrip = data.trip_id;
+      else if (curTrip && (waited || farAt)) { curTrip = null; farAt = 0; showBill('لم يعد هذا الطلب معك'); window.ylAlert && ylAlert({ title: 'لم يعد هذا الطلب معك', tones: [660, 440], tag: 'trip' }); }
       else if (curTrip) { curTrip = null; showBill('الزبون ألغى الرحلة ❌'); window.ylAlert && ylAlert({ title: 'الزبون ألغى الرحلة', tones: [660, 440], tag: 'trip' }); }
       if (!data && !online) {
         data = 'offline';
@@ -939,16 +1012,19 @@ window.rideHome = async function (sb, driver) {
         var o = await withTimeout(sb.rpc('available_orders', { p_lat: me ? me[0] : null, p_lng: me ? me[1] : null }), 15000);
         if (o.error) throw o.error;
         try { sessionStorage.removeItem('rr_stopped'); } catch(e2){}
-        data = o.data || [];
+        data = (o.data || []).filter(function (x) { return !rejected[x.id]; });
         render = showOrders;
         // ما في طلبات: يمكن لأنو رصيده خلص (السيرفر ما بيبعتله). منسأل كل 20 ثانية مش كل مرة
-        if (data.length) wal = null;
+        if (data.length) wal = paus = null;
         else if (Date.now() - walAt > 20000) {
           walAt = Date.now();
           var ws = await withTimeout(sb.rpc('my_wallet_state'), 15000).catch(function () { return {}; });
           if (!ws.error && ws.data) wal = ws.data.ok ? null : ws.data;
+          var dp = await withTimeout(sb.rpc('my_drops'), 15000).catch(function () { return {}; });
+          paus = !dp.error && dp.data && dp.data.paused_s > 0 ? dp.data : null;
         }
         if (wal) { data = wal; render = walletLow; }
+        else if (paus) { data = paus; render = pausedPanel; }
         // تسجيل العرض (للإحصائيات) بدون انتظار
         // بس لما يبيّن فعلاً على الشاشة، ومرة لكل طلب. (رصيد خلص: data مش قائمة) ما وصل للسيرفر: بينعاد
         var offSent = window._offSent || (window._offSent = {}), offNew = document.hidden || !Array.isArray(data) ? [] : data.map(function (x) { return x.id; }).filter(function (i) { return !offSent[i]; });
