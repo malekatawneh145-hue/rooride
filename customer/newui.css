@@ -114,4 +114,3 @@ html body #ab .w:has(.two) .lgw{background-size:auto min(100%,118px);background-
 
 /* تأكيد المكان على الخريطة */
 #mapPickerAsk{display:none;text-align:center;margin-bottom:4px}#mapPickerAsk b{display:block;font-size:18px;font-weight:800;color:#171717;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mapPickerAsk span{display:block;font-size:14px;color:#5B606A}html.yl-dark #mapPickerAsk b{color:#EDEFF2}html.yl-dark #mapPickerAsk span{color:#A9AEB8}
-#editMapPinBtn{display:none;width:100%;height:48px;margin-top:8px;border:0;border-radius:14px;background:#ECEEF1;color:#171717;font:800 16px Cairo,sans-serif}html.yl-dark #editMapPinBtn{background:#2A2E34;color:#EDEFF2}
