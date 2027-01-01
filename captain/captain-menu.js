@@ -84,6 +84,7 @@
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
     trips:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     docs:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    invite:'<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="15.5" cy="8.5" r="1.2"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
     profit:'<circle cx="12" cy="9" r="3.5"/><path d="M12 7.5v3M3 17h4l4 2h5l5-3"/>',
     wallet:'<path d="M4 7h14a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M4 7l12-3v3M16 13h4"/>',
@@ -93,7 +94,7 @@
   };
   var items = [
     ['profit','الأرباح','profit'], ['trips','الرحلات السابقة','trips'], ['bell','الإشعارات','notifications'],
-    ['docs','المستندات','docs'], ['settings','الإعدادات والسيارة','settings'],
+    ['docs','المستندات','docs'], ['settings','الإعدادات والسيارة','settings'], ['invite','رمز الدعوة','invite'],
     ['flag','شكوى أو مشكلة','complaint'], ['support','خدمة العملاء','support']
   ];
   var CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -114,7 +115,7 @@
       '<div class="scrim"></div>' +
       '<aside class="drawer"><button type="button" class="head" data-go="profile"><span class="avatar"></span><span><span class="name"></span><span class="sub" style="display:block">الملف الشخصي</span></span>' + CHEV + '</button>' +
       '<button type="button" class="wcard" data-go="wallet"><span class="t"><span>رصيد المحفظة</span>' + CHEV + '</span><span class="v bal"></span></button>' +
-      '<nav></nav><div class="fo"><b>تابعنا</b><button type="button" data-u="https://www.instagram.com/rooride/" class="ig" aria-label="انستقرام"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><defs><linearGradient id="cmIg" gradientUnits="userSpaceOnUse" x1="3" y1="22" x2="21" y2="2"><stop offset="0" stop-color="#F58529"/><stop offset=".5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></button><button type="button" data-u="https://www.facebook.com/1455426014328139" class="fb" aria-label="فيسبوك"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.5v-8h2.7l.5-3.3h-3.2V8.1c0-1 .5-1.800 1.900-1.800H17V3.5c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg></button></div><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#5B606A);padding:6px 0 2px">نسخة 86</div></aside>' +
+      '<nav></nav><button class="logout">تسجيل خروج</button><a href="terms.html" class="terms">شروط الاستخدام والخصوصية</a><div id="rrVer" style="text-align:center;font-size:13px;color:var(--muted,#5B606A);padding:6px 0 2px">نسخة 86</div></aside>' +
       '<div class="pn"><div class="bar"><button type="button" class="back" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div><div class="pb"></div></div>' +
       '<div class="sheet"><h2>خدمة العملاء</h2>' +
       '<div class="mut">منرد عليك بأقرب وقت.</div><a class="act wa" target="_blank" rel="noopener"></a><a class="act call"></a></div>' +
@@ -135,7 +136,6 @@
       return '<button type="button" class="item" data-go="' + it[2] + '"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + icons[it[0]] + '</svg></span><span>' + it[1] + '</span></button>';
     }).join('');
 
-    root.querySelectorAll('.fo button').forEach(function (b) { b.onclick = function () { window.open(b.dataset.u, '_blank'); }; });
     // خدمة العملاء: كبسة برّا أو زر الرجوع بيسكّرها
     function support() {
       if (sheet.classList.contains('show')) return;
@@ -162,7 +162,7 @@
     }
 
     function paint() {
-      $('.name').textContent = drvName() || cap.full_name || 'الكابتن';
+      $('.name').textContent = cap.full_name || 'الكابتن';
       $('.avatar').innerHTML = cap.avatar_url ? '<img alt="" src="' + esc(cap.avatar_url) + '">' : userSvg;
       var b = root.querySelector('.bal'); if (b) b.innerHTML = '<bdi dir="ltr">' + money(bal) + '</bdi>';
     }
@@ -173,8 +173,8 @@
         var r = await sb().from('captains').select('*').eq('id', uid).maybeSingle();
         window.cmErr = r.error ? r.error.message : (r.data ? 'row' : 'norow');
         if (!r.data) { await sb().from('captains').insert({ id: uid, email: u.email }); r = await sb().from('captains').select('*').eq('id', uid).maybeSingle(); }
-        cap = r.data || {}; cap.email = u.email || cap.email; // إيميل الدخول الحقيقي دايماً
-        try { var dr = await sb().from('drivers').select('approval,name,first_name,last_name,phone,edit_open').eq('auth_id', uid).maybeSingle(); if (dr.data) { cap.is_approved = (dr.data.approval === 'approved'); cap.drv = dr.data; } } catch (e) {}
+        cap = r.data || {}; cap.email = cap.email || u.email;
+        try { var dr = await sb().from('drivers').select('approval,name,first_name,last_name,phone').eq('auth_id', uid).maybeSingle(); if (dr.data) { cap.is_approved = (dr.data.approval === 'approved'); cap.drv = dr.data; } } catch (e) {}
         var w = await sb().from('wallet_balance').select('balance').eq('captain_id', uid).maybeSingle();
         bal = w.data ? w.data.balance : 0;
       } catch (e) { window.cmErr = 'EXC ' + e.message; }
@@ -198,15 +198,14 @@
     function drvName() { var d = cap.drv; if (!d) return ''; return d.name || ((d.first_name || '') + ' ' + (d.last_name || '')).trim(); }
     var pages = {
       profile: function () {
-        // بعد الموافقة: الاسم والرقم مقفولين لحد ما الإدارة تفتح التعديل. الإيميل هو إيميل الدخول، ما بيتغيّر من هون
-        var lock = !!(cap.is_approved && cap.drv && !cap.drv.edit_open), ro = lock ? ' readonly class="ro"' : '';
         openPanel('الملف الشخصي',
-          '<label class="avp" for="cmAv"><span class="avw"><span class="avatar">' + (cap.avatar_url ? '<img alt="" src="' + esc(cap.avatar_url) + '">' : userSvg) + '</span>' +
-          '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></span><b>' + (cap.avatar_url ? 'تغيير الصورة' : 'إضافة صورة') + '</b><input type="file" accept="image/*" id="cmAv"></label>' +
-          '<label>الاسم</label><input type="text" id="cmN"' + ro + ' value="' + esc(drvName() || cap.full_name) + '">' +
-          '<label>رقم الهاتف</label><input type="tel" id="cmP"' + ro + ' value="' + esc((cap.drv && cap.drv.phone) || cap.phone) + '">' +
-          '<label>الإيميل</label><input type="email" id="cmE" readonly class="ro" value="' + esc(cap.email) + '">' +
-          (lock ? '<div class="mut" style="margin-top:8px">لتغيير الاسم أو رقم الهاتف، تواصل مع خدمة العملاء.</div>' : (cap.is_approved ? '<div class="mut" style="margin-top:8px">تغيير الاسم أو الرقم بيرجّع حسابك للمراجعة لحتى توافق الإدارة.</div>' : '') + '<button class="act gold" id="cmSave">حفظ</button>') +
+          '<div style="text-align:center"><div class="avatar" style="width:96px;height:96px;margin:0 auto">' + (cap.avatar_url ? '<img src="' + esc(cap.avatar_url) + '">' : userSvg) + '</div>' +
+          '<label class="mut" style="text-align:center">تغيير الصورة</label><input type="file" accept="image/*" id="cmAv"></div>' +
+          '<label>الاسم</label><input type="text" id="cmN" value="' + esc(drvName() || cap.full_name) + '">' +
+          '<label>رقم الهاتف</label><input type="tel" id="cmP" value="' + esc((cap.drv && cap.drv.phone) || cap.phone) + '">' +
+          (cap.is_approved ? '<div class="mut" style="margin-top:6px">تغيير الاسم أو الرقم بيرجّع حسابك للمراجعة لحتى توافق الإدارة.</div>' : '') +
+          '<label>الإيميل</label><input type="email" id="cmE" value="' + esc(cap.email) + '">' +
+          '<button class="act gold" id="cmSave">حفظ</button>' +
           '<div class="card" style="margin-top:14px"><b>تغيير كلمة السر</b>' +
           '<label>كلمة السر القديمة</label><input type="password" id="cmPwOld" autocomplete="current-password">' +
           '<label>كلمة السر الجديدة (8 أحرف على الأقل)</label><input type="password" id="cmPwNew" autocomplete="new-password">' +
@@ -236,23 +235,9 @@
             say(e.message === 'old_wrong' ? 'كلمة السر القديمة غلط' : e.message === 'no_code' ? 'ما انتغيّرت' : (window.ylErr ? ylErr(e) : 'ما قدرنا نغيّر كلمة السر'));
           } finally { btn.disabled = false; btn.textContent = 'تغيير كلمة السر'; }
         };
-        // بيختار الصورة: بتبيّن فوراً وبتنحفظ لحالها. إذا ما انرفعت بترجع القديمة
-        $('#cmAv').onchange = async function () {
-          var inp = this, f = inp.files[0]; if (!f) return;
-          var box = inp.parentNode, pic = box.querySelector('.avatar'), t = box.querySelector('b'), old = pic.innerHTML, url = URL.createObjectURL(f), done = false;
-          pic.innerHTML = '<img alt="" src="' + url + '">'; t.textContent = 'جاري الحفظ...'; inp.disabled = true;
+        $('#cmSave').onclick = async function () {
           try {
-            if (window.capShrink) f = await capShrink(f);
-            await upload('avatars', uid + '/avatar.jpg', f);
-            var av = sb().storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?t=' + Date.now();
-            var r = await sb().from('captains').update({ avatar_url: av }).eq('id', uid); if (r.error) throw r.error;
-            cap.avatar_url = av; paint(); done = true;
-          } catch (e) { pic.innerHTML = old; say('لم يتم حفظ الصورة، حاول مرة أخرى'); if (window.logErr) logErr('avatar save: ' + (e && e.message || e)); }
-          finally { var nm = cap.avatar_url ? 'تغيير الصورة' : 'إضافة صورة'; t.textContent = done ? 'تم حفظ الصورة' : nm; t.style.color = done ? '#087443' : ''; if (done) setTimeout(function () { if (!inp.disabled) { t.textContent = nm; t.style.color = ''; } }, 3000); inp.disabled = false; inp.value = ''; }
-        };
-        if (!lock) $('#cmSave').onclick = async function () {
-          try {
-            var up = { full_name: $('#cmN').value.trim(), phone: $('#cmP').value.trim() };
+            var up = { full_name: $('#cmN').value.trim(), phone: $('#cmP').value.trim(), email: $('#cmE').value.trim() };
             // الاسم والرقم اللي بيشوفهم الزبون والإدارة محفوظين بجدول drivers
             var dv = cap.drv || {}, nmChanged = up.full_name !== (drvName() || ''), phChanged = up.phone !== (dv.phone || '');
             // الرقم ما بينفحص إلا إذا غيّره (الأرقام القديمة بتضل متل ما هي)
@@ -265,6 +250,8 @@
               var dr2 = await sb().from('drivers').update(dp).eq('auth_id', uid); if (dr2.error) throw dr2.error;
               Object.assign(cap.drv, dp);
             }
+            var fl = $('#cmAv').files[0];
+            if (fl) { await upload('avatars', uid + '/avatar.jpg', fl); up.avatar_url = sb().storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?t=' + Date.now(); }
             var r = await sb().from('captains').update(up).eq('id', uid); if (r.error) throw r.error;
             Object.assign(cap, up); paint(); say('تم الحفظ');
           } catch (e) { say('ما انحفظ، جرّب كمان مرة'); if (window.logErr) logErr('profile save: ' + (e.message || e)); }
@@ -320,6 +307,23 @@
             } catch (e) { say('ما انرفعت، جرّب كمان مرة'); if (window.logErr) logErr('docs upload: ' + (e.message || e)); }
           };
         });
+      },
+      invite: function () {
+        var code = cap.invite_code || '------';
+        openPanel('رمز الدعوة',
+          '<div class="card" style="text-align:center"><div class="mut">رمزك</div><div class="big" style="letter-spacing:4px">' + esc(code) + '</div>' +
+          '<button class="act wa" id="cmSh">مشاركة الرمز</button></div>' +
+          '<div class="card"><label style="margin-top:0">عندك رمز دعوة من كابتن؟</label><input type="text" id="cmC" placeholder="أدخل الرمز">' +
+          '<button class="act gold" id="cmAp">تفعيل</button></div>');
+        $('#cmSh').onclick = function () {
+          var t = 'سجّل كابتن أو زبون في RooRide برمز الدعوة: ' + code;
+          if (navigator.share) navigator.share({ text: t }); else window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank');
+        };
+        $('#cmAp').onclick = async function () {
+          var r = await sb().rpc('apply_invite_code', { code: $('#cmC').value.trim() });
+          var m = { ok: 'تم! أضيف الرصيد لمحفظتك', invalid_code: 'الرمز غير صحيح', too_many: 'جرّبت أكواد كتير، استنى ساعة وجرّب', own_code: 'هذا رمزك أنت', already_used: 'استخدمت رمز دعوة من قبل', not_captain: 'الرمز بيشتغل بعد ما توافق الإدارة على حسابك', limit: 'هالرمز استُخدم كتير اليوم، جرّب بكرا' };
+          say(r.error ? (window.ylErr ? ylErr(r.error) : 'صار خطأ، جرّب كمان مرة') : (m[r.data] || r.data)); load();
+        };
       },
       wallet: async function () {
         openPanel('المحفظة', '<div class="mut">جاري التحميل...</div>');
@@ -481,23 +485,25 @@
       settings: async function () {
         openPanel('الإعدادات والسيارة', '<div class="mut">جاري التحميل...</div>');
         var r = await sb().rpc('my_car'); var c = r.data || {};
-        var has = function (x) { return !!x && x !== '-'; }, lock = 'edit_open' in c && !c.edit_open && has(c.type) && has(c.plate);
+        var has = function (x) { return !!x && x !== '-'; }, lock = 'edit_open' in c && !c.edit_open && has(c.type) && has(c.plate), full = lock && has(c.color);
         pb.innerHTML =
           '<div class="card"><b>سيارتي</b>' +
-          (lock ? '<div class="mut" style="margin:6px 0">لتغيير معلومات السيارة، تواصل مع خدمة العملاء.</div>' : '') +
+          (lock ? '<div class="mut" style="margin:6px 0">معلومات السيارة ما بتتعدّل. إذا غيّرت سيارتك، احكي مع الدعم.' + (full ? '' : '<br>ضايل اللون: اكتبه مرة وحدة.') + '</div>' : '') +
           '<label>نوع السيارة</label><input type="text" id="cmCt" maxlength="40"' + (lock ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.type && c.type !== '-' ? c.type : '') + '">' +
           '<label>رقم اللوحة</label><input type="text" id="cmCp" maxlength="20"' + (lock ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.plate && c.plate !== '-' ? c.plate : '') + '">' +
-          '<label>اللون</label><input type="text" id="cmCc" maxlength="30"' + (lock ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(has(c.color) ? c.color : lock ? (window.ylLang === 'en' ? 'Not added' : 'غير مسجّل') : '') + '">' +
-          (lock ? '' : '<button class="act gold" id="cmCar">حفظ السيارة</button>') + '</div>' +
+          '<label>اللون</label><input type="text" id="cmCc" maxlength="30"' + (full ? ' readonly style="background:#F1F2F4;color:#4A4F58"' : '') + ' value="' + esc(c.color && c.color !== '-' ? c.color : '') + '">' +
+          (full ? '' : '<button class="act gold" id="cmCar">' + (lock ? 'حفظ اللون' : 'حفظ السيارة') + '</button>') + '</div>' +
           '<div class="card"><b>اللغة</b><div style="display:flex;gap:8px;margin-top:8px">' +
             ['ar', 'en'].map(function (l) { return '<button class="act dk' + ((window.ylLang || 'ar') === l ? ' on' : '') + '" data-nolang="1" data-lang="' + l + '" style="margin:0">' + (l === 'ar' ? 'عربي' : 'English') + '</button>'; }).join('') + '</div></div>' +
           '<button id="cmDel" style="display:block;margin:22px auto;border:0;background:none;color:var(--bad);min-height:44px;font:700 14px Cairo,sans-serif;text-decoration:underline">حذف حسابي</button>';
         Array.prototype.forEach.call(pb.querySelectorAll('[data-lang]'), function (b) { b.onclick = function () { var l = b.getAttribute('data-lang'); if (l !== (window.ylLang || 'ar') && window.setLang) setLang(l); }; });
         if ($('#cmCar')) $('#cmCar').onclick = async function () {
-          if (cap.is_approved && (($('#cmCt').value.trim() !== (c.type || '')) || ($('#cmCp').value.trim() !== (c.plate || ''))) &&
+          if (lock && !$('#cmCc').value.trim()) return say('اكتب لون السيارة');
+          if (lock && !(await ylAsk('اللون ما بيتعدّل بعد ما تحفظه. متأكد؟'))) return;
+          if (!lock && cap.is_approved && (($('#cmCt').value.trim() !== (c.type || '')) || ($('#cmCp').value.trim() !== (c.plate || ''))) &&
               !(await ylAsk('إذا غيّرت نوع السيارة أو النمرة، حسابك بيرجع للمراجعة وما بتوصلك طلبات لحتى توافق الإدارة. متأكد؟'))) return;
           var x = await sb().rpc('update_my_car', { p_type: $('#cmCt').value, p_color: $('#cmCc').value, p_plate: $('#cmCp').value });
-          say(x.error ? (/missing/.test(x.error.message) ? 'اكتب نوع السيارة ورقم اللوحة' : /car_locked/.test(x.error.message) ? 'السيارة ما بتتعدّل. احكي مع الدعم' : 'ما انحفظ، جرّب كمان مرة') : 'انحفظت معلومات السيارة');
+          say(x.error ? (/missing/.test(x.error.message) ? 'اكتب نوع السيارة ورقم اللوحة' : /car_locked/.test(x.error.message) ? 'السيارة ما بتتعدّل. احكي مع الدعم' : 'ما انحفظ، جرّب كمان مرة') : 'انحفظت معلومات السيارة'); if (!x.error && lock) pages.settings();
         };
         $('#cmDel').onclick = async function () {
           if (!(await ylAsk('أكيد بدك تحذف حسابك؟ حسابك بيتوقف هلأ ومنمسح معلوماتك خلال 30 يوم.'))) return;
