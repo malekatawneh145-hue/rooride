@@ -63,7 +63,7 @@
     + row('mSettings', I.gear, 'الإعدادات')
     + row('mAbout', I.info, 'عن RooRide')
     + '</div>'
-    + '<div class="fo"><b>تابعنا</b><button type="button" id="mIg" class="ig" aria-label="انستقرام"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></button><button type="button" id="mFb" class="fb" aria-label="فيسبوك"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.5v-8h2.7l.5-3.3h-3.2V8.1c0-1 .5-1.800 1.900-1.800H17V3.5c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg></button></div>'
+    + '<div class="fo"><b>تابعنا</b><button type="button" id="mIg" class="ig" aria-label="انستقرام"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><defs><linearGradient id="mIgG" gradientUnits="userSpaceOnUse" x1="3" y1="22" x2="21" y2="2"><stop offset="0" stop-color="#F58529"/><stop offset=".5" stop-color="#DD2A7B"/><stop offset="1" stop-color="#8134AF"/></linearGradient></defs><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg></button><button type="button" id="mFb" class="fb" aria-label="فيسبوك"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.7 21.5v-8h2.7l.5-3.3h-3.2V8.1c0-1 .5-1.800 1.900-1.800H17V3.5c-.3 0-1.300-.2-2.400-.2-2.500 0-4.200 1.500-4.200 4.300v2.600H7.600v3.300h2.800v8z"/></svg></button></div>'
     + '<div class="ft"><button type="button" class="lo" id="lo">' + I.out + ' تسجيل الخروج</button><div class="vr">RooRide · مشوارك أسهل، بسعر واضح</div></div>'
     + '</div>';
   document.body.appendChild(b); document.body.appendChild(p);
@@ -482,7 +482,7 @@
     s.c.append(t, y, n);
   };
 
-  // الإعدادات: وضع ليلي، خط أكبر، توفير الإنترنت
+  // الإعدادات: وضع ليلي، خط أكبر
   var sp = page('settings', 'الإعدادات');
   function drawSettings() {
     var b = sp.body; b.innerHTML = '';
@@ -513,8 +513,6 @@
       lgr.appendChild(x);
     });
     lg.appendChild(lgr); b.appendChild(lg);
-    b.appendChild(el('div', 'yl-fl', 'الإنترنت'));
-    toggle('توفير الإنترنت', 'منحدّث السيارات القريبة أقل، وما منجيب أسماء الشوارع من النت', !!P.get('save'), function (v) { P.set('save', v); });
   }
   p.querySelector('#mSettings').onclick = function () { drawSettings(); sp.open(); };
 

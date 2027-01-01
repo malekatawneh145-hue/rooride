@@ -5,6 +5,8 @@ window.capMap = function (box, load) {
   // إصبعه عالخريطة: ما منحرّكها من تحته
   box.addEventListener('pointerdown', function () { held = true; clearTimeout(heldT); }, true);
   ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { if (held) { clearTimeout(heldT); heldT = setTimeout(function () { held = false; }, 400); } }, true); });
+  // فوق الخريطة شريط العنوان: الدبوس (40 بكسل) لازم يطلع تحته، بس من غير ما ناكل الخريطة الصغيرة
+  function topPad(el) { var t = document.getElementById('cT'), h = t ? t.offsetHeight : 0; return Math.round(Math.min(Math.max(64, h + 50), el.clientHeight * 0.4)); }
   var api = {
     canRotate: false,
     setView: function (ll, z) { view = ['at', ll, z]; if (impl) impl.at(ll, z); },
@@ -60,8 +62,9 @@ window.capMap = function (box, load) {
     use({
       at: function (ll, z) { m.jumpTo({ center: P(ll), zoom: z - 1 }); },
       fit: function (pts) {
+        m.resize(); // اللوحة تحت تغيّر طولها هلأ
         var b = new M.LngLatBounds(); pts.forEach(function (p) { b.extend(P(p)); });
-        m.fitBounds(b, { padding: { top: 64, bottom: 44, left: 34, right: 34 }, maxZoom: 16, bearing: m.getBearing(), duration: 500 });
+        m.fitBounds(b, { padding: { top: topPad(m.getContainer()), bottom: 72, left: 76, right: 34 }, maxZoom: 16, bearing: m.getBearing(), duration: 500 });
       },
       mark: function (x) {
         var k = new M.Marker({ element: x.el, anchor: 'top-left', offset: [-x.ax, -x.ay] }).setLngLat(P(x.ll)).addTo(m);
@@ -73,7 +76,7 @@ window.capMap = function (box, load) {
         return layer({ type: 'FeatureCollection', features: x.list.map(function (c) {
           var r = [], k = Math.PI / 180; for (var i = 0; i <= 32; i++) { var a = i / 16 * Math.PI; r.push([c[1] + c[2] * Math.cos(a) / (111320 * Math.cos(c[0] * k)), c[0] + c[2] * Math.sin(a) / 111320]); }
           return { type: 'Feature', properties: { o: c[3] }, geometry: { type: 'Polygon', coordinates: [r] } };
-        }) }, 'fill', { 'fill-color': '#087443', 'fill-opacity': ['get', 'o'] });
+        }) }, 'fill', { 'fill-color': ['interpolate', ['linear'], ['get', 'o'], 0.15, '#FFC233', 0.38, '#FF7A1A', 0.6, '#E50920'], 'fill-opacity': ['get', 'o'] });
       },
       resize: function () { m.resize(); m.redraw(); }, bearing: function () { return m.getBearing(); }, zoom: function () { return m.getZoom() + 1; },
       cam: function (ll, z, b, dy) { m.easeTo({ center: P(ll), zoom: z - 1, bearing: b, offset: [0, dy], duration: 0 }); },
@@ -90,11 +93,11 @@ window.capMap = function (box, load) {
     m.on('dragstart', function () { rot.forEach(function (f) { f(true); }); });
     use({
       at: function (ll, z) { m.setView(ll, z); },
-      fit: function (pts) { m.fitBounds(pts, { paddingTopLeft: [34, 64], paddingBottomRight: [34, 44], maxZoom: 17 }); },
+      fit: function (pts) { m.invalidateSize({ animate: false }); m.fitBounds(pts, { paddingTopLeft: [76, topPad(m.getContainer())], paddingBottomRight: [34, 72], maxZoom: 17 }); },
       mark: function (x) { var k = L.marker(x.ll, { keyboard: false, icon: L.divIcon({ className: '', html: x.el, iconSize: [x.w, x.h], iconAnchor: [x.ax, x.ay] }) }), o = l(k); o.move = function (ll) { k.setLatLng(ll); }; return o; },
       line: function (x) { var k = L.polyline(x.pts, { color: '#1565F5', weight: 6, opacity: x.o }), o = l(k); o.set = function (p) { k.setLatLngs(p); }; return o; },
       dashline: function (x) { var k = L.polyline(x.pts, { color: '#1565F5', weight: 6 }), o = l(k); o.set = function (p) { k.setLatLngs(p); }; return o; },
-      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: '#E50920', fillOpacity: c[3], interactive: false }); }))); },
+      circles: function (x) { return l(L.layerGroup(x.list.map(function (c) { return L.circle([c[0], c[1]], { radius: c[2], stroke: false, fillColor: c[3] > 0.45 ? '#E50920' : c[3] > 0.25 ? '#FF7A1A' : '#FFC233', fillOpacity: c[3], interactive: false }); }))); },
       resize: function () { m.invalidateSize(); }, zoom: function () { return m.getZoom(); },
       cam: function (ll, z, b, dy) { z = Math.round(z); var c = m.project(ll, z); c.y -= dy; m.setView(m.unproject(c, z), z, { animate: false }); }
     });

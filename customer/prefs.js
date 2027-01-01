@@ -1,11 +1,11 @@
-// إعدادات الزبون: خط أكبر، وضع ليلي، توفير الإنترنت (بتنحفظ بالموبايل وبتنطبق من أول ما يفتح)
+// إعدادات الزبون: خط أكبر، وضع ليلي (بتنحفظ بالموبايل وبتنطبق من أول ما يفتح)
 (function(){
  var P={};try{P=JSON.parse(localStorage.getItem('rr_prefs')||'{}')}catch(e){}
  var h=document.documentElement;
  function apply(){
   var dark=P.dark==='on'||(P.dark!=='off'&&P.dark==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
   h.classList.toggle('yl-dark',!!dark);h.classList.toggle('yl-big',!!P.big);
-  window.ylSaveData=!!P.save||!!(navigator.connection&&navigator.connection.saveData);
+  window.ylSaveData=!!(navigator.connection&&navigator.connection.saveData);
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#101111':'#E50920';
  }
  window.ylPrefs={get:function(k){return P[k]},set:function(k,v){P[k]=v;try{localStorage.setItem('rr_prefs',JSON.stringify(P))}catch(e){}apply()}};
