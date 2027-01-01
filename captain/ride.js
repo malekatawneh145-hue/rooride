@@ -657,7 +657,9 @@ window.rideHome = async function (sb, driver) {
         // ما في نت: منحفظ الكبسة ومنكمّل الرحلة عادي
         net(false);
         if (step[1] === 'finished') {
-          var est = t.rates ? Math.min(liveFare(null, act.km || 0, t), t.quoted == null ? Infinity : capFare(t)) - (+t.discount || 0) : t.price != null ? t.price - (+t.discount || 0) : (window.meterFare ? meterFare(act.km) : null);
+          var full = t.rates ? Math.min(liveFare(null, act.km || 0, t), t.quoted == null ? Infinity : capFare(t)) : t.price != null ? +t.price : null;
+          // الخصم ما بينزّل المبلغ تحت دينار، متل السيرفر
+          var est = full != null ? Math.max(Math.min(full, 1), full - (+t.discount || 0)) : (window.meterFare ? meterFare(act.km) : null);
           act.shown = est;
           lsSet('rr_cap_q', queue().concat([act])); lsSet('rr_cap_ride', null);
           curTrip = null; waitDone(t.trip_id, null, t.promo_code); shown = 'queued'; queuedPanel();
