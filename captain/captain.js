@@ -320,7 +320,7 @@ window.normJoPhone = function (v) {
     if (!r.error) return !!(r.data && r.data.trip_id);
     try { return !!JSON.parse(localStorage.getItem('rr_cap_ride')); } catch (e) { return false; } // نت ضعيف: آخر رحلة محفوظة بالموبايل
   }
-  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=60.00'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
+  function startRide(d) { var s = document.createElement('script'); s.src = 'ride.js?v=60.01'; s.onload = function () { rideHome(sb, d); }; document.body.appendChild(s); }
   sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') try { localStorage.removeItem('rr_cap_driver'); } catch (e) {} }); // اسمه ورقمه ما بيضلوا عالموبايل بعد الخروج
   function cachedDriver(uid) { try { var d = JSON.parse(localStorage.getItem('rr_cap_driver') || localStorage.getItem('cap' + '_driver')); return d && d.auth_id === uid && d.approval === 'approved' ? d : null; } catch (e) { return null; } }
   async function offlineStart() {
