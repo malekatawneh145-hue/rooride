@@ -80,7 +80,6 @@
     '<div id="mapPickerAsk"><b></b><span></span></div>'+
     '<div id="mapPickerAddr" style="font-size:14px;font-weight:700;margin-bottom:8px;text-align:center;color:#1d1d1f">حرّك الخريطة لتحديد الموقع</div>'+
     '<button type="button" id="confirmMapPinBtn">تأكيد</button>'+
-    '<button type="button" id="editMapPinBtn">تعديل المكان</button>'+
     '<button type="button" id="cancelMapPinBtn" style="width:100%;margin-top:6px;height:40px;border:0;background:none;color:#6b6b6b;font:600 15px Cairo;cursor:pointer">إلغاء</button>';
   document.body.appendChild(barEl);
 
@@ -128,7 +127,7 @@
     pinEl.style.display='block';
     barEl.style.display='block';
     var sk=saveKind();
-    document.getElementById('confirmMapPinBtn').textContent=sk?'احفظ مكان '+placeName(sk)+' ✓':window.ylLang==='en'?'Confirm':'تأكيد';
+    document.getElementById('confirmMapPinBtn').textContent=sk?'احفظ مكان '+placeName(sk)+' ✓':'تأكيد';
     if(window.map){
       if(sk){
         var sv=readSaved(),start=sv[sk]||window.pickupLatLng;
@@ -142,9 +141,6 @@
   // حفظ البيت/الشغل: دبوس ثابت بالنص والزبون بيحرك الخريطة من تحته
   window.savePlaceOnMap=function(k){startMapPicker('save:'+k);};
   // أي مكان بيختاره (بيت، شغل، مفضلة، آخر الأماكن، بحث): بيشوفه على الخريطة وبيأكده، وبعدها تفاصيل الرحلة
-  // المكان ثابت وبس للمشاهدة. "تعديل المكان" بتفتح تحريك الدبوس
-  var edit=false,chkM=null;
-  function unlock(){if(chkM&&window.map)window.map.removeLayer(chkM);chkM=null;}
   var chk=null,touched=false; // touched: حرّك الخريطة بإيده. ما لمسها = المكان اللي اختاره بالزبط
   ['pointerdown','touchstart','wheel'].forEach(function(t){var m=document.getElementById('map');if(m)m.addEventListener(t,function(){if(pickerMode)touched=true},{passive:true,capture:true})});
   function metres(a,b){var r=Math.PI/180,x=(b[1]-a[1])*Math.cos(a[0]*r),y=b[0]-a[0];return Math.sqrt(x*x+y*y)*111320;}
@@ -152,31 +148,27 @@
     ll=[+(ll.lat!==undefined?ll.lat:ll[0]),+(ll.lng!==undefined?ll.lng:ll[1])];
     if(!window.map){window.noDestination=false;if(window.setDest)window.setDest(ll);if(mainQ)mainQ.value=name;dq.value=name;return;}
     window.noDestination=false;
-    startMapPicker('dest');touched=edit=false;chk={n:name,ll:ll,key:key||null};
+    startMapPicker('dest');touched=false;chk={n:name,ll:ll,key:key||null};
     window.map.stop&&window.map.stop();window.map.invalidateSize({animate:false});window.map.setView(ll,17,{animate:false});
-    unlock();pinEl.style.display='none';chkM=window.L.marker(ll,{interactive:false,icon:window.createDestIcon()}).addTo(window.map);
     showAsk();showAddr();
-    // مقفول: المكان بنص الجزء الظاهر فوق اللوحة (العرض بس، التأكيد بياخد المكان نفسه)
-    var mm=window.map,bh=innerHeight-barEl.getBoundingClientRect().top;if(mm.project&&bh>0)mm.setView(mm.unproject(mm.project(ll,17).add([0,(bh-44)/2]),17),17,{animate:false});
   };
-  function atChk(){if(!chk)return false;if(!edit||!touched)return true;var c=window.map.getCenter();return metres(chk.ll,[c.lat,c.lng])<20;}
+  function atChk(){if(!chk)return false;if(!touched)return true;var c=window.map.getCenter();return metres(chk.ll,[c.lat,c.lng])<20;}
   function showAsk(){
-    var k=document.getElementById('mapPickerAsk'),on=!!chk;k.style.display=on?'block':'none';document.getElementById('editMapPinBtn').style.display=on&&!edit?'block':'none';if(!on)return;
-    var same=atChk();k.firstChild.textContent=same?chk.n:'مكان جديد';k.lastChild.textContent=!edit?'هل هذا هو المكان الصحيح؟':same?'حرّك الخريطة حتى يصبح الدبوس على المكان الصحيح':'الدبوس على المكان الجديد';
+    var k=document.getElementById('mapPickerAsk'),on=!!chk;k.style.display=on?'block':'none';if(!on)return;
+    var same=atChk();k.firstChild.textContent=same?chk.n:'مكان جديد';k.lastChild.textContent=same?'تأكد من المكان. إذا مش صحيح، حرّك الخريطة.':'الدبوس على المكان الجديد';
   }
   window.pickPickupOnMap=function(){startMapPicker('pickup');};
 
   // اسم الشارع تحت الدبوس (بنستنى توقف الخريطة شوي قبل ما نسأل عن الاسم)
   var addrT=null;
   function showAddr(){
-    var fix=!!chk&&!edit,at=function(){var g=window.map.getCenter();return fix?{lat:chk?chk.ll[0]:0,lng:chk?chk.ll[1]:0}:g};
-    var c=at(),box=document.getElementById('mapPickerAddr');
+    var c=window.map.getCenter(),box=document.getElementById('mapPickerAddr');
     box.textContent=window.nearHood?window.nearHood(c.lat,c.lng):'مكان على الخريطة';
     clearTimeout(addrT);
     addrT=setTimeout(function(){
       if(!pickerMode||saveKind()||!window.placeName)return;
       var k=c.lat.toFixed(4)+','+c.lng.toFixed(4);
-      window.placeName(c.lat,c.lng).then(function(n){var d=at();if(fix!==(!!chk&&!edit))return;if(pickerMode&&!saveKind()&&d.lat.toFixed(4)+','+d.lng.toFixed(4)===k)box.textContent=n;});
+      window.placeName(c.lat,c.lng).then(function(n){var d=window.map.getCenter();if(pickerMode&&!saveKind()&&d.lat.toFixed(4)+','+d.lng.toFixed(4)===k)box.textContent=n;});
     },700);
   }
   function stopMapPicker(){
@@ -184,22 +176,18 @@
     pickerMode=null;document.body.classList.remove('picking');
     pinEl.style.display='none';
     barEl.style.display='none';
-    unlock();edit=false;if(chk){chk=null;if(!window.destLatLng){if(window.rrUndoDest)rrUndoDest();else{if(mainQ)mainQ.value='';dq.value='';}}}showAsk();
+    if(chk){chk=null;if(!window.destLatLng){if(window.rrUndoDest)rrUndoDest();else{if(mainQ)mainQ.value='';dq.value='';}}}showAsk();
   }
 
   function bindPickerMove(m){
     m.on('move',function(){
-      if(!pickerMode||saveKind()||(chk&&!edit))return;
+      if(!pickerMode||saveKind())return;
       showAddr();showAsk();
     });
   }
   if(window.map&&window.map.on)bindPickerMove(window.map);
   else{var pm=window.onMapReady;window.onMapReady=function(m){if(pm)pm(m);if(m&&m.on)bindPickerMove(m)};}
 
-  document.getElementById('editMapPinBtn').onclick=function(){
-    if(!chk)return;edit=true;touched=false;unlock();pinEl.style.display='block';
-    window.map.stop&&window.map.stop();window.map.setView(chk.ll,17,{animate:false});showAsk();showAddr();
-  };
   document.getElementById('confirmMapPinBtn').onclick=function(){
     if(!pickerMode||!window.map){stopMapPicker();return;}
     var c=window.map.getCenter();
